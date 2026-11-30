@@ -184,6 +184,8 @@ These belong to the new feature rather than to existing code.
 - An empty Data or Feature panel has zero height; a divider has to be dragged open before a track
   can be dropped into it.
 - Batch `scrollToTop` only scrolls the Data panel.
-- igv.js needs to flatten `"type": "panel"` entries in the session `tracks` array.
+- igv.js flattens `"type": "panel"` entries in the session `tracks` array (igv.js branch
+  `flatten-session-panels`, `js/session/flattenPanels.js`; not yet merged). Not yet tried in a
+  browser with a session saved by the desktop.
 - Not yet exercised by hand: dragging tracks between panels, dragging split-pane dividers, the
   Reorder Panels dialog, and the look under the dark themes.

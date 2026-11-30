@@ -115,4 +115,5 @@ selection.
   the same top-to-bottom order.
 - Opening a session saved in Default or Single panel while the 2.x layout is selected sorts the
   tracks into panels by type.
-- igv.js does not yet read sessions saved in the 2.x layout.
+- igv.js has no panels. It opens a session saved in the 2.x layout as Default does: the panels are
+  ignored and the tracks load as one list, in the same top-to-bottom order.
