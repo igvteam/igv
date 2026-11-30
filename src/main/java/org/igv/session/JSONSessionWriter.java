@@ -15,7 +15,7 @@ import org.igv.track.Track;
 import org.igv.ui.IGV;
 import org.igv.ui.panel.FrameManager;
 import org.igv.ui.panel.ReferenceFrame;
-import org.igv.ui.panel.TrackPanel;
+import org.igv.ui.panel.MainPanel;
 import org.igv.util.*;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -143,11 +143,31 @@ public class JSONSessionWriter {
         }
 
         JSONArray tracks = new JSONArray();
-        for (Track track : IGV.getInstance().getAllTracks()) {
+        MainPanel mainPanel = IGV.getInstance().getMainPanel();
+        if (mainPanel.isLegacyLayout()) {
+            // 2.X panel layout, group the tracks in "panel" containers.  These are flattened when the session is
+            // read without that layout.
+            for (String panelName : mainPanel.getPanelNames()) {
+                JSONArray panelTracks = new JSONArray();
+                for (Track track : mainPanel.getPanelTracks(panelName)) {
+                    JSONObject trackJson = new JSONObject();
+                    track.marshalJSON(trackJson);
+                    panelTracks.put(trackJson);
+                }
+                JSONObject panelJson = new JSONObject();
+                panelJson.put("type", "panel");
+                panelJson.put("name", panelName);
+                panelJson.put("height", mainPanel.getPanelHeight(panelName));
+                panelJson.put("tracks", panelTracks);
+                tracks.put(panelJson);
+            }
+        } else {
+            for (Track track : IGV.getInstance().getAllTracks()) {
 
-            JSONObject trackJson = new JSONObject();
-            track.marshalJSON(trackJson);
-            tracks.put(trackJson);
+                JSONObject trackJson = new JSONObject();
+                track.marshalJSON(trackJson);
+                tracks.put(trackJson);
+            }
         }
         sessionObject.put("tracks", tracks);
 

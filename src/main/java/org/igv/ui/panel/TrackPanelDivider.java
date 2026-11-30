@@ -182,6 +182,10 @@ public class TrackPanelDivider extends JPanel {
             }
 
             // Build the new order using direct scroll pane references
+            if (aboveTrackPanel != null) {
+                mainPanel.moveToPanelOf(droppedPanel, aboveTrackPanel);
+                panels = mainPanel.getTrackPanels();
+            }
             List<TrackPanelScrollPane> orderedPanes = new ArrayList<>(panels.size());
             for (TrackPanel panel : panels) {
                 if (panel == droppedPanel) continue; // skip dropped panel in its old position

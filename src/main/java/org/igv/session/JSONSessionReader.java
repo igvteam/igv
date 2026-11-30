@@ -137,7 +137,10 @@ public class JSONSessionReader implements SessionReader {
 
         if (jsonObject.has("tracks")) {
 
-            JSONArray tracksArray = jsonObject.getJSONArray("tracks");
+            // Expand "panel" entries, which group tracks for the optional 2.X panel layout
+            Map<JSONObject, String> panelNames = new IdentityHashMap<>();
+            Map<String, Integer> panelHeights = new HashMap<>();
+            JSONArray tracksArray = flattenPanels(jsonObject.getJSONArray("tracks"), panelNames, panelHeights);
 
             // Collect all individual track load futures (both top-level and merged children)
             List<CompletableFuture<List<Track>>> allTrackFutures = new ArrayList<>();
@@ -274,7 +277,7 @@ public class JSONSessionReader implements SessionReader {
                         BlatTrack blatTrack = new BlatTrack();
                         blatTrack.setOrder(descriptor.order);
                         blatTrack.unmarshalJSON(descriptor.trackJson);
-                        igv.addTrack(blatTrack);
+                        igv.addTrack(blatTrack, panelNames.get(descriptor.trackJson));
                         trackById.put(getId(blatTrack), blatTrack);
 
                     } else if (descriptor.isMotif()) {
@@ -282,7 +285,7 @@ public class JSONSessionReader implements SessionReader {
                         MotifTrack motifTrack = new MotifTrack();
                         motifTrack.setOrder(descriptor.order);
                         motifTrack.unmarshalJSON(descriptor.trackJson);
-                        igv.addTrack(motifTrack);
+                        igv.addTrack(motifTrack, panelNames.get(descriptor.trackJson));
                         trackById.put(getId(motifTrack), motifTrack);
 
                     } else if (descriptor.isGenome()) {
@@ -290,7 +293,7 @@ public class JSONSessionReader implements SessionReader {
                         Track t = descriptor.genomeTrack;
                         t.setOrder(descriptor.order);
                         t.unmarshalJSON(descriptor.trackJson);
-                        igv.addTrack(t);
+                        igv.addTrack(t, panelNames.get(descriptor.trackJson));
                         trackById.put(getId(t), t);
 
                     } else if (descriptor.isMerged()) {
@@ -318,7 +321,7 @@ public class JSONSessionReader implements SessionReader {
                             MergedTracks mergedTracks = new MergedTracks(id, name, childTracks);
                             mergedTracks.setOrder(descriptor.order);
                             mergedTracks.unmarshalJSON(descriptor.trackJson);
-                            igv.addTrack(mergedTracks);
+                            igv.addTrack(mergedTracks, panelNames.get(descriptor.trackJson));
                             trackById.put(mergedTracks.getId(), mergedTracks);
                         } else {
                             log.warn("Merged track has no valid child tracks: " + descriptor.trackJson.optString("name", "unknown"));
@@ -396,7 +399,7 @@ public class JSONSessionReader implements SessionReader {
                             claimedTracks.add(matchedTrack);
                             matchedTrack.unmarshalJSON(descriptor.trackJson);
                             matchedTrack.setOrder(descriptor.order);
-                            igv.addTrack(matchedTrack);
+                            igv.addTrack(matchedTrack, panelNames.get(descriptor.trackJson));
                             trackById.put(matchedTrack.getId(), matchedTrack);
                         }
                     }
@@ -412,7 +415,7 @@ public class JSONSessionReader implements SessionReader {
                     if (combinedTrack != null) {
                         combinedTrack.setOrder(descriptor.order);
                         combinedTrack.unmarshalJSON(descriptor.trackJson);
-                        igv.addTrack(combinedTrack);
+                        igv.addTrack(combinedTrack, panelNames.get(descriptor.trackJson));
                     }
                 } catch (Exception e) {
                     log.error("Error creating combined track", e);
@@ -433,6 +436,10 @@ public class JSONSessionReader implements SessionReader {
             // referenced in the tracks section.
             for (Track track : genomeTrackMap.values()) {
                 igv.addTrack(track);
+            }
+
+            if (!panelHeights.isEmpty()) {
+                igv.getMainPanel().setPanelHeights(panelHeights);
             }
         }
 
@@ -623,6 +630,40 @@ public class JSONSessionReader implements SessionReader {
         String name = trackJson.optString("name", "Combined Track");
 
         return new CombinedDataTrack(dataSource, id, name);
+    }
+
+    /**
+     * Expand entries of type "panel", written when the optional 2.X panel layout is in use, into a flat array of
+     * tracks.  A panel is a container with a name, a height, and a "tracks" array.  If any panels are present the
+     * tracks are given an explicit order matching their position in the file, so that they are displayed in that
+     * order whether or not the panels are used.
+     *
+     * @param panelNames   populated with the panel name for each track that is in a panel
+     * @param panelHeights populated with the height of each panel
+     */
+    static JSONArray flattenPanels(JSONArray tracksArray, Map<JSONObject, String> panelNames, Map<String, Integer> panelHeights) {
+        JSONArray flat = new JSONArray();
+        for (int i = 0; i < tracksArray.length(); i++) {
+            JSONObject trackJson = tracksArray.getJSONObject(i);
+            if ("panel".equals(trackJson.optString("type", null))) {
+                String panelName = trackJson.optString("name", "Panel" + i);
+                panelHeights.put(panelName, trackJson.optInt("height", 0));
+                JSONArray children = trackJson.optJSONArray("tracks");
+                for (int j = 0; children != null && j < children.length(); j++) {
+                    JSONObject childJson = children.getJSONObject(j);
+                    panelNames.put(childJson, panelName);
+                    flat.put(childJson);
+                }
+            } else {
+                flat.put(trackJson);
+            }
+        }
+        if (!panelHeights.isEmpty()) {
+            for (int i = 0; i < flat.length(); i++) {
+                flat.getJSONObject(i).put("order", i + 1);
+            }
+        }
+        return flat;
     }
 
     /**

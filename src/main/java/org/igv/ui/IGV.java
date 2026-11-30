@@ -391,9 +391,9 @@ public class IGV implements IGVEventObserver {
                         }
                     }
 
-                    //resetPanelHeights(trackPanelAttrs.get(0), trackPanelAttrs.get(1));
                     showLoadedTrackCount();
                     revalidateTrackPanels();
+                    getMainPanel().resetPanelHeights();
                     scrollToTracks(loadedTracks);
                 }
 
@@ -575,6 +575,16 @@ public class IGV implements IGVEventObserver {
 
     public void addTrack(Track track) {
         addTrackPanel(track);
+    }
+
+    /**
+     * Add a track to the named panel.  The name is only used with the optional 2.X panel layout.
+     */
+    public void addTrack(Track track, String panelName) {
+        if (squishTracks && track.hasRows()) {
+            track.setDisplayMode(Track.DisplayMode.SQUISHED);
+        }
+        contentPane.getMainPanel().addTrackPanel(track, panelName);
     }
 
     /**
@@ -1324,7 +1334,7 @@ public class IGV implements IGVEventObserver {
                     if (scrollPane != null) {
                         // Scroll so this TrackPanelScrollPane aligns with the top of the viewport
                         Rectangle bounds = scrollPane.getBounds();
-                        getMainPanel().getTrackPanelContainer().scrollRectToVisible(
+                        ((JComponent) scrollPane.getParent()).scrollRectToVisible(
                                 new Rectangle(bounds.x, bounds.y, bounds.width, 1));
                         found = true;
                     }

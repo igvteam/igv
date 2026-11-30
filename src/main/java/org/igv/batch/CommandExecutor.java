@@ -160,7 +160,7 @@ public class CommandExecutor {
             String trackName = parseTrackName(param1);
             result = removeTrack(trackName);
         } else if (cmd.equalsIgnoreCase("tweakdivider")) {
-            //igv.tweakPanelDivider();
+            igv.getMainPanel().resetPanelHeights();
         } else if (cmd.equalsIgnoreCase("setDataRange")) {
             result = this.setDataRange(param1, param2);
         } else if (cmd.equalsIgnoreCase("setLogScale")) {
@@ -1167,7 +1167,7 @@ public class CommandExecutor {
         if (region == null || region.trim().length() == 0) {
             target = this.igv.getContentPane().getMainPanel();
         } else if ("trackpanels".equalsIgnoreCase(region)) {
-            target = this.igv.getMainPanel().getTrackPanelContainer();
+            target = this.igv.getMainPanel().getTrackPanelView();
         }
 
         if (target == null) {
@@ -1212,7 +1212,7 @@ public class CommandExecutor {
         } else if ("mainpanel".equalsIgnoreCase(region)) {
             target = this.igv.getMainPanel();
         } else if ("trackpanels".equalsIgnoreCase(region)) {
-            target = this.igv.getMainPanel().getTrackPanelContainer();
+            target = this.igv.getMainPanel().getTrackPanelView();
         } else {
             return "ERROR. Unknown region: " + region;
         }

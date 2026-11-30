@@ -1,18 +1,27 @@
 package org.igv.ui.panel;
 
+import com.jidesoft.swing.JideSplitPane;
 import org.igv.Globals;
+import org.igv.bedpe.InteractionTrack;
 import org.igv.logging.LogManager;
 import org.igv.logging.Logger;
 import org.igv.prefs.PreferencesManager;
+import org.igv.seg.CNFreqTrack;
+import org.igv.seg.SegTrack;
 import org.igv.track.AttributeManager;
 import org.igv.track.Track;
 import org.igv.track.DataType;
+import org.igv.track.FeatureTrack;
+import org.igv.track.SequenceTrack;
+import org.igv.track.TrackLoader;
 import org.igv.ui.IGV;
 import org.igv.ui.UIConstants;
+import org.igv.ui.util.SnapshotUtilities;
 import org.igv.ui.util.UIUtilities;
 import org.igv.util.LongRunningTask;
 import org.igv.util.ResourceLocator;
 import org.igv.util.URLUtils;
+import org.igv.variant.VariantTrack;
 
 import javax.swing.*;
 import java.awt.*;
@@ -60,6 +69,12 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
 
     private int hgap = 5;
     private JScrollPane headerScrollPane;
+
+    // Optional 2.X style layout.  Tracks are grouped in named panels, each a scrollable stack of track panels,
+    // held in a vertical split pane that fills the window.  Read once, a change requires a restart.
+    private final boolean legacyLayout = isLegacyLayoutEnabled();
+    private JideSplitPane centerSplitPane;
+    private boolean panelHeightsStale = false;
 
 
     public MainPanel(IGV igv) {
@@ -129,13 +144,18 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
                 tp.invalidate();
             }
             // Dividers size themselves from preferences, so invalidate them as well
-            for (Component c : trackPanelContainer.getComponents()) {
-                if (c instanceof TrackPanelDivider) {
-                    c.invalidate();
+            for (ScrollableTrackContainer container : getTrackContainers()) {
+                for (Component c : container.getComponents()) {
+                    if (c instanceof TrackPanelDivider) {
+                        c.invalidate();
+                    }
                 }
             }
             this.invalidate(); // this should not be neccessary, but is harmless
             this.validate();
+            if (panelHeightsStale) {
+                resetPanelHeights();
+            }
             this.repaint();  // Repaint to update divider lines (horizontal separator + track area vertical dividers)
         });
     }
@@ -211,18 +231,41 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
         headerScrollPane.setViewportView(applicationHeaderPanel);
 
 
-        // Custom panel that implements Scrollable to prevent viewport from stretching it
-        trackPanelContainer = new ScrollableTrackContainer(this);
+        trackPanelScrollPane = createPanelScrollPane(IGV.DATA_PANEL_NAME);
+        trackPanelContainer = (ScrollableTrackContainer) trackPanelScrollPane.getViewport().getView();
+        if (legacyLayout) {
+            centerSplitPane = new JideSplitPane(JideSplitPane.VERTICAL_SPLIT);
+            centerSplitPane.setDividerSize(3);
+            centerSplitPane.addPane(trackPanelScrollPane);
+            centerSplitPane.addPane(createPanelScrollPane(IGV.FEATURE_PANEL_NAME));
+            add(centerSplitPane, BorderLayout.CENTER);
+        } else {
+            add(trackPanelScrollPane, BorderLayout.CENTER);
+        }
 
-        trackPanelScrollPane = new JScrollPane(trackPanelContainer);
-        trackPanelScrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-        trackPanelScrollPane.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED);
-        trackPanelScrollPane.setBorder(createHeaderSeparatorBorder());
-        trackPanelScrollPane.getVerticalScrollBar().setUnitIncrement(16);
-        trackPanelScrollPane.getVerticalScrollBar().addAdjustmentListener(e -> {
+        setBackground(UIConstants.getTrackPanelBackground());
+
+
+    }
+
+    /**
+     * Create a scrollable stack of track panels.  There is a single one, unless the 2.X panel layout is in use.
+     */
+    private JScrollPane createPanelScrollPane(String name) {
+
+        // Custom panel that implements Scrollable to prevent viewport from stretching it
+        final ScrollableTrackContainer container = new ScrollableTrackContainer(this);
+
+        final JScrollPane scrollPane = new JScrollPane(container);
+        scrollPane.setName(name);
+        scrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        scrollPane.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED);
+        scrollPane.setBorder(createHeaderSeparatorBorder());
+        scrollPane.getVerticalScrollBar().setUnitIncrement(16);
+        scrollPane.getVerticalScrollBar().addAdjustmentListener(e -> {
             if (!e.getValueIsAdjusting()) {
-                Rectangle viewRect = trackPanelScrollPane.getViewport().getViewRect();
-                for (Component c : trackPanelContainer.getComponents()) {
+                Rectangle viewRect = scrollPane.getViewport().getViewRect();
+                for (Component c : container.getComponents()) {
                     if (c instanceof TrackPanelScrollPane) {
                         TrackPanelScrollPane tsp = (TrackPanelScrollPane) c;
                         if (c.getBounds().intersects(viewRect)) {
@@ -232,11 +275,277 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
                 }
             }
         });
-        add(trackPanelScrollPane, BorderLayout.CENTER);
+        if (legacyLayout) {
+            scrollPane.setMinimumSize(new Dimension(0, 0));   // Empty panels collapse to nothing
+        }
+        return scrollPane;
+    }
 
-        setBackground(UIConstants.getTrackPanelBackground());
+    public boolean isLegacyLayout() {
+        return legacyLayout;
+    }
 
+    /**
+     * True if the preferences call for the 2.X panel layout.  The single panel option takes precedence.
+     */
+    public static boolean isLegacyLayoutEnabled() {
+        return PreferencesManager.getPreferences().getAsBoolean(LEGACY_PANEL_LAYOUT_KEY) &&
+                !PreferencesManager.getPreferences().getAsBoolean(SHOW_SINGLE_TRACK_PANE_KEY);
+    }
 
+    /**
+     * The scrollable panels in display order.  A single panel, unless the 2.X panel layout is in use.
+     */
+    private List<JScrollPane> getPanelScrollPanes() {
+        if (!legacyLayout) {
+            return Collections.singletonList(trackPanelScrollPane);
+        }
+        List<JScrollPane> panes = new ArrayList<>();
+        for (int i = 0; i < centerSplitPane.getPaneCount(); i++) {
+            panes.add((JScrollPane) centerSplitPane.getPaneAt(i));
+        }
+        return panes;
+    }
+
+    private static ScrollableTrackContainer getContainer(JScrollPane panelScrollPane) {
+        return (ScrollableTrackContainer) panelScrollPane.getViewport().getView();
+    }
+
+    private List<ScrollableTrackContainer> getTrackContainers() {
+        List<ScrollableTrackContainer> containers = new ArrayList<>();
+        for (JScrollPane pane : getPanelScrollPanes()) {
+            containers.add(getContainer(pane));
+        }
+        return containers;
+    }
+
+    private static List<TrackPanel> getTrackPanels(Container container) {
+        List<TrackPanel> panels = new ArrayList<>();
+        for (Component c : container.getComponents()) {
+            if (c instanceof TrackPanelScrollPane) {
+                panels.add(((TrackPanelScrollPane) c).getTrackPanel());
+            }
+        }
+        return panels;
+    }
+
+    private JScrollPane getPanelScrollPane(String name) {
+        for (JScrollPane pane : getPanelScrollPanes()) {
+            if (name.equals(pane.getName())) {
+                return pane;
+            }
+        }
+        return null;
+    }
+
+    private static boolean isDefaultPanel(JScrollPane pane) {
+        return IGV.DATA_PANEL_NAME.equals(pane.getName()) || IGV.FEATURE_PANEL_NAME.equals(pane.getName());
+    }
+
+    /**
+     * Return the container for the named panel, creating the panel if needed.  As in 2.X new panels are inserted
+     * just before the feature panel.  2.X panel layout only, call on the event thread.
+     */
+    private ScrollableTrackContainer getPanelContainer(String name) {
+        JScrollPane pane = getPanelScrollPane(name);
+        if (pane == null) {
+            pane = createPanelScrollPane(name);
+            JScrollPane featurePane = getPanelScrollPane(IGV.FEATURE_PANEL_NAME);
+            int featurePaneIdx = featurePane == null ? -1 : centerSplitPane.indexOfPane(featurePane);
+            if (featurePaneIdx >= 0) {
+                centerSplitPane.insertPane(pane, featurePaneIdx);
+            } else {
+                centerSplitPane.addPane(pane);
+            }
+            panelHeightsStale = true;
+        }
+        return getContainer(pane);
+    }
+
+    /**
+     * Rules for allocating tracks to panels, modelled on 2.X.  Alignments, variant tracks with genotypes,
+     * multi-sample tracks (seg, mut, ...) and their CNV summary, and interaction tracks (interact, hic) get a panel of their own, shared
+     * with other tracks from the same file (e.g. coverage and splice junctions).  Plain feature tracks and the
+     * sequence go to the feature panel, everything else to the data panel.
+     */
+    private String getPanelNameFor(Track track) {
+        ResourceLocator locator = track.getResourceLocator();
+        String path = locator == null ? null : locator.getPath();
+        if ((path != null && TrackLoader.isAlignmentTrack(locator.getFormat())) ||
+                (track instanceof VariantTrack && ((VariantTrack) track).sampleCount() > 0) ||
+                track instanceof SegTrack || track instanceof CNFreqTrack || track instanceof InteractionTrack) {
+            for (JScrollPane pane : getPanelScrollPanes()) {
+                if (isDefaultPanel(pane) || path == null) continue;
+                for (TrackPanel tp : getTrackPanels(getContainer(pane))) {
+                    ResourceLocator l = tp.getTrack() == null ? null : tp.getTrack().getResourceLocator();
+                    if (l != null && path.equals(l.getPath())) {
+                        return pane.getName();
+                    }
+                }
+            }
+            int n = 1;
+            while (getPanelScrollPane("Panel" + n) != null) {
+                n++;
+            }
+            return "Panel" + n;
+        }
+        return track.getClass() == FeatureTrack.class || track instanceof SequenceTrack ?
+                IGV.FEATURE_PANEL_NAME : IGV.DATA_PANEL_NAME;
+    }
+
+    /**
+     * Divide a height between panels in proportion to their weights.
+     *
+     * @return the divider locations, one fewer than the number of panels
+     */
+    static int[] computeDividerLocations(int[] weights, int totalHeight) {
+        double totalWeight = 0;
+        for (int w : weights) {
+            totalWeight += w;
+        }
+        int[] locations = new int[Math.max(0, weights.length - 1)];
+        double y = 0;
+        for (int i = 0; i < locations.length; i++) {
+            if (totalWeight > 0) {
+                y += (weights[i] / totalWeight) * totalHeight;
+            }
+            locations[i] = (int) y;
+        }
+        return locations;
+    }
+
+    /**
+     * Divide the available height between the panels, as in 2.X.  Each panel with tracks gets a "weight" of its
+     * preferred height up to a maximum of 300 pixels, empty panels get no space.  No-op unless the 2.X panel layout
+     * is in use.
+     */
+    public void resetPanelHeights() {
+        if (!legacyLayout) return;
+        UIUtilities.invokeOnEventThread(() -> {
+            if (centerSplitPane.getHeight() <= 0) {
+                panelHeightsStale = true;   // Not laid out yet, try again on the next revalidation
+                return;
+            }
+            panelHeightsStale = false;
+            List<JScrollPane> panes = getPanelScrollPanes();
+            int[] weights = new int[panes.size()];
+            for (int i = 0; i < weights.length; i++) {
+                ScrollableTrackContainer container = getContainer(panes.get(i));
+                weights[i] = getTrackPanels(container).isEmpty() ? 0 : Math.min(300, container.getPreferredSize().height);
+            }
+            applyPanelWeights(weights);
+        });
+    }
+
+    private void applyPanelWeights(int[] weights) {
+        int[] locations = computeDividerLocations(weights, centerSplitPane.getHeight());
+        for (int i = 0; i < locations.length; i++) {
+            centerSplitPane.setDividerLocation(i, locations[i]);
+        }
+        centerSplitPane.revalidate();
+        centerSplitPane.repaint();
+    }
+
+    /**
+     * Panel names in display order.  Empty unless the 2.X panel layout is in use.
+     */
+    public List<String> getPanelNames() {
+        List<String> names = new ArrayList<>();
+        if (legacyLayout) {
+            for (JScrollPane pane : getPanelScrollPanes()) {
+                names.add(pane.getName());
+            }
+        }
+        return names;
+    }
+
+    public List<Track> getPanelTracks(String panelName) {
+        List<Track> tracks = new ArrayList<>();
+        JScrollPane pane = getPanelScrollPane(panelName);
+        if (pane != null) {
+            for (TrackPanel tp : getTrackPanels(getContainer(pane))) {
+                tracks.addAll(tp.getTracks());
+            }
+        }
+        return tracks;
+    }
+
+    public int getPanelHeight(String panelName) {
+        JScrollPane pane = getPanelScrollPane(panelName);
+        return pane == null ? 0 : pane.getHeight();
+    }
+
+    /**
+     * Restore panel heights, for example from a session.  Heights are scaled to the current window.
+     */
+    public void setPanelHeights(Map<String, Integer> heights) {
+        if (!legacyLayout) return;
+        UIUtilities.invokeOnEventThread(() -> {
+            validate();
+            if (centerSplitPane.getHeight() <= 0) return;
+            panelHeightsStale = false;
+            List<JScrollPane> panes = getPanelScrollPanes();
+            int[] weights = new int[panes.size()];
+            for (int i = 0; i < weights.length; i++) {
+                weights[i] = heights.getOrDefault(panes.get(i).getName(), 0);
+            }
+            applyPanelWeights(weights);
+        });
+    }
+
+    /**
+     * Reorder the panels (not the tracks within them), keeping each panel's current height.  Used by
+     * {@link ReorderPanelsDialog} with the 2.X panel layout.
+     */
+    public void reorderLegacyPanels(List<String> names) {
+        List<JScrollPane> orderedPanes = new ArrayList<>();
+        int[] weights = new int[names.size()];
+        for (String name : names) {
+            JScrollPane pane = getPanelScrollPane(name);
+            if (pane != null) {
+                weights[orderedPanes.size()] = pane.getHeight();
+                orderedPanes.add(pane);
+            }
+        }
+        centerSplitPane.removeAll();
+        for (JScrollPane pane : orderedPanes) {
+            centerSplitPane.addPane(pane);
+        }
+        centerSplitPane.validate();
+        applyPanelWeights(Arrays.copyOf(weights, orderedPanes.size()));
+    }
+
+    /**
+     * Remove panels created for specific files (e.g. alignments) that no longer have tracks.
+     */
+    private void removeEmptyLegacyPanels() {
+        if (!legacyLayout) return;
+        for (JScrollPane pane : getPanelScrollPanes()) {
+            if (!isDefaultPanel(pane) && getTrackPanels(getContainer(pane)).isEmpty()) {
+                centerSplitPane.removePane(pane);
+                panelHeightsStale = true;
+            }
+        }
+    }
+
+    /**
+     * Prepare for a drag and drop reorder by moving the dropped track panel into the panel holding the target.
+     * No-op if they already share a panel, which is always the case unless the 2.X panel layout is in use.
+     */
+    public void moveToPanelOf(TrackPanel droppedPanel, TrackPanel targetPanel) {
+        TrackPanelScrollPane dropped = droppedPanel.getScrollPane();
+        TrackPanelScrollPane target = targetPanel.getScrollPane();
+        if (dropped != null && target != null && dropped.getParent() != target.getParent()) {
+            dropped.getParent().remove(dropped);
+            target.getParent().add(dropped);
+        }
+    }
+
+    /**
+     * Component holding all the track panels, used for snapshots.
+     */
+    public JComponent getTrackPanelView() {
+        return legacyLayout ? centerSplitPane : trackPanelContainer;
     }
 
     /**
@@ -247,6 +556,14 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
      * @return the TrackPanelScrollPane containing the track
      */
     public synchronized TrackPanelScrollPane addTrackPanel(Track track) {
+        return addTrackPanel(track, null);
+    }
+
+    /**
+     * Add a track panel to the named panel.  The name is only used with the 2.X panel layout, if null the panel
+     * is chosen by track type.
+     */
+    public synchronized TrackPanelScrollPane addTrackPanel(Track track, String panelName) {
 
         final TrackPanel trackPanel = new TrackPanel(track.getName(), this);
 
@@ -260,8 +577,10 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
             if (trackOrder == 0) {
                 track.setOrder(getTrackPanels().size());
             }
-            int insertPosition = findInsertPosition(track.getOrder());
-            trackPanelContainer.add(sp, insertPosition);
+            ScrollableTrackContainer container = legacyLayout ?
+                    getPanelContainer(panelName != null ? panelName : getPanelNameFor(track)) : trackPanelContainer;
+            int insertPosition = findInsertPosition(container, track.getOrder());
+            container.add(sp, insertPosition);
         };
 
         UIUtilities.invokeAndWaitOnEventThread(runnable);
@@ -278,8 +597,8 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
      * @param order the order value of the track to insert
      * @return the index at which to insert the track panel
      */
-    private int findInsertPosition(long order) {
-        Component[] components = trackPanelContainer.getComponents();
+    private int findInsertPosition(Container container, long order) {
+        Component[] components = container.getComponents();
         for (int i = 0; i < components.length; i++) {
             Component c = components[i];
             if (c instanceof TrackPanelScrollPane) {
@@ -305,7 +624,8 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
      * @param movedPanel the track panel that was moved
      */
     public void updateMovedTrackOrder(TrackPanel movedPanel) {
-        List<TrackPanel> trackPanels = getTrackPanels();
+        TrackPanelScrollPane movedPane = movedPanel.getScrollPane();
+        List<TrackPanel> trackPanels = legacyLayout && movedPane != null ? getTrackPanels(movedPane.getParent()) : getTrackPanels();
         int newIndex = trackPanels.indexOf(movedPanel);
         if (newIndex < 0) return;
 
@@ -375,7 +695,10 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
     }
 
     public void clearTrackPanels() {
-        trackPanelContainer.removeAll();
+        for (ScrollableTrackContainer container : getTrackContainers()) {
+            container.removeAll();
+        }
+        removeEmptyLegacyPanels();
         rebuildDividers();
     }
 
@@ -387,10 +710,8 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
      */
     public java.util.List<TrackPanel> getTrackPanels() {
         ArrayList<TrackPanel> panels = new ArrayList<TrackPanel>();
-        for (Component c : trackPanelContainer.getComponents()) {
-            if (c instanceof TrackPanelScrollPane) {
-                panels.add(((TrackPanelScrollPane) c).getTrackPanel());
-            }
+        for (ScrollableTrackContainer container : getTrackContainers()) {
+            panels.addAll(getTrackPanels(container));
         }
         return panels;
     }
@@ -402,12 +723,22 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
      * @param orderedPanes the scroll panes in the desired order
      */
     public void reorderPanels(java.util.List<TrackPanelScrollPane> orderedPanes) {
-        trackPanelContainer.removeAll();
+        // Each pane stays in its current container, there is more than one with the 2.X panel layout
+        Map<TrackPanelScrollPane, Container> parents = new HashMap<>();
         for (TrackPanelScrollPane pane : orderedPanes) {
             if (pane != null) {
-                trackPanelContainer.add(pane);
+                parents.put(pane, pane.getParent());
             }
         }
+        for (ScrollableTrackContainer container : getTrackContainers()) {
+            container.removeAll();
+        }
+        for (TrackPanelScrollPane pane : orderedPanes) {
+            if (pane != null) {
+                parents.get(pane).add(pane);
+            }
+        }
+        removeEmptyLegacyPanels();
         rebuildDividers();
     }
 
@@ -419,11 +750,9 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
      */
     public void reorderPanelsByName(java.util.List<String> names) {
         Map<String, TrackPanelScrollPane> panesByName = new HashMap<>();
-        for (Component c : trackPanelContainer.getComponents()) {
-            if (c instanceof TrackPanelScrollPane) {
-                TrackPanelScrollPane tsp = (TrackPanelScrollPane) c;
-                panesByName.put(tsp.getTrackPanelName(), tsp);
-            }
+        for (TrackPanel tp : getTrackPanels()) {
+            TrackPanelScrollPane tsp = tp.getScrollPane();
+            panesByName.put(tsp.getTrackPanelName(), tsp);
         }
 
         java.util.List<TrackPanelScrollPane> orderedPanes = new ArrayList<>();
@@ -445,10 +774,11 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
         }
         for (TrackPanelScrollPane panel : emptyPanels) {
             if (panel != null) {
-                trackPanelContainer.remove(panel);
+                panel.getParent().remove(panel);
             }
         }
         if (!emptyPanels.isEmpty()) {
+            removeEmptyLegacyPanels();
             rebuildDividers();
         }
     }
@@ -466,9 +796,11 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
     public void removeTrackPanel(TrackPanel trackPanel) {
         TrackPanelScrollPane sp = trackPanel.getScrollPane();
         if (sp != null) {
-            trackPanelContainer.remove(sp);
+            Container container = sp.getParent();
+            container.remove(sp);
+            removeEmptyLegacyPanels();
             rebuildDividers();
-            trackPanelContainer.revalidate();
+            container.revalidate();
         }
     }
 
@@ -484,25 +816,27 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
      * the last track can also be resized).
      */
     private void rebuildDividers() {
-        // Collect the current TrackPanelScrollPanes in order
-        List<TrackPanelScrollPane> panes = new ArrayList<>();
-        for (Component c : trackPanelContainer.getComponents()) {
-            if (c instanceof TrackPanelScrollPane) {
-                panes.add((TrackPanelScrollPane) c);
+        for (ScrollableTrackContainer container : getTrackContainers()) {
+            // Collect the current TrackPanelScrollPanes in order
+            List<TrackPanelScrollPane> panes = new ArrayList<>();
+            for (Component c : container.getComponents()) {
+                if (c instanceof TrackPanelScrollPane) {
+                    panes.add((TrackPanelScrollPane) c);
+                }
             }
-        }
 
-        // Re-add panes, each followed by a divider
-        trackPanelContainer.removeAll();
-        for (int i = 0; i < panes.size(); i++) {
-            TrackPanelScrollPane above = panes.get(i);
-            TrackPanelScrollPane below = (i + 1 < panes.size()) ? panes.get(i + 1) : null;
-            trackPanelContainer.add(above);
-            trackPanelContainer.add(new TrackPanelDivider(above, below));
-        }
+            // Re-add panes, each followed by a divider
+            container.removeAll();
+            for (int i = 0; i < panes.size(); i++) {
+                TrackPanelScrollPane above = panes.get(i);
+                TrackPanelScrollPane below = (i + 1 < panes.size()) ? panes.get(i + 1) : null;
+                container.add(above);
+                container.add(new TrackPanelDivider(above, below));
+            }
 
-        trackPanelContainer.revalidate();
-        trackPanelContainer.repaint();
+            container.revalidate();
+            container.repaint();
+        }
     }
 
     public void updatePanelDimensions() {
@@ -595,6 +929,24 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
      * scroll is clamped so the view never extends past the bottom of the track stack.
      */
     public void scrollToTrackPanels(List<TrackPanel> panels) {
+        if (legacyLayout) {
+            // Each panel scrolls independently.  Bring the topmost of the given tracks in each into view, so a
+            // newly created panel starts scrolled to the top.
+            centerSplitPane.validate();
+            Map<Container, Rectangle> extents = new LinkedHashMap<>();
+            for (TrackPanel tp : panels) {
+                TrackPanelScrollPane sp = tp.getScrollPane();
+                if (sp != null && sp.getParent() instanceof ScrollableTrackContainer) {
+                    extents.merge(sp.getParent(), sp.getBounds(), Rectangle::union);
+                }
+            }
+            for (Map.Entry<Container, Rectangle> entry : extents.entrySet()) {
+                Rectangle r = entry.getValue();
+                r.height = Math.min(r.height, entry.getKey().getParent().getHeight());   // No taller than the viewport
+                ((JComponent) entry.getKey()).scrollRectToVisible(r);
+            }
+            return;
+        }
         trackPanelScrollPane.validate();
         int top = Integer.MAX_VALUE;
         int bottom = Integer.MIN_VALUE;
@@ -672,6 +1024,11 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
         // Now loop through track panels
         g.translate(0, height);
 
+        if (legacyLayout) {
+            paintPanelsOffscreen(g, batch);
+            return;
+        }
+
         // Get the components of the center pane and sort by Y position.
         Component[] components = trackPanelContainer.getComponents();
         Arrays.sort(components, Comparator.comparingInt(Component::getY));
@@ -705,6 +1062,46 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
     }
 
     /**
+     * Paint the panels of the 2.X layout one below the other.  Each is painted at its snapshot height, showing the
+     * part that is scrolled into view on screen unless the whole panel fits.
+     */
+    private void paintPanelsOffscreen(Graphics2D g, boolean batch) {
+        int y = 0;
+        for (JScrollPane pane : getPanelScrollPanes()) {
+            int panelHeight = getPanelSnapshotHeight(pane, batch);
+            if (panelHeight <= 0) continue;
+
+            int visibleTop = panelHeight > pane.getHeight() ? 0 : pane.getViewport().getViewPosition().y;
+            int visibleBottom = visibleTop + panelHeight;
+            for (Component c : getContainer(pane).getComponents()) {
+                int top = Math.max(c.getY(), visibleTop);
+                int bottom = Math.min(c.getY() + c.getHeight(), visibleBottom);
+                if (bottom <= top) continue;
+
+                Graphics2D g2d = (Graphics2D) g.create();
+                g2d.translate(0, y + top - visibleTop);
+                Rectangle rect = new Rectangle(0, 0, c.getWidth(), bottom - top);
+                g2d.setClip(rect);
+                if (c instanceof TrackPanelScrollPane) {
+                    ((TrackPanelScrollPane) c).paintOffscreen(g2d, rect, batch, top - c.getY());
+                } else {
+                    c.paint(g2d);
+                }
+                g2d.dispose();
+            }
+            y += panelHeight + centerSplitPane.getDividerSize();
+        }
+    }
+
+    private int getPanelSnapshotHeight(JScrollPane pane, boolean batch) {
+        int maxPanelHeight = SnapshotUtilities.getMaxPanelHeight();
+        if (batch && maxPanelHeight > 0) {
+            return Math.min(maxPanelHeight, Math.max(pane.getHeight(), getContainer(pane).getPreferredSize().height));
+        }
+        return pane.getHeight();
+    }
+
+    /**
      * Return the image height required to paint this component with current options.  This is used to size bitmap
      * images for offscreen drawing.
      *
@@ -713,7 +1110,16 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
     @Override
     public int getSnapshotHeight(boolean batch) {
 
-        if (batch) {
+        if (batch && legacyLayout) {
+            int height = applicationHeaderPanel.getHeight();
+            for (JScrollPane pane : getPanelScrollPanes()) {
+                int panelHeight = getPanelSnapshotHeight(pane, batch);
+                if (panelHeight > 0) {
+                    height += panelHeight + centerSplitPane.getDividerSize();
+                }
+            }
+            return height;
+        } else if (batch) {
             int height = applicationHeaderPanel.getHeight();
 
             for (Component c : trackPanelContainer.getComponents()) {
@@ -773,6 +1179,9 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
     @Override
     public void drop(DropTargetDropEvent dtde) {
         try {
+            if (dropTrackOnPanel(dtde)) {
+                return;
+            }
             dtde.acceptDrop(DnDConstants.ACTION_COPY);
             Transferable transferable = dtde.getTransferable();
 
@@ -867,6 +1276,35 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
         } catch (Exception e) {
             dtde.dropComplete(false);
         }
+    }
+
+    /**
+     * With the 2.X panel layout a track dropped on a panel, but not on another track, is moved to the end of
+     * that panel.
+     *
+     * @return true if the drop was handled
+     */
+    private boolean dropTrackOnPanel(DropTargetDropEvent dtde) throws Exception {
+        DataFlavor trackPanelFlavor = TrackPanel.getTrackPanelDataFlavor();
+        if (!legacyLayout || !dtde.getTransferable().isDataFlavorSupported(trackPanelFlavor)) {
+            return false;
+        }
+        dtde.acceptDrop(DnDConstants.ACTION_MOVE);
+        TrackPanel droppedPanel = (TrackPanel) dtde.getTransferable().getTransferData(trackPanelFlavor);
+        TrackPanelScrollPane sp = droppedPanel == null ? null : droppedPanel.getScrollPane();
+        Point p = SwingUtilities.convertPoint(dtde.getDropTargetContext().getComponent(), dtde.getLocation(), centerSplitPane);
+        for (JScrollPane pane : getPanelScrollPanes()) {
+            if (sp != null && pane.getBounds().contains(p)) {
+                sp.getParent().remove(sp);
+                getContainer(pane).add(sp);
+                removeEmptyLegacyPanels();
+                rebuildDividers();
+                updateMovedTrackOrder(droppedPanel);
+                break;
+            }
+        }
+        dtde.dropComplete(true);
+        return true;
     }
 
     private boolean isDragAcceptable(DropTargetDragEvent dtde) {

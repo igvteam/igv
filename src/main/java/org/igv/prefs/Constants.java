@@ -29,6 +29,7 @@ final public class Constants {
     public static final String BACKGROUND_COLOR = "BACKGROUND_COLOR";
     public static final String SHOW_ATTRIBUTE_VIEWS_KEY = "IGV.track.show.attribute.views";
     public static final String SHOW_SINGLE_TRACK_PANE_KEY = "IGV.single.track.pane";
+    public static final String LEGACY_PANEL_LAYOUT_KEY = "IGV.legacy.panel.layout";
     public static final String DETAILS_BEHAVIOR_KEY = "DETAILS_BEHAVIOR";
     public static final String SHOW_DEFAULT_TRACK_ATTRIBUTES = "SHOW_DEFAULT_TRACK_ATTRIBUTES";
     public static final String CN_FREQ_AMP_THRESHOLD = "CN_FREQ.AMP_THRESHOLD";

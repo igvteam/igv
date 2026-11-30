@@ -5,11 +5,15 @@ import org.igv.renderer.DataRange;
 import org.igv.track.DataSourceTrack;
 import org.igv.track.WindowFunction;
 import org.igv.util.TestUtils;
+import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.Test;
 
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.HashMap;
+import java.util.IdentityHashMap;
+import java.util.Map;
 
 import static org.junit.Assert.*;
 
@@ -65,5 +69,45 @@ public class JSONSessionReaderTest {
         DataRange dataRange = track.getDataRange();
         assertEquals(100, dataRange.getMaximum(), 0.00000001f);
         assertTrue(dataRange.isLog());
+    }
+
+    /**
+     * "panel" entries (2.X panel layout) are expanded in place.  No tracks are dropped, each is tagged with its
+     * panel, and file order becomes the explicit track order.
+     */
+    @Test
+    public void testFlattenPanels() {
+        JSONArray tracks = new JSONArray(
+                "[{type: 'panel', name: 'DataPanel', height: 180, tracks: [{name: 'a', order: 9}, {name: 'b'}]}," +
+                        " {name: 'c'}," +
+                        " {type: 'panel', name: 'FeaturePanel', height: 90, tracks: [{name: 'd', order: 1}]}]");
+        Map<JSONObject, String> panelNames = new IdentityHashMap<>();
+        Map<String, Integer> panelHeights = new HashMap<>();
+
+        JSONArray flat = JSONSessionReader.flattenPanels(tracks, panelNames, panelHeights);
+
+        assertEquals(4, flat.length());
+        String[] expectedNames = {"a", "b", "c", "d"};
+        String[] expectedPanels = {"DataPanel", "DataPanel", null, "FeaturePanel"};
+        for (int i = 0; i < 4; i++) {
+            JSONObject json = flat.getJSONObject(i);
+            assertEquals(expectedNames[i], json.getString("name"));
+            assertEquals(i + 1, json.getInt("order"));
+            assertEquals(expectedPanels[i], panelNames.get(json));
+        }
+        assertEquals(180, (int) panelHeights.get("DataPanel"));
+        assertEquals(90, (int) panelHeights.get("FeaturePanel"));
+    }
+
+    /**
+     * Without panels the array, including explicit track order, is left as is.
+     */
+    @Test
+    public void testFlattenPanelsNoPanels() {
+        JSONArray tracks = new JSONArray("[{name: 'a', order: 9}, {name: 'b'}]");
+        JSONArray flat = JSONSessionReader.flattenPanels(tracks, new IdentityHashMap<>(), new HashMap<>());
+        assertEquals(2, flat.length());
+        assertEquals(9, flat.getJSONObject(0).getInt("order"));
+        assertFalse(flat.getJSONObject(1).has("order"));
     }
 }

@@ -585,7 +585,7 @@ public class IGVMenuBar extends JMenuBar {
         menuItems.add(MenuAndToolbarUtils.createMenuItem(menuAction, true));
 
         menuAction =
-                new MenuAction("Reorder Tracks...", null, KeyEvent.VK_S) {
+                new MenuAction(MainPanel.isLegacyLayoutEnabled() ? "Reorder Panels..." : "Reorder Tracks...", null, KeyEvent.VK_S) {
 
                     @Override
                     public void actionPerformed(ActionEvent e) {

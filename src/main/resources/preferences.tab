@@ -1,6 +1,5 @@
 #General
 SESSION.RELATIVE_PATH	Use relative paths in session files	boolean	FALSE
-IGV.single.track.pane	Display all tracks at full height in a single panel	boolean	FALSE
 IGV.track.show.attribute.views	Show attribute panel	boolean	FALSE
 SHOW_DEFAULT_TRACK_ATTRIBUTES	Show default track attributes	boolean	FALSE
 SHOW_REGION_BARS	Show region-of-interest boundaries	boolean	FALSE
@@ -28,6 +27,11 @@ SCALE_FONTS	Scale fonts. Useful for some high-resolution screens.  ** REQUIRES R
 FONT_SCALE_FACTOR	Font scale factor	float	1
 ENABLE_ANTIALIASING	Enable anti-aliasing	boolean	TRUE
 USER_THEME	Select Theme (Requires Restart)	select SYSTEM|FLATLIGHT|FLATDARK|FLATINTELLIJ|FLATINTELLIJDARK|NIMBUS|METAL|CROSS	FLATLIGHT
+
+##Layout
+radio	Each track in its own panel, with a scrollbar if needed
+IGV.single.track.pane	Display all tracks at full height in a single panel	radio	FALSE
+IGV.legacy.panel.layout	Group tracks in data, feature, and alignment panels (IGV 2.x layout).  ** REQUIRES RESTART **	radio	FALSE
 
 #Tracks
 IGV.chart.track.height	Default numeric track height (pixels)	integer	40
