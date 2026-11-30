@@ -71,6 +71,7 @@ public class IGVMenuBar extends JMenuBar {
 
 
     private static IGVMenuBar instance;
+    private JMenuItem reorderMenuItem;
 
     private JMenu extrasMenu;
     private JMenu googleMenu;
@@ -94,6 +95,15 @@ public class IGVMenuBar extends JMenuBar {
         }
         UIUtilities.invokeAndWaitOnEventThread(() -> instance = new IGVMenuBar(igv));
         return instance;
+    }
+
+    /**
+     * The reorder item acts on panels with the 2.X panel layout, otherwise on tracks.
+     */
+    public void updateReorderMenuItem() {
+        if (reorderMenuItem != null) {
+            reorderMenuItem.setText(MainPanel.isLegacyLayoutEnabled() ? "Reorder Panels..." : "Reorder Tracks...");
+        }
     }
 
     public static IGVMenuBar getInstance() {
@@ -593,7 +603,8 @@ public class IGVMenuBar extends JMenuBar {
                         dlg.setVisible(true);
                     }
                 };
-        menuItems.add(MenuAndToolbarUtils.createMenuItem(menuAction));
+        reorderMenuItem = MenuAndToolbarUtils.createMenuItem(menuAction);
+        menuItems.add(reorderMenuItem);
 
         menuItems.add(new JSeparator());
         JMenuItem circViewItem = new JMenuItem("Show circular view");

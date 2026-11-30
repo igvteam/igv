@@ -31,7 +31,7 @@ USER_THEME	Select Theme (Requires Restart)	select SYSTEM|FLATLIGHT|FLATDARK|FLAT
 ##Layout
 radio	Each track in its own panel, with a scrollbar if needed
 IGV.single.track.pane	Display all tracks at full height in a single panel	radio	FALSE
-IGV.legacy.panel.layout	Group tracks in data, feature, and alignment panels (IGV 2.x layout).  ** REQUIRES RESTART **	radio	FALSE
+IGV.legacy.panel.layout	Group tracks in data, feature, and alignment panels (IGV 2.x layout)	radio	FALSE
 
 #Tracks
 IGV.chart.track.height	Default numeric track height (pixels)	integer	40

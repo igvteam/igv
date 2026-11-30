@@ -77,8 +77,8 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
     private JScrollPane headerScrollPane;
 
     // Optional 2.X style layout.  Tracks are grouped in named panels, each a scrollable stack of track panels,
-    // held in a vertical split pane that fills the window.  Read once, a change requires a restart.
-    private final boolean legacyLayout = isLegacyLayoutEnabled();
+    // held in a vertical split pane that fills the window.  See updateLayout() for switching.
+    private boolean legacyLayout = isLegacyLayoutEnabled();
     private JideSplitPane centerSplitPane;
     private boolean panelHeightsStale = false;
     private Map<String, Integer> pendingPanelHeights;   // Heights to apply once the split pane has been laid out
@@ -245,11 +245,7 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
         trackPanelScrollPane = createPanelScrollPane(IGV.DATA_PANEL_NAME);
         trackPanelContainer = (ScrollableTrackContainer) trackPanelScrollPane.getViewport().getView();
         if (legacyLayout) {
-            centerSplitPane = new JideSplitPane(JideSplitPane.VERTICAL_SPLIT);
-            centerSplitPane.setDividerSize(3);
-            centerSplitPane.addPane(trackPanelScrollPane);
-            centerSplitPane.addPane(createPanelScrollPane(IGV.FEATURE_PANEL_NAME));
-            add(centerSplitPane, BorderLayout.CENTER);
+            createSplitPane();
         } else {
             add(trackPanelScrollPane, BorderLayout.CENTER);
         }
@@ -257,6 +253,72 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
         setBackground(UIConstants.getTrackPanelBackground());
 
 
+    }
+
+    /**
+     * Create the split pane holding the panels of the 2.X layout, initially the data and feature panels.
+     */
+    private void createSplitPane() {
+        centerSplitPane = new JideSplitPane(JideSplitPane.VERTICAL_SPLIT);
+        centerSplitPane.setDividerSize(3);
+        trackPanelScrollPane.setMinimumSize(new Dimension(0, 0));
+        centerSplitPane.addPane(trackPanelScrollPane);
+        centerSplitPane.addPane(createPanelScrollPane(IGV.FEATURE_PANEL_NAME));
+        add(centerSplitPane, BorderLayout.CENTER);
+    }
+
+    /**
+     * Apply a change in the layout preferences without a restart.  The existing track panels are moved, not
+     * rebuilt, so the tracks are otherwise left as they are.  Leaving the 2.X layout flattens the panels into a
+     * single stack in their on screen order.  Entering it allocates the tracks to panels by type, keeping their
+     * relative order.
+     */
+    public void updateLayout() {
+        UIUtilities.invokeOnEventThread(() -> {
+            boolean legacy = isLegacyLayoutEnabled();
+            List<TrackPanelScrollPane> panes = new ArrayList<>();
+            for (TrackPanel tp : getTrackPanels()) {
+                if (tp.getScrollPane() != null) {
+                    panes.add(tp.getScrollPane());
+                }
+            }
+
+            if (legacy != legacyLayout) {
+                for (ScrollableTrackContainer container : getTrackContainers()) {
+                    container.removeAll();
+                }
+                if (legacy) {
+                    remove(trackPanelScrollPane);
+                    legacyLayout = true;
+                    createSplitPane();
+                    for (TrackPanelScrollPane pane : panes) {
+                        getPanelContainer(getPanelNameFor(pane.getTrackPanel().getTrack())).add(pane);
+                    }
+                    panelHeightsStale = true;
+                } else {
+                    centerSplitPane.removeAll();
+                    remove(centerSplitPane);
+                    centerSplitPane = null;
+                    legacyLayout = false;
+                    pendingPanelHeights = null;
+                    panelHeightsStale = false;
+                    add(trackPanelScrollPane, BorderLayout.CENTER);
+                    for (int i = 0; i < panes.size(); i++) {
+                        // Track order values are not comparable between panels, make them match the display
+                        panes.get(i).getTrackPanel().getTrack().setOrder(i + 1);
+                        trackPanelContainer.add(panes.get(i));
+                    }
+                }
+                rebuildDividers();
+            }
+
+            // Track panel sizes, and so the need for scrollbars, depend on the layout
+            for (TrackPanelScrollPane pane : panes) {
+                pane.updateScrollbarPolicy();
+                pane.invalidate();
+            }
+            revalidateTrackPanels();
+        });
     }
 
     /**
