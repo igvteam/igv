@@ -2,7 +2,10 @@ package org.igv.ui.panel;
 
 import com.jidesoft.swing.JideSplitPane;
 import org.igv.Globals;
+import org.igv.alignment.EWigTrack;
 import org.igv.bedpe.InteractionTrack;
+import org.igv.feature.basepair.BasePairTrack;
+import org.igv.gwas.GWASTrack;
 import org.igv.logging.LogManager;
 import org.igv.logging.Logger;
 import org.igv.prefs.PreferencesManager;
@@ -10,8 +13,11 @@ import org.igv.seg.CNFreqTrack;
 import org.igv.seg.SegTrack;
 import org.igv.track.AttributeManager;
 import org.igv.track.Track;
+import org.igv.track.DataTrack;
 import org.igv.track.DataType;
+import org.igv.track.MergedTracks;
 import org.igv.track.FeatureTrack;
+import org.igv.track.GisticTrack;
 import org.igv.track.SequenceTrack;
 import org.igv.track.TrackLoader;
 import org.igv.ui.IGV;
@@ -75,6 +81,7 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
     private final boolean legacyLayout = isLegacyLayoutEnabled();
     private JideSplitPane centerSplitPane;
     private boolean panelHeightsStale = false;
+    private Map<String, Integer> pendingPanelHeights;   // Heights to apply once the split pane has been laid out
 
 
     public MainPanel(IGV igv) {
@@ -153,7 +160,9 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
             }
             this.invalidate(); // this should not be neccessary, but is harmless
             this.validate();
-            if (panelHeightsStale) {
+            if (pendingPanelHeights != null) {
+                setPanelHeights(pendingPanelHeights);
+            } else if (panelHeightsStale) {
                 resetPanelHeights();
             }
             this.repaint();  // Repaint to update divider lines (horizontal separator + track area vertical dividers)
@@ -162,7 +171,9 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
 
     public void removeHeader() {
         remove(headerScrollPane);
-        trackPanelScrollPane.setBorder(null);
+        if (!legacyLayout) {
+            trackPanelScrollPane.setBorder(null);
+        }
         revalidate();
     }
 
@@ -283,6 +294,28 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
 
     public boolean isLegacyLayout() {
         return legacyLayout;
+    }
+
+    /**
+     * Scroll the track panels, all of them with the 2.X panel layout, to the top.
+     */
+    public void scrollToTop() {
+        for (ScrollableTrackContainer container : getTrackContainers()) {
+            container.scrollRectToVisible(new Rectangle(0, 0, 1, 1));
+        }
+    }
+
+    /**
+     * With the 2.X panel layout tracks are displayed at their content height, so setting the track height only has
+     * an effect for track types whose content height is the height setting.  Always true for the other layouts.
+     */
+    public static boolean isTrackHeightAdjustable(Track track) {
+        if (!IGV.hasInstance() || !IGV.getInstance().getMainPanel().isLegacyLayout()) {
+            return true;
+        }
+        return track instanceof DataTrack || track instanceof MergedTracks || track instanceof InteractionTrack ||
+                track instanceof CNFreqTrack || track instanceof BasePairTrack || track instanceof GWASTrack ||
+                track instanceof GisticTrack || track instanceof EWigTrack;
     }
 
     /**
@@ -416,8 +449,9 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
 
     /**
      * Divide the available height between the panels, as in 2.X.  Each panel with tracks gets a "weight" of its
-     * preferred height up to a maximum of 300 pixels, empty panels get no space.  No-op unless the 2.X panel layout
-     * is in use.
+     * preferred height up to a maximum of 300 pixels, empty panels get no space.  This is done when a panel is
+     * created, removed, gets its first track or loses its last, otherwise the user's divider positions are kept.
+     * No-op unless the 2.X panel layout is in use.
      */
     public void resetPanelHeights() {
         if (!legacyLayout) return;
@@ -482,7 +516,11 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
         if (!legacyLayout) return;
         UIUtilities.invokeOnEventThread(() -> {
             validate();
-            if (centerSplitPane.getHeight() <= 0) return;
+            if (centerSplitPane.getHeight() <= 0) {
+                pendingPanelHeights = heights;   // Not laid out yet, try again on the next revalidation
+                return;
+            }
+            pendingPanelHeights = null;
             panelHeightsStale = false;
             List<JScrollPane> panes = getPanelScrollPanes();
             int[] weights = new int[panes.size()];
@@ -520,11 +558,15 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
      */
     private void removeEmptyLegacyPanels() {
         if (!legacyLayout) return;
+        boolean removed = false;
         for (JScrollPane pane : getPanelScrollPanes()) {
             if (!isDefaultPanel(pane) && getTrackPanels(getContainer(pane)).isEmpty()) {
                 centerSplitPane.removePane(pane);
-                panelHeightsStale = true;
+                removed = true;
             }
+        }
+        if (removed) {
+            resetPanelHeights();
         }
     }
 
@@ -580,6 +622,9 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
             ScrollableTrackContainer container = legacyLayout ?
                     getPanelContainer(panelName != null ? panelName : getPanelNameFor(track)) : trackPanelContainer;
             int insertPosition = findInsertPosition(container, track.getOrder());
+            if (legacyLayout && container.getComponentCount() == 0) {
+                panelHeightsStale = true;   // First track in this panel, it needs to be given some space
+            }
             container.add(sp, insertPosition);
         };
 
@@ -734,8 +779,9 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
             container.removeAll();
         }
         for (TrackPanelScrollPane pane : orderedPanes) {
-            if (pane != null) {
-                parents.get(pane).add(pane);
+            Container parent = pane == null ? null : parents.get(pane);
+            if (parent != null) {
+                parent.add(pane);
             }
         }
         removeEmptyLegacyPanels();
@@ -798,6 +844,9 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
         if (sp != null) {
             Container container = sp.getParent();
             container.remove(sp);
+            if (legacyLayout && getTrackPanels(container).isEmpty()) {
+                panelHeightsStale = true;   // Panel is now empty, give its space to the others
+            }
             removeEmptyLegacyPanels();
             rebuildDividers();
             container.revalidate();
@@ -1154,7 +1203,9 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
 
     @Override
     public void dragEnter(DropTargetDragEvent dtde) {
-        if (isDragAcceptable(dtde)) {
+        if (isTrackPanelDrag(dtde)) {
+            dtde.acceptDrag(DnDConstants.ACTION_MOVE);   // A track dropped on a panel, 2.X panel layout
+        } else if (isDragAcceptable(dtde)) {
             dtde.acceptDrag(DnDConstants.ACTION_COPY);
         } else {
             dtde.rejectDrag();
@@ -1305,6 +1356,14 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
         }
         dtde.dropComplete(true);
         return true;
+    }
+
+    private boolean isTrackPanelDrag(DropTargetDragEvent dtde) {
+        try {
+            return legacyLayout && dtde.isDataFlavorSupported(TrackPanel.getTrackPanelDataFlavor());
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     private boolean isDragAcceptable(DropTargetDragEvent dtde) {

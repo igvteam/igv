@@ -73,7 +73,7 @@ public class JSONSessionReaderTest {
 
     /**
      * "panel" entries (2.X panel layout) are expanded in place.  No tracks are dropped, each is tagged with its
-     * panel, and file order becomes the explicit track order.
+     * panel, and for tracks in a panel file order becomes the explicit track order.
      */
     @Test
     public void testFlattenPanels() {
@@ -92,7 +92,11 @@ public class JSONSessionReaderTest {
         for (int i = 0; i < 4; i++) {
             JSONObject json = flat.getJSONObject(i);
             assertEquals(expectedNames[i], json.getString("name"));
-            assertEquals(i + 1, json.getInt("order"));
+            if (expectedPanels[i] != null) {
+                assertEquals(i + 1, json.getInt("order"));
+            } else {
+                assertFalse(json.has("order"));
+            }
             assertEquals(expectedPanels[i], panelNames.get(json));
         }
         assertEquals(180, (int) panelHeights.get("DataPanel"));

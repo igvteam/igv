@@ -393,7 +393,6 @@ public class IGV implements IGVEventObserver {
 
                     showLoadedTrackCount();
                     revalidateTrackPanels();
-                    getMainPanel().resetPanelHeights();
                     scrollToTracks(loadedTracks);
                 }
 
@@ -1351,7 +1350,7 @@ public class IGV implements IGVEventObserver {
      * @return
      */
     public void scrollToTop() {
-        getMainPanel().getTrackPanelContainer().scrollRectToVisible(new Rectangle(0, 0, 1, 1));
+        getMainPanel().scrollToTop();
     }
 
     /**

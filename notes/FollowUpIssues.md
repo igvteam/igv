@@ -129,7 +129,29 @@ as the JSON and XML readers do, and delete `getTrackPanel(String)`.
 
 ---
 
-## 6. Smaller items
+## 6. Batch `snapshot trackpanels` region needs fixing
+
+**Background:** the batch `snapshot` command takes an optional region argument. 2.x accepted
+`trackpanels` (v2.19.9 `CommandExecutor` ~line 1154) and snapshotted the centre split pane, the
+track area without the header.
+
+**Reported by code review, not run:** on main the region is still accepted, in `CommandExecutor`
+`snapshot` (~line 1170) and `uisnapshot` (~line 1215), but the target component is not a
+`Paintable`, and `SnapshotUtilities.doComponentSnapshot` throws "is not an instance of Paintable"
+for anything else. This predates the 2.x layout work: before it the target was
+`MainPanel.getTrackPanelContainer()` (a `ScrollableTrackContainer`), now it is
+`MainPanel.getTrackPanelView()` (that container, or the `JideSplitPane` with the 2.x layout).
+
+**Reproduce:** batch `snapshot trackpanels out.png` after loading any track; confirm the error first.
+
+**Where to start:** give the region a `Paintable` target. `MainPanel.paintOffscreen` already paints
+the header and then the track area (`paintPanelsOffscreen` for the 2.x layout); the track-area half
+could be exposed as its own `Paintable`. Also decide whether `uisnapshot` needs it, since that one
+paints live components.
+
+---
+
+## 7. Smaller items
 
 - **Duplicate track `order` values after repeated drag-and-drop.** `MainPanel.updateMovedTrackOrder`
   sets the moved track's order to the midpoint of its neighbours, or `prev + 1` when there is no
@@ -153,7 +175,7 @@ as the JSON and XML readers do, and delete `getTrackPanel(String)`.
   ScrollableTrackContainer → TrackPanelScrollPane (one per track) → TrackPanel → name, attribute
   and data panels.
 
-## 7. Open items in the 2.x layout itself
+## 8. Open items in the 2.x layout itself
 
 These belong to the new feature rather than to existing code.
 

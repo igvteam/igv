@@ -111,6 +111,11 @@ public class GWASTrack extends AbstractTrack {
     }
 
     @Override
+    public int getContentHeight() {
+        return height > 0 ? height : super.getContentHeight();
+    }
+
+    @Override
     public boolean isReadyToPaint(ReferenceFrame frame) {
         return true;  // Track is initialized with all data
     }

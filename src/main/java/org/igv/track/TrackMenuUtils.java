@@ -30,6 +30,7 @@ import org.igv.ui.IGV;
 import org.igv.ui.color.ColorUtilities;
 import org.igv.ui.panel.FrameManager;
 import org.igv.ui.panel.IGVPopupMenu;
+import org.igv.ui.panel.MainPanel;
 import org.igv.ui.panel.ReferenceFrame;
 import org.igv.ui.panel.TrackPanel;
 import org.igv.ui.panel.TrackPanelScrollPane;
@@ -227,7 +228,8 @@ public class TrackMenuUtils {
         if (tracks.size() == 1) {
             items.add(getTrackRenameItem(tracks));
         }
-        if (!PreferencesManager.getPreferences().getAsBoolean(SHOW_SINGLE_TRACK_PANE_KEY)) {
+        if (!PreferencesManager.getPreferences().getAsBoolean(SHOW_SINGLE_TRACK_PANE_KEY) &&
+                tracks.stream().anyMatch(MainPanel::isTrackHeightAdjustable)) {
             JMenuItem changeTrackHeightItem = getChangeTrackHeightItem(tracks);
             items.add(changeTrackHeightItem);
         }

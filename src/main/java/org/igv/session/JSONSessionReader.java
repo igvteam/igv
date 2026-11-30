@@ -634,9 +634,9 @@ public class JSONSessionReader implements SessionReader {
 
     /**
      * Expand entries of type "panel", written when the optional 2.X panel layout is in use, into a flat array of
-     * tracks.  A panel is a container with a name, a height, and a "tracks" array.  If any panels are present the
-     * tracks are given an explicit order matching their position in the file, so that they are displayed in that
-     * order whether or not the panels are used.
+     * tracks.  A panel is a container with a name, a height, and a "tracks" array.  Tracks in a panel are given an
+     * explicit order matching their position in the file, so that they are displayed in that order whether or not
+     * the panels are used.
      *
      * @param panelNames   populated with the panel name for each track that is in a panel
      * @param panelHeights populated with the height of each panel
@@ -653,14 +653,10 @@ public class JSONSessionReader implements SessionReader {
                     JSONObject childJson = children.getJSONObject(j);
                     panelNames.put(childJson, panelName);
                     flat.put(childJson);
+                    childJson.put("order", flat.length());
                 }
             } else {
                 flat.put(trackJson);
-            }
-        }
-        if (!panelHeights.isEmpty()) {
-            for (int i = 0; i < flat.length(); i++) {
-                flat.getJSONObject(i).put("order", i + 1);
             }
         }
         return flat;
