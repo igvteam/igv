@@ -301,7 +301,7 @@ public class HttpUtils {
         log.debug("Raw POST request: " + postData);
 
         url = new URL(HttpMappings.mapURL(url.toExternalForm()));
-        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+        HttpURLConnection conn = openProxiedConnection(url);
         conn.setRequestProperty("User-Agent", Globals.applicationString());
         conn.setRequestMethod("POST");
         conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
