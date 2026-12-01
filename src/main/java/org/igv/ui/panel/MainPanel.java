@@ -257,10 +257,31 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
     }
 
     /**
+     * The split pane of the 2.X layout.  Paints the track area without the header, for the batch snapshot
+     * "trackpanels" region.
+     */
+    private class PanelSplitPane extends JideSplitPane implements Paintable {
+
+        PanelSplitPane() {
+            super(JideSplitPane.VERTICAL_SPLIT);
+        }
+
+        @Override
+        public void paintOffscreen(Graphics2D g, Rectangle rect, boolean batch) {
+            paintTrackPanelsOffscreen(g, batch);
+        }
+
+        @Override
+        public int getSnapshotHeight(boolean batch) {
+            return getTrackPanelsSnapshotHeight(batch);
+        }
+    }
+
+    /**
      * Create the split pane holding the panels of the 2.X layout, initially the data and feature panels.
      */
     private void createSplitPane() {
-        centerSplitPane = new JideSplitPane(JideSplitPane.VERTICAL_SPLIT);
+        centerSplitPane = new PanelSplitPane();
         centerSplitPane.setDividerSize(3);
         trackPanelScrollPane.setMinimumSize(new Dimension(0, 0));
         centerSplitPane.addPane(trackPanelScrollPane);
