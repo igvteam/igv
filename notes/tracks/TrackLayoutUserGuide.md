@@ -75,8 +75,8 @@ New panels are placed just above the Feature panel.
 - **Resize a panel.** Drag the divider between two panels. One panel grows and its neighbour shrinks.
   Resizing the window scales all panels.
 - **Track height.** *Set Track Height...* and dragging a track's border apply only to tracks whose
-  content is their height: numeric tracks, merged (overlaid) tracks, interaction tracks, the CNV
-  summary, base-pair, GWAS, Gistic and EWig tracks. For other tracks the control is not offered.
+  content is their height: numeric tracks, alignment coverage, merged (overlaid) tracks, interaction
+  tracks, the CNV summary, base-pair, GWAS, Gistic and EWig tracks. For other tracks the control is not offered.
 - **Reorder tracks.** Drag a track by its handle and drop it on another track, in the same panel or
   a different one. Dropping on empty space in a panel moves the track to the end of that panel.
 - **Reorder panels.** *View > Reorder Panels...* lists the panels by the tracks they contain. Drag

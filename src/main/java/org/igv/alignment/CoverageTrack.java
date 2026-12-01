@@ -129,6 +129,11 @@ public class CoverageTrack extends AbstractTrack implements ScalableTrack {
         return true;
     }
 
+    @Override
+    public int getContentHeight() {
+        return height > 0 ? height : super.getContentHeight();
+    }
+
     public void setDataManager(AlignmentDataManager dataManager) {
         this.dataManager = dataManager;
         this.dataManager.subscribe(this);

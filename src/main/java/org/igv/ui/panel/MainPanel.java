@@ -2,6 +2,7 @@ package org.igv.ui.panel;
 
 import com.jidesoft.swing.JideSplitPane;
 import org.igv.Globals;
+import org.igv.alignment.CoverageTrack;
 import org.igv.alignment.EWigTrack;
 import org.igv.bedpe.InteractionTrack;
 import org.igv.feature.basepair.BasePairTrack;
@@ -377,7 +378,7 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
         }
         return track instanceof DataTrack || track instanceof MergedTracks || track instanceof InteractionTrack ||
                 track instanceof CNFreqTrack || track instanceof BasePairTrack || track instanceof GWASTrack ||
-                track instanceof GisticTrack || track instanceof EWigTrack;
+                track instanceof GisticTrack || track instanceof EWigTrack || track instanceof CoverageTrack;
     }
 
     /**
@@ -572,11 +573,30 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
     }
 
     /**
-     * Restore panel heights, for example from a session.  Heights are scaled to the current window.
+     * Restore panel order and heights, for example from a session.  Panels are put in the iteration order of the
+     * map, followed by any that are not in it.  Heights are scaled to the current window.
      */
     public void setPanelHeights(Map<String, Integer> heights) {
         if (!legacyLayout) return;
         UIUtilities.invokeOnEventThread(() -> {
+            List<JScrollPane> orderedPanes = new ArrayList<>();
+            for (String name : heights.keySet()) {
+                JScrollPane pane = getPanelScrollPane(name);
+                if (pane != null) {
+                    orderedPanes.add(pane);
+                }
+            }
+            for (JScrollPane pane : getPanelScrollPanes()) {
+                if (!orderedPanes.contains(pane)) {
+                    orderedPanes.add(pane);
+                }
+            }
+            if (!orderedPanes.equals(getPanelScrollPanes())) {
+                centerSplitPane.removeAll();
+                for (JScrollPane pane : orderedPanes) {
+                    centerSplitPane.addPane(pane);
+                }
+            }
             validate();
             if (centerSplitPane.getHeight() <= 0) {
                 pendingPanelHeights = heights;   // Not laid out yet, try again on the next revalidation
@@ -640,8 +660,12 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
         TrackPanelScrollPane dropped = droppedPanel.getScrollPane();
         TrackPanelScrollPane target = targetPanel.getScrollPane();
         if (dropped != null && target != null && dropped.getParent() != target.getParent()) {
-            dropped.getParent().remove(dropped);
+            Container source = dropped.getParent();
+            source.remove(dropped);
             target.getParent().add(dropped);
+            if (getTrackPanels(source).isEmpty()) {
+                panelHeightsStale = true;   // Panel is now empty, give its space to the others
+            }
         }
     }
 
@@ -848,6 +872,9 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
         }
         removeEmptyLegacyPanels();
         rebuildDividers();
+        if (panelHeightsStale) {
+            resetPanelHeights();
+        }
     }
 
     /**
@@ -1204,6 +1231,18 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
         }
     }
 
+    /**
+     * The track rectangle for offscreen painting of a track panel component.  With the 2.X panel layout a track can
+     * be partly scrolled out of its panel, the track is then laid out at its full height and clipped to the part
+     * to paint.  For the other layouts this is the rectangle to paint, as it always has been.
+     */
+    static Rectangle getOffscreenTrackRectangle(Component c, Rectangle rect) {
+        if (!IGV.hasInstance() || !IGV.getInstance().getMainPanel().isLegacyLayout()) {
+            return rect;
+        }
+        return new Rectangle(rect.x, 0, rect.width, Math.max(c.getHeight(), rect.y + rect.height));
+    }
+
     private int getPanelSnapshotHeight(JScrollPane pane, boolean batch) {
         int maxPanelHeight = SnapshotUtilities.getMaxPanelHeight();
         if (batch && maxPanelHeight > 0) {
@@ -1408,11 +1447,16 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
         Point p = SwingUtilities.convertPoint(dtde.getDropTargetContext().getComponent(), dtde.getLocation(), centerSplitPane);
         for (JScrollPane pane : getPanelScrollPanes()) {
             if (sp != null && pane.getBounds().contains(p)) {
-                sp.getParent().remove(sp);
+                Container source = sp.getParent();
+                boolean wasEmpty = getTrackPanels(getContainer(pane)).isEmpty();
+                source.remove(sp);
                 getContainer(pane).add(sp);
                 removeEmptyLegacyPanels();
                 rebuildDividers();
                 updateMovedTrackOrder(droppedPanel);
+                if (wasEmpty || getTrackPanels(source).isEmpty()) {
+                    resetPanelHeights();
+                }
                 break;
             }
         }

@@ -263,7 +263,7 @@ public class TrackPanelScrollPane extends JPanel implements Paintable {
         }
         int height = PreferencesManager.getPreferences().getAsBoolean(Constants.SHOW_SINGLE_TRACK_PANE_KEY) ||
                 (trackPanel.mainPanel != null && trackPanel.mainPanel.isLegacyLayout()) ?
-                trackPanel.getTrack().getContentHeight() : trackPanel.getTrack().getHeight();
+                trackPanel.getContentHeight() : trackPanel.getTrack().getHeight();
         return new Dimension(super.getPreferredSize().width, height);
     }
 

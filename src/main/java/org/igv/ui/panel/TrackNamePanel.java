@@ -93,7 +93,7 @@ public class TrackNamePanel extends TrackPanelComponent implements Paintable {
 
 
     public void paintOffscreen(Graphics2D g, Rectangle rect, boolean batch) {
-        paintImpl(g, rect, rect, true);
+        paintImpl(g, MainPanel.getOffscreenTrackRectangle(this, rect), rect, true);
     }
 
     @Override

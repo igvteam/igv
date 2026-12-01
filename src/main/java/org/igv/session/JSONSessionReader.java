@@ -139,7 +139,7 @@ public class JSONSessionReader implements SessionReader {
 
             // Expand "panel" entries, which group tracks for the optional 2.X panel layout
             Map<JSONObject, String> panelNames = new IdentityHashMap<>();
-            Map<String, Integer> panelHeights = new HashMap<>();
+            Map<String, Integer> panelHeights = new LinkedHashMap<>();
             JSONArray tracksArray = flattenPanels(jsonObject.getJSONArray("tracks"), panelNames, panelHeights);
 
             // Collect all individual track load futures (both top-level and merged children)
