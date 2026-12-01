@@ -1232,14 +1232,10 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
     }
 
     /**
-     * The track rectangle for offscreen painting of a track panel component.  With the 2.X panel layout a track can
-     * be partly scrolled out of its panel, the track is then laid out at its full height and clipped to the part
-     * to paint.  For the other layouts this is the rectangle to paint, as it always has been.
+     * The track rectangle for offscreen painting of a track panel component.  As on screen the track is
+     * laid out at its full height, and clipped to the part to paint.  This matters when the track is scrolled.
      */
     static Rectangle getOffscreenTrackRectangle(Component c, Rectangle rect) {
-        if (!IGV.hasInstance() || !IGV.getInstance().getMainPanel().isLegacyLayout()) {
-            return rect;
-        }
         return new Rectangle(rect.x, 0, rect.width, Math.max(c.getHeight(), rect.y + rect.height));
     }
 
