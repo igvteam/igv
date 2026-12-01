@@ -103,7 +103,7 @@ public class TrackNamePanel extends TrackPanelComponent implements Paintable {
 
     private void paintImpl(Graphics2D g, Rectangle trackRectangle, Rectangle visibleRect, boolean snapshot) {
         Track track = getTrack();
-        if (track.isVisible()) {
+        if (track != null && track.isVisible()) {
             track.renderName(g, trackRectangle, visibleRect);
         }
     }
