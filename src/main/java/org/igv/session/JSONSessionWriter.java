@@ -13,6 +13,8 @@ import org.igv.prefs.PreferencesManager;
 import org.igv.track.AttributeManager;
 import org.igv.track.Track;
 import org.igv.ui.IGV;
+import org.igv.ui.genome.GenomeListItem;
+import org.igv.ui.genome.GenomeListManager;
 import org.igv.ui.panel.FrameManager;
 import org.igv.ui.panel.ReferenceFrame;
 import org.igv.ui.panel.TrackPanel;
@@ -89,8 +91,15 @@ public class JSONSessionWriter {
         // Genomes hosted by the IGV genome server can be restored from their ID alone.  Everything else is saved as
         // an expanded genome definition, minus its tracks (which are included in the session "tracks" property).
         Genome currentGenome = GenomeManager.getInstance().getCurrentGenome();
+        GenomeConfig genomeConfig = currentGenome.getConfig();
+        GenomeListItem genomeItem = GenomeListManager.getInstance().getGenomeTableRecord(currentGenome.getId());
         if (HostedGenomes.isIGVHosted(currentGenome.getId())) {
             sessionObject.put("genome", currentGenome.getId());
+        } else if (genomeItem != null && (currentGenome.getGeneTrack() != null ||
+                genomeConfig.getCytobands() != null || genomeConfig.getSequence() != null)) {
+            // Legacy ".genome" and genbank files carry annotations, cytobands, or sequence within the file itself,
+            // which a genome definition cannot express.  These are restored from the file path.
+            sessionObject.put("genome", genomeItem.getPath());
         } else {
             JSONObject genomeJson = currentGenome.getConfig().toJSON();
             genomeJson.remove("tracks");
