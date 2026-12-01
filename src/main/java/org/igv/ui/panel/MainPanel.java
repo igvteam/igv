@@ -352,6 +352,32 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
         }
 
         movedTrack.setOrder(newOrder);
+
+        // If there was no room the tracks that follow are shifted to keep order values distinct
+        makeOrderAscending(getTracks(trackPanels.subList(newIndex, trackPanels.size())));
+    }
+
+    private static List<Track> getTracks(List<TrackPanel> trackPanels) {
+        List<Track> tracks = new ArrayList<>();
+        for (TrackPanel tp : trackPanels) {
+            if (tp.getTrack() != null) {
+                tracks.add(tp.getTrack());
+            }
+        }
+        return tracks;
+    }
+
+    /**
+     * Make the order values of the tracks, which are in display order, strictly ascending.  Tracks that are
+     * already in order are not changed.
+     */
+    static void makeOrderAscending(List<? extends Track> tracks) {
+        for (int i = 1; i < tracks.size(); i++) {
+            long prevOrder = tracks.get(i - 1).getOrder();
+            if (tracks.get(i).getOrder() <= prevOrder) {
+                tracks.get(i).setOrder(prevOrder + 1);
+            }
+        }
     }
 
     /**
@@ -412,28 +438,19 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
     }
 
     /**
-     * Reorder track panels by name. Used by {@link ReorderPanelsDialog}.
-     * Delegates to {@link #reorderPanels(List)} with resolved scroll pane references.
+     * Reorder track panels and update the track order values to match. Used by {@link ReorderPanelsDialog}.
      *
-     * @param names the panel names in the desired order
+     * @param orderedPanels the track panels in the desired order
      */
-    public void reorderPanelsByName(java.util.List<String> names) {
-        Map<String, TrackPanelScrollPane> panesByName = new HashMap<>();
-        for (Component c : trackPanelContainer.getComponents()) {
-            if (c instanceof TrackPanelScrollPane) {
-                TrackPanelScrollPane tsp = (TrackPanelScrollPane) c;
-                panesByName.put(tsp.getTrackPanelName(), tsp);
-            }
-        }
-
+    public void reorderTrackPanels(java.util.List<TrackPanel> orderedPanels) {
         java.util.List<TrackPanelScrollPane> orderedPanes = new ArrayList<>();
-        for (String name : names) {
-            TrackPanelScrollPane pane = panesByName.get(name);
-            if (pane != null) {
-                orderedPanes.add(pane);
+        for (TrackPanel tp : orderedPanels) {
+            if (tp.getScrollPane() != null) {
+                orderedPanes.add(tp.getScrollPane());
             }
         }
         reorderPanels(orderedPanes);
+        makeOrderAscending(getTracks(getTrackPanels()));
     }
 
     public void removeEmptyDataPanels() {
