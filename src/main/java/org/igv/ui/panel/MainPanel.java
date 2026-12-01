@@ -1,6 +1,7 @@
 package org.igv.ui.panel;
 
 import com.jidesoft.swing.JideSplitPane;
+import com.jidesoft.swing.JideSplitPaneDivider;
 import org.igv.Globals;
 import org.igv.alignment.CoverageTrack;
 import org.igv.alignment.EWigTrack;
@@ -180,7 +181,7 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
 
     public void restoreHeader() {
         add(headerScrollPane, BorderLayout.NORTH);
-        trackPanelScrollPane.setBorder(createHeaderSeparatorBorder());
+        trackPanelScrollPane.setBorder(null);
         revalidate();
     }
 
@@ -260,8 +261,19 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
      * Create the split pane holding the panels of the 2.X layout, initially the data and feature panels.
      */
     private void createSplitPane() {
-        centerSplitPane = new JideSplitPane(JideSplitPane.VERTICAL_SPLIT);
-        centerSplitPane.setDividerSize(3);
+        centerSplitPane = new JideSplitPane(JideSplitPane.VERTICAL_SPLIT) {
+            @Override
+            protected JideSplitPaneDivider createSplitPaneDivider() {
+                JideSplitPaneDivider divider = super.createSplitPaneDivider();
+                divider.setBackground(UIManager.getColor("Panel.background"));
+                divider.setOpaque(true);
+                // Same color as the vertical lines between the name, attribute and data panels
+                Color lineColor = Globals.isDarkMode() ? Color.GRAY : Color.LIGHT_GRAY;
+                divider.setBorder(BorderFactory.createMatteBorder(1, 0, 1, 0, lineColor));
+                return divider;
+            }
+        };
+        centerSplitPane.setDividerSize(6);
         trackPanelScrollPane.setMinimumSize(new Dimension(0, 0));
         centerSplitPane.addPane(trackPanelScrollPane);
         centerSplitPane.addPane(createPanelScrollPane(IGV.FEATURE_PANEL_NAME));
@@ -334,7 +346,7 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
         scrollPane.setName(name);
         scrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
         scrollPane.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED);
-        scrollPane.setBorder(createHeaderSeparatorBorder());
+        scrollPane.setBorder(null);
         scrollPane.getVerticalScrollBar().setUnitIncrement(16);
         scrollPane.getVerticalScrollBar().addAdjustmentListener(e -> {
             if (!e.getValueIsAdjusting()) {
