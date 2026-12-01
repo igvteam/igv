@@ -258,21 +258,42 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
     }
 
     /**
+     * The split pane of the 2.X layout.  Paints the track area without the header, for the batch snapshot
+     * "trackpanels" region.
+     */
+    private class PanelSplitPane extends JideSplitPane implements Paintable {
+
+        PanelSplitPane() {
+            super(JideSplitPane.VERTICAL_SPLIT);
+        }
+
+        @Override
+        protected JideSplitPaneDivider createSplitPaneDivider() {
+            JideSplitPaneDivider divider = super.createSplitPaneDivider();
+            divider.setBackground(UIManager.getColor("Panel.background"));
+            divider.setOpaque(true);
+            // Same color as the vertical lines between the name, attribute and data panels
+            Color lineColor = Globals.isDarkMode() ? Color.GRAY : Color.LIGHT_GRAY;
+            divider.setBorder(BorderFactory.createMatteBorder(1, 0, 1, 0, lineColor));
+            return divider;
+        }
+
+        @Override
+        public void paintOffscreen(Graphics2D g, Rectangle rect, boolean batch) {
+            paintTrackPanelsOffscreen(g, batch);
+        }
+
+        @Override
+        public int getSnapshotHeight(boolean batch) {
+            return getTrackPanelsSnapshotHeight(batch);
+        }
+    }
+
+    /**
      * Create the split pane holding the panels of the 2.X layout, initially the data and feature panels.
      */
     private void createSplitPane() {
-        centerSplitPane = new JideSplitPane(JideSplitPane.VERTICAL_SPLIT) {
-            @Override
-            protected JideSplitPaneDivider createSplitPaneDivider() {
-                JideSplitPaneDivider divider = super.createSplitPaneDivider();
-                divider.setBackground(UIManager.getColor("Panel.background"));
-                divider.setOpaque(true);
-                // Same color as the vertical lines between the name, attribute and data panels
-                Color lineColor = Globals.isDarkMode() ? Color.GRAY : Color.LIGHT_GRAY;
-                divider.setBorder(BorderFactory.createMatteBorder(1, 0, 1, 0, lineColor));
-                return divider;
-            }
-        };
+        centerSplitPane = new PanelSplitPane();
         centerSplitPane.setDividerSize(6);
         trackPanelScrollPane.setMinimumSize(new Dimension(0, 0));
         centerSplitPane.addPane(trackPanelScrollPane);
@@ -815,6 +836,32 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
         }
 
         movedTrack.setOrder(newOrder);
+
+        // If there was no room the tracks that follow are shifted to keep order values distinct
+        makeOrderAscending(getTracks(trackPanels.subList(newIndex, trackPanels.size())));
+    }
+
+    private static List<Track> getTracks(List<TrackPanel> trackPanels) {
+        List<Track> tracks = new ArrayList<>();
+        for (TrackPanel tp : trackPanels) {
+            if (tp.getTrack() != null) {
+                tracks.add(tp.getTrack());
+            }
+        }
+        return tracks;
+    }
+
+    /**
+     * Make the order values of the tracks, which are in display order, strictly ascending.  Tracks that are
+     * already in order are not changed.
+     */
+    static void makeOrderAscending(List<? extends Track> tracks) {
+        for (int i = 1; i < tracks.size(); i++) {
+            long prevOrder = tracks.get(i - 1).getOrder();
+            if (tracks.get(i).getOrder() <= prevOrder) {
+                tracks.get(i).setOrder(prevOrder + 1);
+            }
+        }
     }
 
     /**
@@ -890,26 +937,19 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
     }
 
     /**
-     * Reorder track panels by name. Used by {@link ReorderPanelsDialog}.
-     * Delegates to {@link #reorderPanels(List)} with resolved scroll pane references.
+     * Reorder track panels and update the track order values to match. Used by {@link ReorderPanelsDialog}.
      *
-     * @param names the panel names in the desired order
+     * @param orderedPanels the track panels in the desired order
      */
-    public void reorderPanelsByName(java.util.List<String> names) {
-        Map<String, TrackPanelScrollPane> panesByName = new HashMap<>();
-        for (TrackPanel tp : getTrackPanels()) {
-            TrackPanelScrollPane tsp = tp.getScrollPane();
-            panesByName.put(tsp.getTrackPanelName(), tsp);
-        }
-
+    public void reorderTrackPanels(java.util.List<TrackPanel> orderedPanels) {
         java.util.List<TrackPanelScrollPane> orderedPanes = new ArrayList<>();
-        for (String name : names) {
-            TrackPanelScrollPane pane = panesByName.get(name);
-            if (pane != null) {
-                orderedPanes.add(pane);
+        for (TrackPanel tp : orderedPanels) {
+            if (tp.getScrollPane() != null) {
+                orderedPanes.add(tp.getScrollPane());
             }
         }
         reorderPanels(orderedPanes);
+        makeOrderAscending(getTracks(getTrackPanels()));
     }
 
     public void removeEmptyDataPanels() {
@@ -1173,6 +1213,13 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
 
         // Now loop through track panels
         g.translate(0, height);
+        paintTrackPanelsOffscreen(g, batch);
+    }
+
+    /**
+     * Paint the track area, without the header.
+     */
+    void paintTrackPanelsOffscreen(Graphics2D g, boolean batch) {
 
         if (legacyLayout) {
             paintPanelsOffscreen(g, batch);
@@ -1302,6 +1349,10 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
         } else {
             return getHeight();
         }
+    }
+
+    int getTrackPanelsSnapshotHeight(boolean batch) {
+        return getSnapshotHeight(batch) - applicationHeaderPanel.getHeight();
     }
 
     public void repaintHeaderPanels() {

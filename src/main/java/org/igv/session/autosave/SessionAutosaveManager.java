@@ -27,7 +27,7 @@ public class SessionAutosaveManager {
      * @return Optional containing a File object for the session autosave file or empty
      */
     public static synchronized Optional<File> getExitSessionAutosaveFile() {
-        File autosavedSessionFile = new File(DirectoryManager.getAutosaveDirectory(), "exit_session_autosave.xml");
+        File autosavedSessionFile = new File(DirectoryManager.getAutosaveDirectory(), "exit_session_autosave.json");
         if(!autosavedSessionFile.exists()) {
             return Optional.empty();
         }
@@ -58,7 +58,7 @@ public class SessionAutosaveManager {
         File[] autosaveFiles = DirectoryManager.getAutosaveDirectory().listFiles();
         // Remove the exit session autosave file from the list
         return Arrays.stream(autosaveFiles)
-                .filter(file -> !file.getName().equals("exit_session_autosave.xml"))
+                .filter(file -> !file.getName().equals("exit_session_autosave.json"))
                 .toArray(File[]::new);
     }
 

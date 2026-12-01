@@ -354,8 +354,6 @@ public class IGV implements IGVEventObserver {
             NamedRunnable runnable = new NamedRunnable() {
 
                 public void run() {
-                    //Collect size statistics before loading
-                    List<Map<TrackPanelScrollPane, Integer>> trackPanelAttrs = getTrackPanelAttrs();
                     List<Track> loadedTracks = new ArrayList<>();
 
                     final MessageCollection messages = new MessageCollection();
@@ -501,13 +499,16 @@ public class IGV implements IGVEventObserver {
     public void removeTracks(Collection<? extends Track> tracksToRemove) {
 
         // Make copy of list as we will be modifying the original in the loop
-        List<TrackPanel> panels = new ArrayList<>(getTrackPanels());
-        for (TrackPanel trackPanel : panels) {
-            trackPanel.removeTracks(tracksToRemove);
-            if (!trackPanel.hasTracks()) {
-                removeTrackPanel(trackPanel);
+        // Done on the event thread so a repaint never sees a panel that has lost its track but is still displayed
+        UIUtilities.invokeAndWaitOnEventThread(() -> {
+            List<TrackPanel> panels = new ArrayList<>(getTrackPanels());
+            for (TrackPanel trackPanel : panels) {
+                trackPanel.removeTracks(tracksToRemove);
+                if (!trackPanel.hasTracks()) {
+                    removeTrackPanel(trackPanel);
+                }
             }
-        }
+        });
 
         for (Track t : tracksToRemove) {
             if (t instanceof IGVEventObserver) {
@@ -530,27 +531,6 @@ public class IGV implements IGVEventObserver {
             t.unload();
         }
         removeTracks(tracksToRemove);
-    }
-
-
-    /**
-     * Return the panel with the given name.  This is called infrequently, and doesn't need to be fast (linear
-     * search is fine).
-     *
-     * @param name
-     * @return
-     */
-    public TrackPanel getTrackPanel(String name) {
-//        for (TrackPanel sp : getTrackPanels()) {
-//            if (name.equals(sp.getName())) {
-//                return sp;
-//            }
-//        }
-//
-//        // If we get this far this is a new panel
-//        TrackPanelScrollPane sp = addDataPanel(name);
-//        return sp.getTrackPanel();
-        throw new RuntimeException("Not implemented");
     }
 
 
@@ -921,25 +901,6 @@ public class IGV implements IGVEventObserver {
         // No errors so save last location
         PreferencesManager.getPreferences().setLastTrackDirectory(targetFile.getParentFile());
 
-    }
-
-
-    /**
-     * Cet current track count per panel.  Needed to detect which panels
-     * changed.  Also record panel sizes
-     *
-     * @return A 2 element list: 0th element is a map from scrollpane -> number of tracks,
-     * 1st element is a map from scrollpane -> track height (in pixels)
-     */
-    public List<Map<TrackPanelScrollPane, Integer>> getTrackPanelAttrs() {
-        Map<TrackPanelScrollPane, Integer> trackCountMap = new HashMap();
-        Map<TrackPanelScrollPane, Integer> panelSizeMap = new HashMap();
-        for (TrackPanel tp : getTrackPanels()) {
-            TrackPanelScrollPane sp = tp.getScrollPane();
-            trackCountMap.put(sp, sp.getDataPanel().getAllTracks().size());
-            panelSizeMap.put(sp, sp.getDataPanel().getHeight());
-        }
-        return Arrays.asList(trackCountMap, panelSizeMap);
     }
 
 
@@ -1471,13 +1432,6 @@ public class IGV implements IGVEventObserver {
         final RegionOfInterest r = region == null ? new RegionOfInterest(frame.getChrName(), (int) frame.getOrigin(),
                 (int) frame.getEnd() + 1, frame.getName()) : region;
 
-        // Create a rank order of samples.  This is done globally so sorting is consistent across groups and panels.
-        final List<String> sortedSamples = sortSamplesByRegionScore(r, type, frame);
-        for (TrackPanel trackPanel : getTrackPanels()) {
-            trackPanel.sortByRegionsScore(r, type, frame, sortedSamples);
-        }
-
-
         // Sort samples within each track
         for (Track t : getAllTracks()) {
             t.sortSamplesByValue(r.getChr(), r.getStart(), r.getEnd(), type);
@@ -1488,7 +1442,8 @@ public class IGV implements IGVEventObserver {
 
 
     /**
-     * Sort a collection of tracks by a score over a region.
+     * Currently unused.  Before the panel redesign (#1825) this ranked samples by region score, and the
+     * ranking was used to order the tracks within each panel.
      *
      * @param region
      * @param type
@@ -1523,6 +1478,10 @@ public class IGV implements IGVEventObserver {
         return sortedSamples;
     }
 
+    /**
+     * Currently unused except by {@link #sortSamplesByRegionScore}.  Sorts tracks in descending order of
+     * their score over a region.
+     */
     static void sortByRegionScore(List<Track> tracks,
                                   final RegionOfInterest region,
                                   final RegionScoreType type,

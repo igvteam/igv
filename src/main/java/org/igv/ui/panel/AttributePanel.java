@@ -73,7 +73,7 @@ public class AttributePanel extends TrackPanelComponent implements Paintable {
     public void paintImpl(Graphics2D g, Rectangle rect) {
 
         Track track = getTrack();
-        if (track.isVisible()) {
+        if (track != null && track.isVisible()) {
             List<String> names = AttributeManager.getInstance().getAttributeNames();
 
             if (names == null) {
