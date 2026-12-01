@@ -23,6 +23,7 @@ import org.igv.sample.SampleFilter;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -62,6 +63,11 @@ public class JSONSessionReader implements SessionReader {
 
             // Genome referenced by ID.
             String genomeId = jsonObject.getString("genome");
+            // A genome file path might be relative to the session file
+            String genomePath = resolvePath(genomeId);
+            if (!FileUtils.isRemote(genomePath) && (new File(genomePath)).exists()) {
+                genomeId = genomePath;
+            }
             Genome currentGenome = GenomeManager.getInstance().getCurrentGenome();
             if (currentGenome == null || !genomeId.equals(currentGenome.getId())) {
                 if (!GenomeManager.getInstance().loadGenomeById(genomeId, false, loadGenomeTracks)) {
@@ -124,7 +130,7 @@ public class JSONSessionReader implements SessionReader {
             for (int i = 0; i < sampleInfoArray.length(); i++) {
                 JSONObject sampleInfoJson = sampleInfoArray.getJSONObject(i);
                 if (sampleInfoJson.has("url")) {
-                    String url = sampleInfoJson.getString("url");
+                    String url = resolvePath(sampleInfoJson.getString("url"));
                     ResourceLocator locator = new ResourceLocator(url);
                     try {
                         AttributeManager.getInstance().loadSampleInfo(locator);
@@ -577,6 +583,10 @@ public class JSONSessionReader implements SessionReader {
      * @return the resolved absolute path
      */
     private String resolvePath(String path) {
+        if (path.startsWith("~/")) {
+            // Hand written sessions commonly use "~/" for the user home directory.
+            return System.getProperty("user.home") + path.substring(1);
+        }
         if (sessionPath == null || ParsingUtils.isDataURL(path)) {
             return path;
         }

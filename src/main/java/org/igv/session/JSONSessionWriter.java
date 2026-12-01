@@ -63,6 +63,7 @@ public class JSONSessionWriter {
         }
 
         this.session = session;
+        this.outputFile = outputFile;
 
         if (outputFile == null) {
             log.error("Session Management Error: NULL outputFile");
@@ -99,7 +100,8 @@ public class JSONSessionWriter {
                 genomeConfig.getCytobands() != null || genomeConfig.getSequence() != null)) {
             // Legacy ".genome" and genbank files carry annotations, cytobands, or sequence within the file itself,
             // which a genome definition cannot express.  These are restored from the file path.
-            sessionObject.put("genome", genomeItem.getPath());
+            String genomePath = genomeItem.getPath();
+            sessionObject.put("genome", (new File(genomePath)).exists() ? relativePath(genomePath) : genomePath);
         } else {
             JSONObject genomeJson = currentGenome.getConfig().toJSON();
             genomeJson.remove("tracks");
@@ -122,7 +124,7 @@ public class JSONSessionWriter {
             for(ResourceLocator locator : sampleInfoLocators) {
                 JSONObject sampleInfoJson = new JSONObject();
                 sampleInfoJson.put("name", locator.getName());
-                sampleInfoJson.put("url", locator.getPath());
+                sampleInfoJson.put("url", relativePath(locator.getPath()));
                 sampleInfoJson.put("format", "sampleInfo");
                 sampleInfoArray.put(sampleInfoJson);
             }
@@ -156,6 +158,7 @@ public class JSONSessionWriter {
 
             JSONObject trackJson = new JSONObject();
             track.marshalJSON(trackJson);
+            relativizePaths(trackJson);
             tracks.put(trackJson);
         }
         sessionObject.put("tracks", tracks);
@@ -206,6 +209,40 @@ public class JSONSessionWriter {
 
 
 
+
+    /**
+     * Convert the local file paths of a track json object, and of the member tracks of a merged track, to paths
+     * relative to the session file.
+     */
+    private void relativizePaths(JSONObject trackJson) {
+        if (!isUseRelative(outputFile)) {
+            return;
+        }
+        for (String key : new String[]{"path", "indexPath", "linkURL"}) {
+            String path = trackJson.optString(key, null);
+            if (path != null) {
+                trackJson.put(key, relativePath(path));
+            }
+        }
+        JSONArray memberTracks = trackJson.optJSONArray("tracks");
+        if (memberTracks != null) {
+            for (int i = 0; i < memberTracks.length(); i++) {
+                relativizePaths(memberTracks.getJSONObject(i));
+            }
+        }
+    }
+
+    /**
+     * Return the path relative to the session file if the "use relative paths" preference is set and the path is
+     * an absolute local file path.  Otherwise the path is returned unchanged.
+     */
+    private String relativePath(String path) {
+        if (isUseRelative(outputFile) && path != null && (new File(path)).isAbsolute()) {
+            return FileUtils.getPlatformIndependentPath(
+                    FileUtils.getRelativePath(outputFile.getAbsolutePath(), path));
+        }
+        return path;
+    }
 
     private boolean isUseRelative(File outputFile) {
         return outputFile != null &&
