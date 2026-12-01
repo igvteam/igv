@@ -64,12 +64,19 @@ public class JSONSessionReader implements SessionReader {
 
             // Genome referenced by ID.
             String genomeId = jsonObject.getString("genome");
-            // A genome file path might be relative to the session file
+            Genome currentGenome = GenomeManager.getInstance().getCurrentGenome();
+            // A genome file path might be relative to the session file.  For a session loaded from a URL the file
+            // cannot be checked cheaply, so anything that is not a known genome ID is taken to be a relative path.
             String genomePath = resolvePath(genomeId);
-            if (!FileUtils.isRemote(genomePath) && (new File(genomePath)).isFile()) {
+            if (FileUtils.isRemote(genomePath)) {
+                if (!FileUtils.isRemote(genomeId) && !(new File(genomeId)).isFile() &&
+                        (currentGenome == null || !genomeId.equals(currentGenome.getId())) &&
+                        GenomeManager.getInstance().getGenomeTableRecord(genomeId) == null) {
+                    genomeId = genomePath;
+                }
+            } else if ((new File(genomePath)).isFile()) {
                 genomeId = genomePath;
             }
-            Genome currentGenome = GenomeManager.getInstance().getCurrentGenome();
             if (currentGenome == null || !genomeId.equals(currentGenome.getId())) {
                 if (!GenomeManager.getInstance().loadGenomeById(genomeId, false, loadGenomeTracks)) {
                     // Loading the session tracks against the previous genome would silently plot them on the wrong
