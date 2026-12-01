@@ -538,27 +538,6 @@ public class IGV implements IGVEventObserver {
 
 
     /**
-     * Return the panel with the given name.  This is called infrequently, and doesn't need to be fast (linear
-     * search is fine).
-     *
-     * @param name
-     * @return
-     */
-    public TrackPanel getTrackPanel(String name) {
-//        for (TrackPanel sp : getTrackPanels()) {
-//            if (name.equals(sp.getName())) {
-//                return sp;
-//            }
-//        }
-//
-//        // If we get this far this is a new panel
-//        TrackPanelScrollPane sp = addDataPanel(name);
-//        return sp.getTrackPanel();
-        throw new RuntimeException("Not implemented");
-    }
-
-
-    /**
      * Return an ordered list of track panels.
      */
     public List<TrackPanel> getTrackPanels() {
