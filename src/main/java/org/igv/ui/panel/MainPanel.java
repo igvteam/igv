@@ -1161,6 +1161,13 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
 
         // Now loop through track panels
         g.translate(0, height);
+        paintTrackPanelsOffscreen(g, batch);
+    }
+
+    /**
+     * Paint the track area, without the header.
+     */
+    void paintTrackPanelsOffscreen(Graphics2D g, boolean batch) {
 
         if (legacyLayout) {
             paintPanelsOffscreen(g, batch);
@@ -1290,6 +1297,10 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
         } else {
             return getHeight();
         }
+    }
+
+    int getTrackPanelsSnapshotHeight(boolean batch) {
+        return getSnapshotHeight(batch) - applicationHeaderPanel.getHeight();
     }
 
     public void repaintHeaderPanels() {
