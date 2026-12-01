@@ -49,15 +49,17 @@ public class ReorderPanelsDialog extends org.igv.ui.IGVDialog  {
     private void okButtonActionPerformed(ActionEvent e) {
         setVisible(false);
         java.util.List<String> orderedNames = new ArrayList();
+        java.util.List<TrackPanel> orderedPanels = new ArrayList();
         for(Object obj : list.getElements()) {
             Wrapper w = (Wrapper) obj;
             orderedNames.add(w.panelName);
+            orderedPanels.add(w.panel);
         }
         MainPanel mainPanel = IGV.getInstance().getMainPanel();
         if (mainPanel.isLegacyLayout()) {
             mainPanel.reorderLegacyPanels(orderedNames);
         } else {
-            mainPanel.reorderPanelsByName(orderedNames);
+            mainPanel.reorderTrackPanels(orderedPanels);
         }
     }
 
@@ -149,8 +151,10 @@ public class ReorderPanelsDialog extends org.igv.ui.IGVDialog  {
     static class Wrapper {
         String panelName;
         String printName;
+        TrackPanel panel;   // Null with the 2.X panel layout
         Wrapper(TrackPanel panel) {
             this(panel.getName(), panel.getTracks());
+            this.panel = panel;
         }
 
         Wrapper(String panelName, java.util.List<Track> tracks) {
