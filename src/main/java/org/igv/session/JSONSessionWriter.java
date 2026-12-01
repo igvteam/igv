@@ -238,8 +238,18 @@ public class JSONSessionWriter {
      */
     private String relativePath(String path) {
         if (isUseRelative(outputFile) && path != null && (new File(path)).isAbsolute()) {
-            return FileUtils.getPlatformIndependentPath(
+            String relativePath = FileUtils.getPlatformIndependentPath(
                     FileUtils.getRelativePath(outputFile.getAbsolutePath(), path));
+            // Keep the absolute path if the relative one does not lead back to the same file, for example when
+            // the session directory is a symbolic link or the file is on another Windows share.
+            try {
+                String resolved = FileUtils.getAbsolutePath(relativePath, outputFile.getAbsolutePath());
+                if ((new File(resolved)).getCanonicalPath().equals((new File(path)).getCanonicalPath())) {
+                    return relativePath;
+                }
+            } catch (IOException e) {
+                log.warn("Error computing relative path for " + path, e);
+            }
         }
         return path;
     }

@@ -19,6 +19,7 @@ import org.igv.util.FileUtils;
 import org.igv.util.FilterElement;
 import org.igv.util.ParsingUtils;
 import org.igv.util.ResourceLocator;
+import org.igv.util.URLUtils;
 import org.igv.sample.SampleFilter;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -65,7 +66,7 @@ public class JSONSessionReader implements SessionReader {
             String genomeId = jsonObject.getString("genome");
             // A genome file path might be relative to the session file
             String genomePath = resolvePath(genomeId);
-            if (!FileUtils.isRemote(genomePath) && (new File(genomePath)).exists()) {
+            if (!FileUtils.isRemote(genomePath) && (new File(genomePath)).isFile()) {
                 genomeId = genomePath;
             }
             Genome currentGenome = GenomeManager.getInstance().getCurrentGenome();
@@ -159,6 +160,9 @@ public class JSONSessionReader implements SessionReader {
                 JSONObject trackJson = tracksArray.getJSONObject(i);
                 String type = trackJson.optString("type", null);
                 String id = getId(trackJson);
+                if (trackJson.has("url") || trackJson.has("path")) {
+                    id = resolvePath(id);
+                }
                 if (id != null && genomeTrackMap.containsKey(id)) {
 
                     // This track is already loaded as a genome track - create descriptor for correct positioning
@@ -175,8 +179,8 @@ public class JSONSessionReader implements SessionReader {
                     JSONArray childTracksArray = trackJson.getJSONArray("tracks");
                     for (int j = 0; j < childTracksArray.length(); j++) {
                         JSONObject childTrackJson = childTracksArray.getJSONObject(j);
-                        if (childTrackJson.has("url")) {
-                            String url = resolvePath(childTrackJson.getString("url"));
+                        if (childTrackJson.has("url") || childTrackJson.has("path")) {
+                            String url = resolvePath(childTrackJson.has("url") ? childTrackJson.getString("url") : childTrackJson.getString("path"));
 
                             int futureIndex;
                             if (urlToFutureIndex.containsKey(url)) {
@@ -587,7 +591,7 @@ public class JSONSessionReader implements SessionReader {
             // Hand written sessions commonly use "~/" for the user home directory.
             return System.getProperty("user.home") + path.substring(1);
         }
-        if (sessionPath == null || ParsingUtils.isDataURL(path)) {
+        if (sessionPath == null || ParsingUtils.isDataURL(path) || URLUtils.isURL(path)) {
             return path;
         }
         return FileUtils.getAbsolutePath(path, sessionPath);
