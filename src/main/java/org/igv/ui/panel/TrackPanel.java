@@ -1,16 +1,12 @@
 package org.igv.ui.panel;
 
 
-import org.igv.feature.RegionOfInterest;
 import org.igv.logging.LogManager;
 import org.igv.logging.Logger;
 import org.igv.prefs.Constants;
 import org.igv.prefs.PreferencesManager;
-import org.igv.track.RegionScoreType;
 import org.igv.track.Track;
-import org.igv.track.TrackGroup;
 import org.igv.ui.IGV;
-import org.igv.ui.UIConstants;
 
 import javax.swing.*;
 import java.awt.*;
@@ -20,7 +16,6 @@ import java.awt.dnd.DropTarget;
 import java.awt.dnd.DropTargetListener;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -165,57 +160,6 @@ public class TrackPanel extends IGVPanel implements Scrollable, Transferable {
     }
 
 
-    public boolean fitTracksToPanel() {
-        DataPanelContainer dataPanel = this.getScrollPane().getDataPanel();
-        boolean success = true;
-
-//        int availableHeight = dataPanel.getVisibleHeight();
-//        int visibleSampleCount = 0;
-//
-//        // Process data tracks first
-//        Collection<TrackGroup> groups = dataPanel.getTrackGroups();
-//
-//
-//        // Count visible samples.
-//        for (TrackGroup group : groups) {
-//            List<Track> tracks = group.getVisibleTracks();
-//            for (Track track : tracks) {
-//                if (track.isVisible()) {
-//                    visibleSampleCount += track.sampleCount();
-//                }
-//            }
-//        }
-//
-//
-//        // Auto resize the height of the visible tracks
-//        if (visibleSampleCount > 0) {
-//            int groupGapHeight = (groups.size() + 1) * UIConstants.groupGap;
-//            double adjustedAvailableHeight = Math.max(1, availableHeight - groupGapHeight);
-//
-//            double delta = adjustedAvailableHeight / visibleSampleCount;
-//
-//            // Minimum track height is 1
-//            if (delta < 1) {
-//                delta = 1;
-//            }
-//
-//            int iTotal = 0;
-//            double target = 0;
-//            for (TrackGroup group : groups) {
-//                List<Track> tracks = group.getVisibleTracks();
-//                for (Track track : tracks) {
-//                    target += delta * track.sampleCount();
-//                    int height = (int) (target - iTotal);
-//                    track.setHeight(height);
-//                    iTotal += height;
-//                }
-//            }
-//
-//        }
-
-        return success;
-    }
-
     /**
      * Add a track to this panel.  If tracks are grouped, search for correct group, or make a new one if not found.
      *
@@ -236,72 +180,6 @@ public class TrackPanel extends IGVPanel implements Scrollable, Transferable {
 
     public void reset() {
         clearTracks();
-    }
-
-    public void sortTracksByAttributes(final String attributeNames[], final boolean[] ascending) {
-
-        assert attributeNames.length == ascending.length;
-
-//        for (TrackGroup tg : trackGroups) {
-//            tg.sortByAttributes(attributeNames, ascending);
-//        }
-    }
-
-
-    public void sortTracksByPosition(List<String> trackIds) {
-//        for (TrackGroup tg : trackGroups) {
-//            tg.sortByList(trackIds);
-//        }
-    }
-
-
-    /**
-     * Sort all groups (data and feature) by a computed score over a region.  The
-     * sort is done twice (1) groups are sorted with the featureGroup, and (2) the
-     * groups themselves are sorted.
-     *
-     * @param region
-     * @param type
-     */
-    public void sortByRegionsScore(final RegionOfInterest region, final RegionScoreType type,
-                                   final ReferenceFrame frame, List<String> sortedSamples) {
-
-        //sortGroupsByRegionScore(trackGroups, region, type, frame.getZoom(), frame.getName());
-        //for (TrackGroup group : trackGroups) {
-        // If there is a non-null linking attribute
-        // Segregate tracks into 2 sub-groups, those matching the score type and those that do not
-        //group.sortGroup(type, sortedSamples);
-        //}
-
-    }
-
-    /**
-     * Sort groups by a score (not the tracks within the group).
-     *
-     * @param groups
-     * @param region
-     * @param type
-     * @param inzoom
-     * @param frameName
-     */
-    private void sortGroupsByRegionScore(List<TrackGroup> groups,
-                                         final RegionOfInterest region,
-                                         final RegionScoreType type,
-                                         int inzoom,
-                                         final String frameName) {
-        if ((groups != null) && (region != null) && !groups.isEmpty()) {
-            final int zoom = Math.max(0, inzoom);
-            final String chr = region.getChr();
-            final int start = region.getStart();
-            final int end = region.getEnd();
-            Comparator<TrackGroup> c = (group1, group2) -> {
-                float s1 = group1.getRegionScore(chr, start, end, zoom, type, frameName);
-                float s2 = group2.getRegionScore(chr, start, end, zoom, type, frameName);
-                // Use the Float comparator as it handles NaN.  Need to flip the order to make it descending
-                return Float.compare(s2, s1);
-            };
-            Collections.sort(groups, c);
-        }
     }
 
     public void removeTracks(Collection<? extends Track> tracksToRemove) {

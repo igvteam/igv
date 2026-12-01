@@ -164,16 +164,6 @@ paints live components.
   a session save.
 - **Autosave file extension.** `session/autosave/SessionAutosaveManager` writes JSON content to
   `exit_session_autosave.xml`.
-- **Dead code left by the panel redesign (#1825):** `IGV.getTrackPanelAttrs()` is still computed in
-  `IGV.loadTracks` and its result unused; `Session.dividerFractions` and
-  `XMLSessionReader.processPanelLayout` are never used; `XMLSessionReader` fields
-  `panelElementPresent` and `panelCounter`, and methods `addUnallocatedTracks` and
-  `removeAllTracksFromPanels`; the unused `TrackPanel` sort and `fitTracksToPanel` stubs;
-  `TrackGroup` is never constructed; `ui/panel/PanelLayoutManager.java` is entirely commented out.
-- **`CLAUDE.md` panel description is out of date.** It says "MainPanel contains a DataPanel ...
-  composed of TrackPanel rows"; the actual hierarchy is MainPanel → JScrollPane →
-  ScrollableTrackContainer → TrackPanelScrollPane (one per track) → TrackPanel → name, attribute
-  and data panels.
 
 ## 8. Open items in the 2.x layout itself
 

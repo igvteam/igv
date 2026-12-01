@@ -84,7 +84,7 @@ After `createDist`, launch with `build/IGV-dist/igv.sh` (Linux), `igv.command` (
 | `org.igv.util` | HTTP, file I/O, stream utilities |
 | `org.igv.aws` | AWS S3 / Cognito integration |
 
-**UI panel hierarchy:** `MainPanel` contains a `DataPanel` (the scrollable genome view) composed of `TrackPanel` rows. Each `TrackPanel` has a `TrackNamePanel` (left label area) and a `DataPanelContainer` (right drawing area). Panels communicate via `IGVEventBus`.
+**UI panel hierarchy:** `MainPanel` → `JScrollPane` → `ScrollableTrackContainer` → `TrackPanelScrollPane` (one per track) → `TrackPanel` → name, attribute and data panels (`TrackNamePanel`, `AttributePanel`, `DataPanelContainer`). Panels communicate via `IGVEventBus`.
 
 **Track rendering:** `Track.render(Graphics2D g, RenderContext context)` is the core drawing method. `RenderContext` carries the current viewport locus, scale, and panel dimensions.
 

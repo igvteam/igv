@@ -47,7 +47,6 @@ public class Session implements IGVEventObserver {
     private HashMap<String, String> preferences;
     private HashMap<DataType, ContinuousColorScale> colorScales;
     private boolean removeEmptyPanels = false;
-    double[] dividerFractions = null;
    private History history;
 
     /**
@@ -94,18 +93,6 @@ public class Session implements IGVEventObserver {
         } else {
             log.warn("Unknown event type: " + event.getClass());
         }
-    }
-
-    public void clearDividerLocations() {
-        dividerFractions = null;
-    }
-
-    public void setDividerFractions(double[] divs) {
-        this.dividerFractions = divs;
-    }
-
-    public double[] getDividerFractions() {
-        return dividerFractions;
     }
 
     public void recordHistory() {

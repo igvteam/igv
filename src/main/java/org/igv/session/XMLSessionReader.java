@@ -33,7 +33,6 @@ import org.igv.ui.color.ColorUtilities;
 import org.igv.ui.genome.GenomeListItem;
 import org.igv.ui.panel.FrameManager;
 import org.igv.ui.panel.ReferenceFrame;
-import org.igv.ui.panel.TrackPanel;
 import org.igv.ui.util.MessageUtils;
 import org.igv.util.*;
 import org.igv.util.FilterElement.Operator;
@@ -63,7 +62,6 @@ public class XMLSessionReader implements SessionReader {
     private String genomePath;
     private Collection<ResourceLocator> dataFiles;
     private Collection<ResourceLocator> missingDataFiles;
-    private boolean panelElementPresent = false;    // Flag indicating if "Panel" sections are present
 
     private String groupBy = null;
     private SampleFilter sampleFilter = null;
@@ -243,15 +241,6 @@ public class XMLSessionReader implements SessionReader {
         }
     }
 
-    private void addUnallocatedTracks(List<Track> tracks) {
-        for (Track track : tracks) {
-            if (track.getResourceLocator() != null) {
-                igv.addTrack(track);
-            }
-        }
-    }
-
-
     /**
      * Process a single session element node.
      *
@@ -289,8 +278,6 @@ public class XMLSessionReader implements SessionReader {
                 nodeName.equalsIgnoreCase(SessionElement.FEATURE_TRACKS) ||
                 nodeName.equalsIgnoreCase(SessionElement.PANEL)) {
             processPanel(session, (Element) element, sessionPath);
-        } else if (nodeName.equalsIgnoreCase(SessionElement.PANEL_LAYOUT)) {
-            //processPanelLayout(session, (Element) element);
         } else if (nodeName.equalsIgnoreCase(SessionElement.HIDDEN_ATTRIBUTES)) {
             processHiddenAttributes(session, (Element) element);
         } else if (nodeName.equalsIgnoreCase(SessionElement.VISIBLE_ATTRIBUTES)) {
@@ -688,11 +675,6 @@ public class XMLSessionReader implements SessionReader {
     }
 
     /**
-     * A counter to generate unique panel names.  Needed for backward-compatibility of old session files.
-     */
-    private int panelCounter = 1;
-
-    /**
      * @param node
      * @return Whether this node is a track
      */
@@ -1058,13 +1040,6 @@ public class XMLSessionReader implements SessionReader {
         }
     }
 
-    private void removeAllTracksFromPanels() {
-        List<TrackPanel> panels = igv.getTrackPanels();
-        for (TrackPanel trackPanel : panels) {
-            trackPanel.removeAllTracks();
-        }
-    }
-
     private String getAbsolutePath(String path, String sessionPath) {
         String absolute = FileUtils.getAbsolutePath(path, sessionPath);
         if (!(new File(absolute)).exists() && path.startsWith("~")) {
@@ -1120,32 +1095,5 @@ public class XMLSessionReader implements SessionReader {
             "https://s3.dualstack.us-east-1.amazonaws.com/igv.org.genomes/hg38/ncbiRefGene.txt.gz", "hg38_gene_track",
             "https://s3.amazonaws.com/igv.org.genomes/hg19/ncbiRefSeq.sorted.txt.gz", "hg19_gene_track",
             "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/database/ncbiRefSeq.txt.gz", "hg19_gene_track");
-
-
-    // Legacy methods
-
-    private void processPanelLayout(Session session, Element element) {
-
-        String nodeName = element.getNodeName();
-
-        NamedNodeMap tNodeMap = element.getAttributes();
-        for (int i = 0; i < tNodeMap.getLength(); i++) {
-            Node node = tNodeMap.item(i);
-            String name = node.getNodeName();
-            if (name.equals("dividerFractions")) {
-                String value = node.getNodeValue();
-                String[] tokens = value.split(",");
-                double[] divs = new double[tokens.length];
-                try {
-                    for (int j = 0; j < tokens.length; j++) {
-                        divs[j] = Double.parseDouble(tokens[j]);
-                    }
-                    session.setDividerFractions(divs);
-                } catch (NumberFormatException e) {
-                    log.error("Error parsing divider locations", e);
-                }
-            }
-        }
-    }
 
 }
