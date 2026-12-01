@@ -26,7 +26,7 @@ make the script executable (e.g. chmod a+x igv.sh) depending on the way the bund
 Advanced options follow -- these are not common:
 ------------------------------------------------
 
-The bat and shell scripts are configured to start IGV with 4GB of memory.  This is a 
+The bat and shell scripts are configured to start IGV with 8GB of memory.  This is a 
 reasonable default for most machines but if you are working with very large datasets
 you can override this setting (and other Java-related defaults) by editing IGV's
 java_arguments file, found here (create it if it doesn't exist):
@@ -35,17 +35,17 @@ java_arguments file, found here (create it if it doesn't exist):
 
 Specifically set the value of the "-Xmx" parameter, which will be commented-out (with
 a '#' character) by default when this file is created.  For example, to start IGV with 
-8 GB of memory, uncomment this line and set the value to 
+16 GB of memory, uncomment this line and set the value to 
 
-   -Xmx8g
+   -Xmx16g
 
-This will override the default 4GB memory specification.
+This will override the default 8GB memory specification.
 
 Other Java-related command-line options can also be set in this file, though changing anything
 beyond the memory specification is for advanced users only and is not recommended.  See
-   https://docs.oracle.com/en/java/javase/11/tools/java.html
-for more information on the Java 11 command line, and
-   https://docs.oracle.com/en/java/javase/11/tools/java.html#GUID-4856361B-8BFD-4964-AE84-121F5F6CF111
+   https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html
+for more information on the Java 21 command line, and
+   https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html#java-command-line-argument-files
 in particular for specifics of the "java_arguments" file format.
 
 HiDPI displays are supported natively by Java on Mac and Windows.  On Linux, if IGV is not scaled
@@ -62,13 +62,13 @@ with Java 11 compared to Java 8.  We recommend the launcher scripts listed above
 is for advanced users only.
 
 If it's really necessary to use the Java command directly for some reason, here is the appropriate 
-command-line.  To use the default Java, independently installed (java 11 required)
+command-line.  To use the default Java, independently installed (java 21 required)
 
-     java -Xmx4g @igv.args -cp "lib/*" org.igv.ui.Main
+     java -Xmx8g @igv.args -cp "lib/*" org.igv.ui.Main
      
 To use the java included with our packaged bundles substitute "./jdk-21/bin/java" for "java", as follows.
 
-    ./jdk-21/bin/java -Xmx4g @igv.args -cp "lib/*" org.igv.ui.Main
+    ./jdk-21/bin/java -Xmx8g @igv.args -cp "lib/*" org.igv.ui.Main
 
 The above commands assume that you are launching IGV from the directory where it was unpacked.
 
