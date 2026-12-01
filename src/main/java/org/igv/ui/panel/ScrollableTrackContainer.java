@@ -10,7 +10,7 @@ import java.awt.*;
  * A scrollable panel container that uses BoxLayout and doesn't stretch vertically
  * when placed in a JScrollPane viewport.
  */
-public class ScrollableTrackContainer extends JPanel implements Scrollable {
+public class ScrollableTrackContainer extends JPanel implements Scrollable, Paintable {
 
     private MainPanel mainPanel;
 
@@ -18,6 +18,19 @@ public class ScrollableTrackContainer extends JPanel implements Scrollable {
         this.mainPanel = mainPanel;
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         setBackground(UIConstants.getTrackPanelBackground());
+    }
+
+    /**
+     * Paint the track area without the header, for the batch snapshot "trackpanels" region.
+     */
+    @Override
+    public void paintOffscreen(Graphics2D g, Rectangle rect, boolean batch) {
+        mainPanel.paintTrackPanelsOffscreen(g, batch);
+    }
+
+    @Override
+    public int getSnapshotHeight(boolean batch) {
+        return mainPanel.getTrackPanelsSnapshotHeight(batch);
     }
 
     @Override
