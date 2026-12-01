@@ -107,7 +107,6 @@ dependencies {
 
             [group: 'org.apache.commons', name: 'commons-math3', version: '3.6.1'],
             [group: 'commons-io', name: 'commons-io', version: '2.14.0'],
-            [group: 'org.apache.commons', name: 'commons-compress', version: '1.26.0'],
             [group: 'org.apache.commons', name: 'commons-jexl', version: '2.1.1'],
             [group: 'org.apache.commons', name: 'commons-lang3', version: '3.18.0'],
             [group: 'com.github.samtools', name: 'htsjdk', version: '6.0.0'],
@@ -191,7 +190,8 @@ tasks.withType(Test).configureEach {
     useJUnitPlatform()
 }
 
-tasks.register('createDist', Copy) {
+// Sync, rather than Copy, so jars left from earlier dependency versions are removed
+tasks.register('createDist', Sync) {
     dependsOn jar
     from("src/main/resources/org/igv/ui/resources/IGV_64.png")
     from("scripts") {

@@ -121,10 +121,14 @@ public class DataPanel extends JComponent implements Paintable, IGVEventObserver
             graphics2D.fillRect(clip.x, clip.y, clip.width, clip.height);
         }
         final Rectangle visibleRect = getVisibleRect();
-        int visibilityWindow = getTrack().getVisibilityWindow();
+        final Track track = getTrack();
+        if (track == null) {
+            return;
+        }
+        int visibilityWindow = track.getVisibilityWindow();
         double bpwidth = getBounds().width * frame.getScale();
 
-        if ((!getTrack().supportsWholeGenome() && frame.getChrName().equals(Globals.CHR_ALL)) ||
+        if ((!track.supportsWholeGenome() && frame.getChrName().equals(Globals.CHR_ALL)) ||
                 (visibilityWindow == 0 && frame.getChrName().equals(Globals.CHR_ALL)) ||
                 (visibilityWindow > 0 && bpwidth > visibilityWindow)) {
 
@@ -151,7 +155,7 @@ public class DataPanel extends JComponent implements Paintable, IGVEventObserver
 
             context = new RenderContext(this, graphics2D, frame, trackRectangle, visibleRect, clipBounds);
 
-            painter.paint(getTrack(), context);
+            painter.paint(track, context);
 
             // If there is a partial ROI in progress draw it first
             if (currentTool instanceof RegionOfInterestTool) {

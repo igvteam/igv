@@ -6,7 +6,6 @@ import org.igv.feature.genome.GenomeManager;
 import org.igv.track.Track;
 import org.igv.track.TrackProperties;
 import org.igv.ui.IGV;
-import org.igv.ui.panel.TrackPanel;
 import org.igv.ui.util.MessageUtils;
 import org.igv.util.ParsingUtils;
 import org.igv.util.ResourceLocator;
@@ -19,8 +18,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import static org.igv.ui.IGV.DATA_PANEL_NAME;
 
 /**
  * Class to parse an index aware session file
@@ -170,12 +167,9 @@ public class IndexAwareSessionReader implements SessionReader {
 
     private void placeTracksInPanels(List<ResourceLocator> locatorPaths, Map<String, List<Track>> loadedTracks) {
         for (ResourceLocator loc : locatorPaths) {
-            //TrackPanel panel = IGV.getInstance().getPanelFor(new ResourceLocator(path));
-            // If loading from an index aware session use a single panel
-            TrackPanel panel = igv.getTrackPanel(DATA_PANEL_NAME);
             String path = loc.getPath();
             if (loadedTracks.containsKey(path)) {
-                panel.addTracks(loadedTracks.get(path));
+                igv.addTracks(loadedTracks.get(path));
             }
         }
     }
