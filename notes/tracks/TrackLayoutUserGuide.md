@@ -21,12 +21,12 @@ place, and a stored setting for that option is ignored.
 | Everything fits in the window | No, tracks can scroll off screen | Yes, panels share the window height |
 | Loading a track resizes others | Never | Only when it creates a new panel |
 
-## Default: each track in its own panel
+## Default: each track is scrollable
 
-Every track is a separate row with its own height. Rows are stacked in one list that scrolls as a
-whole when it is taller than the window.
+Tracks are individually scrollable, and  are stacked in one list that scrolls as a whole when it is 
+taller than the IGV window.  
 
-- **Height.** Each track has a height. A track whose content is taller than that, typically
+- **Height.** Each track has a settable height. A track whose content is taller than that, typically
   alignments, gets its own scrollbar. Alignment tracks start at 300 pixels.
 - **Resize a track.** Drag the border below it, or right-click and choose *Set Track Height...*.
   Only that track changes; the tracks below move down or up.
