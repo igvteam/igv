@@ -10,15 +10,14 @@ public class CombinedDataTrack extends DataSourceTrack {
 
     /**
      * Special constructor provided for session unmarshalling
-     * @param id
      * @param name
      */
-    public CombinedDataTrack(String id, String name) {
-        super(null, id, name, null);
+    public CombinedDataTrack(String name) {
+        super(null, name, null);
     }
 
-    public CombinedDataTrack(DataSource dataSource, String id, String name) {
-        super(null, id, name, dataSource);
+    public CombinedDataTrack(DataSource dataSource, String name) {
+        super(null, name, dataSource);
     }
 
 

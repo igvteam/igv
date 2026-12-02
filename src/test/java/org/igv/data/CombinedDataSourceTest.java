@@ -106,8 +106,8 @@ public class CombinedDataSourceTest extends AbstractHeadlessTest {
         sourceA.setWindowFunction(WindowFunction.none);
         sourceB.setWindowFunction(WindowFunction.none);
 
-        DataSourceTrack trackA = new DataSourceTrack(null, "A", "A", sourceA);
-        DataSourceTrack trackB = new DataSourceTrack(null, "B", "B", sourceB);
+        DataSourceTrack trackA = new DataSourceTrack(null, "A", sourceA);
+        DataSourceTrack trackB = new DataSourceTrack(null, "B", sourceB);
 
         return new CombinedDataSource(trackA, trackB, operation);
     }

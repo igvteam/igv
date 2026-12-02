@@ -43,8 +43,8 @@ public class BasePairTrack extends AbstractTrack {
 
     private RenderOptions renderOptions = new RenderOptions();
 
-    public BasePairTrack(ResourceLocator locator, String id, String name, Genome genome) {
-        super(locator, id, name);
+    public BasePairTrack(ResourceLocator locator, String name, Genome genome) {
+        super(locator, name);
         BasePairFileParser.loadData(locator, genome,
                 basePairData, renderOptions);
         this.genome = genome;

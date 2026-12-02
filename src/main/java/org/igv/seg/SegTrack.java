@@ -49,12 +49,11 @@ public class SegTrack extends AbstractTrack implements ScalableTrack {
 
     public SegTrack(ResourceLocator locator,
                     TrackType type,
-                    String id,
                     String name,
                     SegmentedDataSource dataset,
                     Genome genome) {
 
-        super(locator, id, name);
+        super(locator, name);
         this.defaultExpandedRowHeight = EXPANDED_SAMPLE_HEIGHT;
         this.defaultSquishedRowHeight = SQUISHED_SAMPLE_HEIGHT;
         this.rowHeight = EXPANDED_SAMPLE_HEIGHT;

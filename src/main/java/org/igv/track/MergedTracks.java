@@ -41,8 +41,8 @@ public class MergedTracks extends DataTrack implements ScalableTrack {
     private double alpha;
 
 
-    public MergedTracks(String id, String name, Collection<DataTrack> inputTracks) {
-        super(null, id, name);
+    public MergedTracks(String name, Collection<DataTrack> inputTracks) {
+        super(null, name);
         initTrackList(inputTracks);
         this.autoScale = this.getAutoScale();
         setTrackAlphas(DEFAULT_ALPHA);

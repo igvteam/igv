@@ -68,10 +68,9 @@ public class CombinedDataSourceDialog extends org.igv.ui.IGVDialog  {
         DataTrack track1 = (DataTrack) trackBBox.getSelectedItem();
         CombinedDataSource.Operation op = (CombinedDataSource.Operation) operation.getSelectedItem();
         String name = resultName.getText();
-        final String id = String.valueOf(System.currentTimeMillis());
 
         CombinedDataSource dataSource = (new CombinedDataSource(track0, track1, op));
-        CombinedDataTrack newTrack = new CombinedDataTrack(dataSource, id, name);
+        CombinedDataTrack newTrack = new CombinedDataTrack(dataSource, name);
 
 
         TrackMenuUtils.changeRendererClass(Arrays.asList(newTrack), track0.getRenderer().getClass());

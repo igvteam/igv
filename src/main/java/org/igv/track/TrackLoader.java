@@ -567,7 +567,7 @@ public class TrackLoader {
 
         GWASParser gwasParser = new GWASParser(locator, genome);
         GWASData gwasData = gwasParser.parse();
-        GWASTrack gwasTrack = new GWASTrack(locator, locator.getPath(), locator.getFileName(), gwasData, gwasParser.getColumnHeaders(), gwasParser.delimiter, genome);
+        GWASTrack gwasTrack = new GWASTrack(locator, locator.getFileName(), gwasData, gwasParser.getColumnHeaders(), gwasParser.delimiter, genome);
         newTracks.add(gwasTrack);
 
     }
@@ -603,11 +603,9 @@ public class TrackLoader {
              * loadH5File(outputFile, messages, attributeList, group);
              */
 
-            // Counter for generating ID
             TrackProperties trackProperties = ds.getTrackProperties();
-            String path = locator.getPath();
             if (ds.getSampleNames().length > 1 && isMultiSampleType(ds.getType())) {
-                SegTrack track = new SegTrack(locator, TrackType.gct, path, locator.getTrackName(),
+                SegTrack track = new SegTrack(locator, TrackType.gct, locator.getTrackName(),
                         new DatasetMultiSampleSource(ds, genome), genome);
                 track.setRenderer(new HeatmapRenderer());
                 track.setProperties(trackProperties);
@@ -615,8 +613,8 @@ public class TrackLoader {
             } else {
                 for (String trackName : ds.getSampleNames()) {
                     DatasetDataSource dataSource = new DatasetDataSource(trackName, ds, genome);
-                    String trackId = path + "_" + trackName;
-                    DataSourceTrack track = new DataSourceTrack(locator, trackId, trackName, dataSource);
+                    DataSourceTrack track = new DataSourceTrack(locator, trackName, dataSource);
+                    track.setHeading(trackName);
                     track.setRenderer(new HeatmapRenderer());
                     track.setProperties(trackProperties);
                     newTracks.add(track);
@@ -678,12 +676,11 @@ public class TrackLoader {
         ds.setName(dsName);
 
         TrackProperties trackProperties = ds.getTrackProperties();
-        String path = locator.getPath();
         DataType type = ds.getType();
 
         if (ds.getSampleNames().length > 1 && isMultiSampleType(type)) {
             // One track, one row per sample
-            SegTrack track = new SegTrack(locator, multiSampleTrackType(type), path, dsName, new DatasetMultiSampleSource(ds, genome), genome);
+            SegTrack track = new SegTrack(locator, multiSampleTrackType(type), dsName, new DatasetMultiSampleSource(ds, genome), genome);
             track.setProperties(trackProperties);
             newTracks.add(track);
             return;
@@ -692,8 +689,8 @@ public class TrackLoader {
         for (String trackName : ds.getSampleNames()) {
 
             DatasetDataSource dataSource = new DatasetDataSource(trackName, ds, genome);
-            String trackId = path + "_" + trackName;
-            DataSourceTrack track = new DataSourceTrack(locator, trackId, trackName, dataSource);
+            DataSourceTrack track = new DataSourceTrack(locator, trackName, dataSource);
+            track.setHeading(trackName);
 
             // track.setRendererClass(HeatmapRenderer.class);
             track.setDataType(ds.getType());
@@ -719,14 +716,15 @@ public class TrackLoader {
             for (int sampleIndex = 0; sampleIndex < codec.getNumSamples(); sampleIndex++) {
                 CufflinksDataSource ds = new CufflinksDataSource(sampleIndex, values, genome);
                 String supId = String.format("q%02d", sampleIndex);
-                DataTrack track = new DataSourceTrack(locator, locator.getPath() + " " + supId, locator.getTrackName() + " " + supId, ds);
+                DataTrack track = new DataSourceTrack(locator, locator.getTrackName() + " " + supId, ds);
+                track.setHeading(supId);
                 cuffTracks.add(track);
             }
         } else if (format.equals("gene_exp.diff") || format.equals("cds_exp.diff")) {
             AsciiFeatureCodec<ExpDiffValue> codec = new ExpDiffCodec(path);
             List<ExpDiffValue> values = CufflinksParser.parse(codec, path);
             CufflinksDataSource ds = new CufflinksDataSource(values, genome);
-            DataTrack track = new DataSourceTrack(locator, locator.getPath(), locator.getTrackName(), ds);
+            DataTrack track = new DataSourceTrack(locator, locator.getTrackName(), ds);
             cuffTracks.add(track);
         } else {
             throw new RuntimeException("Unsupported file type: " + path);
@@ -799,18 +797,19 @@ public class TrackLoader {
             props.setName(label);  // erase name rom track properties
         }
 
-        String path = locator.getPath();
         boolean multiTrack = ds.getSampleNames().length > 1;
 
         for (String heading : ds.getSampleNames()) {
 
-            String trackId = multiTrack ? path + "_" + heading : path;
             String trackName = multiTrack ? heading : name;
 
 
-            DatasetDataSource dataSource = new DatasetDataSource(trackId, ds, genome);
+            DatasetDataSource dataSource = new DatasetDataSource(heading, ds, genome);
 
-            DataSourceTrack track = new DataSourceTrack(locator, trackId, trackName, dataSource);
+            DataSourceTrack track = new DataSourceTrack(locator, trackName, dataSource);
+            if (multiTrack) {
+                track.setHeading(heading);
+            }
 
             String displayName = (label == null || multiTrack) ? heading : label;
             track.setName(displayName);
@@ -846,13 +845,12 @@ public class TrackLoader {
         }
 
         int trackNumber = 0;
-        String path = locator.getPath();
         boolean multiTrack = reader.getSampleNames().length > 1;
 
         if (multiTrack && isMultiSampleType(type)) {
             // One track, one row per sample
             String trackName = name == null ? locator.getTrackName() : name;
-            SegTrack track = new SegTrack(locator, multiSampleTrackType(type), path, trackName, new TDFMultiSampleSource(reader, genome), genome);
+            SegTrack track = new SegTrack(locator, multiSampleTrackType(type), trackName, new TDFMultiSampleSource(reader, genome), genome);
             if (props != null) {
                 track.setProperties(props);
             }
@@ -862,10 +860,12 @@ public class TrackLoader {
 
         for (String heading : reader.getSampleNames()) {
 
-            String trackId = multiTrack ? path + "_" + heading : path;
             String trackName = multiTrack ? heading : name;
             final DataSource dataSource = new TDFDataSource(reader, trackNumber, heading, genome);
-            DataSourceTrack track = new DataSourceTrack(locator, trackId, trackName, dataSource);
+            DataSourceTrack track = new DataSourceTrack(locator, trackName, dataSource);
+            if (multiTrack) {
+                track.setHeading(heading);
+            }
 
             String displayName = (name == null || multiTrack) ? heading : name;
             track.setName(displayName);
@@ -896,8 +896,9 @@ public class TrackLoader {
                 if (chromIds == null) {
                     chromIds = FigWigDataSource.chromIds(reader, genome);
                 }
-                DataSourceTrack track = new DataSourceTrack(locator, path + "_" + name, name,
+                DataSourceTrack track = new DataSourceTrack(locator, name,
                         new FigWigDataSource(reader, t, genome, chromIds));
+                track.setHeading(name);
                 for (Map.Entry<String, String> entry : reader.trackAttributes(t).entrySet()) {
                     track.setAttributeValue(entry.getKey(), entry.getValue());
                 }
@@ -922,7 +923,6 @@ public class TrackLoader {
     public void loadBBFile(ResourceLocator locator, List<Track> newTracks, Genome genome) throws IOException {
 
         String trackName = locator.getTrackName();
-        String trackId = locator.getPath();
 
         String path = locator.getPath();
         String trixURL = locator.getTrixURL();
@@ -930,7 +930,7 @@ public class TrackLoader {
         Track track;
         if (reader.isBigWigFile()) {
             BBDataSource bigwigSource = new BBDataSource(reader, genome);
-            track = new DataSourceTrack(locator, trackId, trackName, bigwigSource);
+            track = new DataSourceTrack(locator, trackName, bigwigSource);
         } else if (reader.isBigBedFile()) {
 
             FeatureType featureType = reader.getFeatureType();
@@ -1140,10 +1140,9 @@ public class TrackLoader {
        // MutationTrackLoader loader = new MutationTrackLoader();
        // MutationTrack track = loader.loadMutationTrack(locator, genome);
        // newTracks.add(track);
-        String trackId = locator.getPath();
         String trackName = locator.getTrackName();
         MutationFeatureSource ds = new MutationFeatureSource(locator, genome);
-        SegTrack segTrack = new SegTrack(locator, TrackType.mut, trackId, trackName,ds, genome);
+        SegTrack segTrack = new SegTrack(locator, TrackType.mut, trackName,ds, genome);
         newTracks.add(segTrack);
     }
 
@@ -1163,9 +1162,8 @@ public class TrackLoader {
         if ((ds.getType() == DataType.COPY_NUMBER || ds.getType() == DataType.CNV) &&
                 ds.getSampleNames().size() > 1) {
             FreqData fd = new FreqData(ds, genome);
-            String freqTrackId = path;
             String freqTrackName = "CNV Summary";
-            CNFreqTrack freqTrack = new CNFreqTrack(locator, freqTrackId, freqTrackName, fd);
+            CNFreqTrack freqTrack = new CNFreqTrack(locator, freqTrackName, fd);
 
             if (props != null) {
                 freqTrack.setProperties(props);
@@ -1174,9 +1172,8 @@ public class TrackLoader {
             newTracks.add(freqTrack);
         }
 
-        String trackId = path + "_cn"; //
         String trackName = locator.getTrackName();// ;
-        SegTrack track = new SegTrack(locator, TrackType.seg, trackId, trackName, ds, genome);
+        SegTrack track = new SegTrack(locator, TrackType.seg, trackName, ds, genome);
         track.setRenderer(new HeatmapRenderer());
         track.setDataType(ds.getType());
 
@@ -1248,9 +1245,7 @@ public class TrackLoader {
                                   List<Track> newTracks,
                                   Genome genome) throws IOException {
         String name = locator.getTrackName();
-        String path = locator.getPath();
-        String id = path + "_" + name;
-        newTracks.add(new BasePairTrack(locator, id, name, genome));
+        newTracks.add(new BasePairTrack(locator, name, genome));
     }
 
     public static boolean isIndexed(ResourceLocator locator, Genome genome) {

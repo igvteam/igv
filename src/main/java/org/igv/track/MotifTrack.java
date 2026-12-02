@@ -18,7 +18,7 @@ public class MotifTrack extends FeatureTrack {
     }
 
     public MotifTrack(String name, String pattern, Strand strand) {
-        super(null, name, name);
+        super(null, name);
         this.pattern = pattern;
         this.strand = strand;
         init();

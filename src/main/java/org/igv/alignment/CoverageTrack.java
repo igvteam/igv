@@ -91,7 +91,7 @@ public class CoverageTrack extends AbstractTrack implements ScalableTrack {
     }
 
     public CoverageTrack(ResourceLocator locator, String name, AlignmentTrack alignmentTrack, Genome genome) {
-        super(locator, locator.getPath() + "_coverage", name);
+        super(locator, name);
         super.setDataRange(new DataRange(0, 0, 60));
         this.alignmentTrack = alignmentTrack;
         this.genome = genome;

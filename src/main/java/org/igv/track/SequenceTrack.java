@@ -56,7 +56,7 @@ public class SequenceTrack extends AbstractTrack {
     private Rectangle arrowRect;
 
     public SequenceTrack(String name) {
-        super(null, name, name);
+        super(null, name);
         showTranslation = PreferencesManager.getPreferences().getAsBoolean(SHOW_SEQUENCE_TRANSLATION);
         setOrder(-JS_MAX_SAFE_INTEGER);  // Pin sequence to top of track list
     }

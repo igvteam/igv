@@ -370,7 +370,7 @@ public class XMLSessionReader implements SessionReader {
                                 continue;
                             }
 
-                            String id = checkTrackId(track.getId());
+                            String id = checkTrackId(legacyId(track));
                             if (id == null) {
                                 log.info("Null track id for resource " + locator.getPath());
                                 continue;
@@ -770,7 +770,7 @@ public class XMLSessionReader implements SessionReader {
 
                             track.unmarshalXML(element, version);
                             matchedTracks = Arrays.asList(track);
-                            allTracks.put(checkTrackId(track.getId()), matchedTracks);   // Important for second pass
+                            allTracks.put(id, matchedTracks);   // Important for second pass
 
                             // Special tracks
                             if (className.contains("CombinedDataTrack")) {
@@ -974,7 +974,7 @@ public class XMLSessionReader implements SessionReader {
                 throw new IllegalStateException("No session reader and no tracks to search to resolve Track references");
             matchingTracks = new ArrayList<>();
             for (Track track : allTracks) {
-                if (trackId.equals(checkTrackId(track.getId()))) {
+                if (trackId.equals(checkTrackId(legacyId(track)))) {
                     matchingTracks.add(track);
                     break;
                 }
@@ -1033,9 +1033,8 @@ public class XMLSessionReader implements SessionReader {
         } else if (className.contains("MergedTracks")) {
             return new MergedTracks();
         } else if (className.contains("CombinedDataTrack")) {
-            String id = element.getAttribute("id");
             String name = element.getAttribute("name");
-            return new CombinedDataTrack(id, name);
+            return new CombinedDataTrack(name);
         } else if (className.contains("MultipleAlignmentTrack")) {
             return new MultipleAlignmentTrack();
         } else if (className.contains("SelectableFeatureTrack")) {
@@ -1096,6 +1095,33 @@ public class XMLSessionReader implements SessionReader {
             }
         }
         return tracks;
+    }
+
+    /**
+     * Return the id an XML session uses for a track.  XML sessions identify a track by an id derived from its file
+     * path, with a suffix for the additional tracks a file produces.  Track ids are no longer formed this way, so
+     * the legacy form is reconstructed here.
+     */
+    private static String legacyId(Track track) {
+        ResourceLocator locator = track.getResourceLocator();
+        if (locator == null || locator.getPath() == null) {
+            return track.getId();
+        }
+        String path = locator.getPath();
+        if (track instanceof CoverageTrack) {
+            return path + "_coverage";
+        } else if (track instanceof SpliceJunctionTrack) {
+            return path + "_junctions";
+        } else if (track instanceof BasePairTrack) {
+            return path + "_" + locator.getTrackName();
+        } else if (track instanceof SegTrack && track.getType() == TrackType.seg) {
+            return path + "_cn";
+        } else if (track.getHeading() != null) {
+            String separator = "fpkm_tracking".equals(locator.getFormat()) ? " " : "_";   // cufflinks
+            return path + separator + track.getHeading();
+        } else {
+            return path;
+        }
     }
 
     private static String checkTrackId(String id) {

@@ -27,14 +27,12 @@ import java.awt.event.ActionListener;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Random;
 
 
 public class BlatTrack extends FeatureTrack {
 
     private static Logger log = LogManager.getLogger(BlatTrack.class);
 
-    private static Random rand = new Random();
 
     String sequence;
     String db;
@@ -55,7 +53,7 @@ public class BlatTrack extends FeatureTrack {
      * @param trackLabel
      */
     public BlatTrack(String db, String sequence, List<PSLRecord> features, String trackLabel) {
-        super(null, guid(), trackLabel);
+        super(null, trackLabel);
         setDisplayMode(Track.DisplayMode.SQUISHED);
         setColor(Globals.isDarkMode() ? Color.LIGHT_GRAY : Color.DARK_GRAY);
         this.db = db;
@@ -179,10 +177,6 @@ public class BlatTrack extends FeatureTrack {
         }
 
         init();
-    }
-
-    private static String guid() {
-        return "" + rand.nextInt();
     }
 
 }
