@@ -104,8 +104,7 @@ public class TrackPanelDivider extends JPanel {
             public void mousePressed(MouseEvent e) {
                 TrackPanelScrollPane effective = getEffectiveAbovePane();
                 if (effective == null) return;
-                if (PreferencesManager.getPreferences().getAsBoolean(Constants.SHOW_SINGLE_TRACK_PANE_KEY) ||
-                        !MainPanel.isTrackHeightAdjustable(effective.getTrackPanel().getTrack())) {
+                if (!MainPanel.isTrackHeightAdjustable(effective.getTrackPanel().getTrack())) {
                     return;
                 }
                 dragStartY = e.getYOnScreen();
@@ -116,8 +115,7 @@ public class TrackPanelDivider extends JPanel {
             public void mouseDragged(MouseEvent e) {
                 TrackPanelScrollPane effective = getEffectiveAbovePane();
                 if (effective == null) return;
-                if (PreferencesManager.getPreferences().getAsBoolean(Constants.SHOW_SINGLE_TRACK_PANE_KEY) ||
-                        !MainPanel.isTrackHeightAdjustable(effective.getTrackPanel().getTrack())) {
+                if (!MainPanel.isTrackHeightAdjustable(effective.getTrackPanel().getTrack())) {
                     return;
                 }
                 int delta = e.getYOnScreen() - dragStartY;

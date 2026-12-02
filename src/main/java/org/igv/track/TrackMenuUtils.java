@@ -56,7 +56,6 @@ import java.io.PrintWriter;
 import java.util.*;
 import java.util.List;
 
-import static org.igv.prefs.Constants.SHOW_SINGLE_TRACK_PANE_KEY;
 
 /**
  * @author jrobinso
@@ -228,8 +227,7 @@ public class TrackMenuUtils {
         if (tracks.size() == 1) {
             items.add(getTrackRenameItem(tracks));
         }
-        if (!PreferencesManager.getPreferences().getAsBoolean(SHOW_SINGLE_TRACK_PANE_KEY) &&
-                tracks.stream().anyMatch(MainPanel::isTrackHeightAdjustable)) {
+        if (tracks.stream().anyMatch(MainPanel::isTrackHeightAdjustable)) {
             JMenuItem changeTrackHeightItem = getChangeTrackHeightItem(tracks);
             items.add(changeTrackHeightItem);
         }

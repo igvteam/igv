@@ -4,7 +4,6 @@ package org.igv.ui.panel;
 import org.igv.logging.LogManager;
 import org.igv.logging.Logger;
 import org.igv.prefs.Constants;
-import org.igv.prefs.PreferencesManager;
 import org.igv.track.Track;
 import org.igv.ui.IGV;
 
@@ -207,8 +206,7 @@ public class TrackPanel extends IGVPanel implements Scrollable, Transferable {
         if (!isVisible()) {
             return new Dimension(0, 0);
         }
-        if (PreferencesManager.getPreferences().getAsBoolean(Constants.SHOW_SINGLE_TRACK_PANE_KEY) ||
-                (mainPanel != null && mainPanel.isLegacyLayout())) {
+        if (mainPanel != null && mainPanel.isLegacyLayout()) {
             return new Dimension(100000, Math.max(15, track.getContentHeight()));
         }
         return new Dimension(100000, Math.max(track.getHeight(), track.getContentHeight()));

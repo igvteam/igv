@@ -1,23 +1,25 @@
 # Track layout options
 
-IGV 3 can arrange tracks in the main window in three ways. Choose one in
-**View > Preferences > General**, in the **Layout** group at the bottom of the page. The change takes
-effect when you click OK; no restart is needed.
+IGV 3 can arrange tracks in the main window in two ways. Choose one in
+**View > Preferences > Tracks**, in the **Track Layout** group. The change takes effect when you
+click OK; no restart is needed.
 
 | Option in Preferences | Short name here |
 |---|---|
-| Each track in its own panel, with a scrollbar if needed | Default |
-| Display all tracks at full height in a single panel | Single panel |
-| Group tracks in data, feature, and alignment panels (IGV 2.x layout) | 2.x layout |
+| Each track can include a scrollbar if needed. The IGV window also scrolls. | Default |
+| Individual tracks cannot scroll. Tracks are grouped by type into panels that can scroll if needed. The IGV window does not scroll; all panels stay on screen. | 2.x layout |
+
+IGV 2.x also had an option to display all tracks in a single panel. The Default layout takes its
+place, and a stored setting for that option is ignored.
 
 ## At a glance
 
-| | Default | Single panel | 2.x layout |
-|---|---|---|---|
-| Scrollbars | One for the whole window, plus one per track whose content is taller than the track | One for the whole window | One per panel, none for the window |
-| Track height | Set per track | Always the full content | Always the full content, except numeric and similar tracks |
-| Everything fits in the window | No, tracks can scroll off screen | No | Yes, panels share the window height |
-| Loading a track resizes others | Never | Never | Only when it creates a new panel |
+| | Default | 2.x layout |
+|---|---|---|
+| Scrollbars | One for the whole window, plus one per track whose content is taller than the track | One per panel, none for the window |
+| Track height | Set per track | Always the full content, except numeric and similar tracks |
+| Everything fits in the window | No, tracks can scroll off screen | Yes, panels share the window height |
+| Loading a track resizes others | Never | Only when it creates a new panel |
 
 ## Default: each track in its own panel
 
@@ -32,18 +34,6 @@ whole when it is taller than the window.
   use *View > Reorder Tracks...*.
 - **Loading tracks.** New tracks are added without changing the existing ones, and the window
   scrolls to show them. With many tracks loaded, some will be off screen.
-
-## Single panel: all tracks at full height
-
-As Default, but every track is drawn at the full height of its content, so no track has its own
-scrollbar. An alignment track with 200 rows of reads is 200 rows tall, and you use the window's
-scrollbar to move through it.
-
-- Track heights cannot be changed in this mode: *Set Track Height...* is not shown and track borders
-  cannot be dragged.
-- Reordering works as in Default.
-
-This suits small data sets, and snapshots where everything should be visible.
 
 ## 2.x layout: tracks grouped in panels
 
@@ -106,7 +96,6 @@ selection.
   Panel heights are discarded, and tracks return to their own heights. The reference sequence ends
   up where the Feature panel was rather than at the top of the window; drag it if you want it
   elsewhere.
-- **Between Default and Single panel.** Only track heights change.
 
 ## Sessions
 
@@ -114,9 +103,9 @@ selection.
   are in each.
 - Opening that session in the 2.x layout restores the panels, with heights scaled to the current
   window.
-- Opening it in Default or Single panel ignores the panels and loads the tracks as one list, in
+- Opening it in the Default layout ignores the panels and loads the tracks as one list, in
   the same top-to-bottom order.
-- Opening a session saved in Default or Single panel while the 2.x layout is selected sorts the
+- Opening a session saved in the Default layout while the 2.x layout is selected sorts the
   tracks into panels by type.
 - igv.js has no panels. It opens a session saved in the 2.x layout as Default does: the panels are
   ignored and the tracks load as one list, in the same top-to-bottom order.

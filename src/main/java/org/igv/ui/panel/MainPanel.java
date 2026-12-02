@@ -417,11 +417,10 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
     }
 
     /**
-     * True if the preferences call for the 2.X panel layout.  The single panel option takes precedence.
+     * True if the preferences call for the 2.X panel layout.
      */
     public static boolean isLegacyLayoutEnabled() {
-        return PreferencesManager.getPreferences().getAsBoolean(LEGACY_PANEL_LAYOUT_KEY) &&
-                !PreferencesManager.getPreferences().getAsBoolean(SHOW_SINGLE_TRACK_PANE_KEY);
+        return PreferencesManager.getPreferences().getAsBoolean(LEGACY_PANEL_LAYOUT_KEY);
     }
 
     /**

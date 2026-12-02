@@ -611,8 +611,8 @@ public class IGVMenuBar extends JMenuBar {
             if (igv.getMainPanel().isLegacyLayout()) {
                 igv.getMainPanel().addNewPanel();
             } else {
-                MessageUtils.showMessage("Panels are available with the IGV 2.x layout.  To use it select \"Group tracks in " +
-                        "data, feature, and alignment panels\" in Preferences > General > Layout.");
+                MessageUtils.showMessage("Panels are available with the IGV 2.x layout.  To use it select the IGV 2.x " +
+                        "layout under \"Track Layout\" in Preferences > Tracks.");
             }
         });
         menuItems.add(newPanelItem);
