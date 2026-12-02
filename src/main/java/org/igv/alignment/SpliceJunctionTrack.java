@@ -315,7 +315,7 @@ public class SpliceJunctionTrack extends FeatureTrack implements ScalableTrack {
         }
 
         // Autoscale is set here, but restored in AbstractTrack
-        json.put("autoScale", String.valueOf(autoScale));
+        json.put("autoscale", autoScale);
 
         json.put("maxdepth", ((SpliceJunctionRenderer) renderer).getMaxDepth());
     }
