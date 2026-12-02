@@ -1,0 +1,40 @@
+{
+  "genome": "hg19",
+  "locus": "chr8:128750129-128750309",
+  "hiddenAttributes": [
+    "DATA FILE",
+    "DATA TYPE",
+    "NAME"
+  ],
+  "tracks": [
+    {
+      "sequenceTranslationStrandValue": "+",
+      "name": "Reference sequence",
+      "shouldShowTranslation": true,
+      "id": "e8d76c14",
+      "type": "sequence",
+      "order": 1
+    },
+    {
+      "colorBy": "AF",
+      "visibilityWindow": "10000",
+      "format": "vcf.list",
+      "name": "Phase 3 genotypes",
+      "id": "410f70ec",
+      "type": "variant",
+      "url": "https://igv.org/genomes/data/hg19/ALL.phase3_shapeit2_mvncall_integrated_v1b.20130502.genotypes.vcf.list",
+      "displayMode": "EXPANDED",
+      "order": 1,
+      "rowHeight": 15
+    },
+    {
+      "format": "refgene",
+      "name": "Refseq All",
+      "id": "74fb9401",
+      "type": "annotation",
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/database/ncbiRefSeq.txt.gz",
+      "order": 100000,
+      "rowHeight": 35
+    }
+  ]
+}
