@@ -96,7 +96,7 @@ public class TrackHubLoader {
         if (hub.hasTwoBit(genomeId)) {
             // The hub defines the assembly.  Put it in the genome list, as a declined switch does, and load it.
             GenomeListItem item = addAssemblyGenome(hub, genomeId);
-            GenomeManager.getInstance().loadGenomeById(item.getId(), false, true);
+            GenomeManager.getInstance().loadGenomeById(item.getId(), false, false);
         } else {
             // A UCSC hosted genome referenced by id.
             GenomeListItem item = findKnownGenome(genomeId);
@@ -230,7 +230,7 @@ public class TrackHubLoader {
             }
         } else {
             // No annotation prompt: the hub's track dialog is the one chooser
-            GenomeManager.getInstance().loadGenomeById(choice.getId(), false, true);
+            GenomeManager.getInstance().loadGenomeById(choice.getId(), false, false);
             selectTracksForCurrentGenome(hub);
         }
     }
@@ -322,7 +322,7 @@ public class TrackHubLoader {
             }
             genome = localFile.getAbsolutePath();
         }
-        GenomeManager.getInstance().loadGenomeById(genome, false, true);
+        GenomeManager.getInstance().loadGenomeById(genome, false, false);
     }
 
     private static void selectTracksForCurrentGenome(Hub hub) {

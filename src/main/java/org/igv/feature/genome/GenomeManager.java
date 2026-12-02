@@ -108,7 +108,7 @@ public class GenomeManager {
     }
 
     public boolean loadGenomeById(String genomeId, boolean force) throws IOException {
-        return loadGenomeById(genomeId, force, true, true);
+        return loadGenomeById(genomeId, force, true);
     }
 
     /**
@@ -116,17 +116,11 @@ public class GenomeManager {
      * annotations on first load does not prompt, and the flag is left set for a later load.  For callers that
      * choose tracks themselves, such as session restore or a genome switch from a track hub load.
      *
-     * @param genomeId              ID for an IGV hosted genome, or file path or url
-     * @param force                 reload the genome even if it is the current genome
-     * @param loadAnnotationTracks  if false the genome's default annotation tracks (its "tracks" property) are not
-     *                              loaded.  Sessions normally list all tracks explicitly.
+     * @param genomeId             ID for an IGV hosted genome, or file path or url
+     * @param force                reload the genome even if it is the current genome
+     * @param promptForAnnotations if false the first-load default annotation prompt is not shown
      */
-    public boolean loadGenomeById(String genomeId, boolean force, boolean loadAnnotationTracks) throws IOException {
-        return loadGenomeById(genomeId, force, loadAnnotationTracks, false);
-    }
-
-    private boolean loadGenomeById(String genomeId, boolean force, boolean loadAnnotationTracks,
-                                   boolean promptForAnnotations) throws IOException {
+    public boolean loadGenomeById(String genomeId, boolean force, boolean promptForAnnotations) throws IOException {
 
         final Genome currentGenome = getCurrentGenome();
         if (force == false && currentGenome != null && genomeId.equals(currentGenome.getId())) {
@@ -145,7 +139,7 @@ public class GenomeManager {
                 genomePath = item.getPath();
             }
         }
-        return loadGenome(genomePath, loadAnnotationTracks, promptForAnnotations) != null; // monitor[0]);
+        return loadGenome(genomePath, promptForAnnotations) != null; // monitor[0]);
     }
 
     /**
@@ -159,7 +153,7 @@ public class GenomeManager {
      * @throws IOException
      */
     public Genome loadGenome(String genomePath) throws IOException {
-        return loadGenome(genomePath, true, true);
+        return loadGenome(genomePath, true);
     }
 
     /**
@@ -167,7 +161,7 @@ public class GenomeManager {
      * the first-load annotation prompt is never shown during session restore.
      */
     public Genome loadSessionGenome(String genomePath) throws IOException {
-        return loadGenome(genomePath, true, false);
+        return loadGenome(genomePath, false);
     }
 
     /**
@@ -175,7 +169,7 @@ public class GenomeManager {
      *                             does not prompt; the flag is left set for a later load.
      * @see #loadGenomeById(String, boolean, boolean)
      */
-    private Genome loadGenome(String genomePath, boolean loadAnnotationTracks, boolean promptForAnnotations) throws IOException {
+    private Genome loadGenome(String genomePath, boolean promptForAnnotations) throws IOException {
 
         WaitCursorManager.CursorToken cursorToken = null;
         boolean loaded = false;
@@ -224,7 +218,7 @@ public class GenomeManager {
             GenomeListItem genomeListItem = new GenomeListItem(newGenome.getDisplayName(), genomePath, newGenome.getId());
             GenomeListManager.getInstance().addGenomeItem(genomeListItem);
 
-            setCurrentGenome(newGenome, loadAnnotationTracks);
+            setCurrentGenome(newGenome);
             loaded = true;
 
             return currentGenome;
@@ -251,13 +245,6 @@ public class GenomeManager {
     }
 
     public void setCurrentGenome(Genome newGenome) {
-        setCurrentGenome(newGenome, true);
-    }
-
-    /**
-     * @see #loadGenomeById(String, boolean, boolean)
-     */
-    private void setCurrentGenome(Genome newGenome, boolean loadAnnotationTracks) {
 
         this.currentGenome = newGenome;
 
@@ -266,7 +253,7 @@ public class GenomeManager {
             IGV.getInstance().goToLocus(newGenome.getHomeChromosome()); //  newGenome.getDefaultPos());
             FrameManager.getDefaultFrame().setChromosomeName(newGenome.getHomeChromosome(), true);
 
-            restoreGenomeTracks(newGenome, loadAnnotationTracks);
+            restoreGenomeTracks(newGenome);
 
             IGV.getInstance().resetFrames();
             IGV.getInstance().getSession().clearHistory();
@@ -292,13 +279,6 @@ public class GenomeManager {
      * @param genome
      */
     public void restoreGenomeTracks(Genome genome) {
-        restoreGenomeTracks(genome, true);
-    }
-
-    /**
-     * @see #loadGenomeById(String, boolean, boolean)
-     */
-    public void restoreGenomeTracks(Genome genome, boolean loadAnnotationTracks) {
 
         IGV.getInstance().setSequenceTrack();
 
@@ -308,7 +288,7 @@ public class GenomeManager {
             IGV.getInstance().addTrack(geneFeatureTrack);
         }
 
-        List<ResourceLocator> resources = loadAnnotationTracks ? genome.getAnnotationResources() : null;
+        List<ResourceLocator> resources = genome.getAnnotationResources();
         List<Track> annotationTracks = new ArrayList<>();
         if (resources != null) {
             for (ResourceLocator locator : resources) {
