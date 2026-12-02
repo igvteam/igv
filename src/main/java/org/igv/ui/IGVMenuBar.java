@@ -606,6 +606,17 @@ public class IGVMenuBar extends JMenuBar {
         reorderMenuItem = MenuAndToolbarUtils.createMenuItem(menuAction);
         menuItems.add(reorderMenuItem);
 
+        JMenuItem newPanelItem = new JMenuItem("Add New Panel");
+        newPanelItem.addActionListener(e -> {
+            if (igv.getMainPanel().isLegacyLayout()) {
+                igv.getMainPanel().addNewPanel();
+            } else {
+                MessageUtils.showMessage("Panels are available with the IGV 2.x layout.  To use it select \"Group tracks in " +
+                        "data, feature, and alignment panels\" in Preferences > General > Layout.");
+            }
+        });
+        menuItems.add(newPanelItem);
+
         menuItems.add(new JSeparator());
         JMenuItem circViewItem = new JMenuItem("Show circular view");
         circViewItem.addActionListener(e -> {

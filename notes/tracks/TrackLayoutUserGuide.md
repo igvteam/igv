@@ -81,8 +81,11 @@ New panels are placed just above the Feature panel.
   a different one. Dropping on empty space in a panel moves the track to the end of that panel.
 - **Reorder panels.** *View > Reorder Panels...* lists the panels by the tracks they contain. Drag
   entries in the list; each panel keeps its height.
-- **Removing tracks.** A panel created for a file is removed when its last track is removed. The Data
-  and Feature panels always exist but take no space while empty.
+- **Add a panel.** *View > Add New Panel* adds an empty panel just above the Feature panel, about
+  100 pixels tall. Drag tracks into it. An empty panel is saved in a session and restored with it.
+- **Removing tracks.** A panel other than Data and Feature is removed when its last track is removed
+  or dragged out of it. A panel you added is kept while it is still unused. The Data and Feature
+  panels always exist but take no space while empty.
 
 ### Things to know
 

@@ -83,6 +83,8 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
     private boolean legacyLayout = isLegacyLayoutEnabled();
     private JideSplitPane centerSplitPane;
     private boolean panelHeightsStale = false;
+    private static final String NEW_PANEL_PROPERTY = "igv.newPanel";
+    private static final int NEW_PANEL_HEIGHT = 100;
     private Map<String, Integer> pendingPanelHeights;   // Heights to apply once the split pane has been laid out
 
 
@@ -512,14 +514,42 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
                     }
                 }
             }
-            int n = 1;
-            while (getPanelScrollPane("Panel" + n) != null) {
-                n++;
-            }
-            return "Panel" + n;
+            return nextPanelName();
         }
         return track.getClass() == FeatureTrack.class || track instanceof SequenceTrack ?
                 IGV.FEATURE_PANEL_NAME : IGV.DATA_PANEL_NAME;
+    }
+
+    private String nextPanelName() {
+        int n = 1;
+        while (getPanelScrollPane("Panel" + n) != null) {
+            n++;
+        }
+        return "Panel" + n;
+    }
+
+    /**
+     * Add an empty panel for the user to drag tracks into, as "Add New Panel" in 2.X.  It is placed just above the
+     * feature panel.  No-op unless the 2.X panel layout is in use.
+     */
+    public void addNewPanel() {
+        if (!legacyLayout) return;
+        UIUtilities.invokeOnEventThread(() -> {
+            createNewPanel(nextPanelName());
+            revalidateTrackPanels();
+        });
+    }
+
+    /**
+     * Create an empty panel that is kept, and given some height, until it has had a track.
+     */
+    private void createNewPanel(String name) {
+        getPanelContainer(name);
+        getPanelScrollPane(name).putClientProperty(NEW_PANEL_PROPERTY, Boolean.TRUE);
+    }
+
+    private static boolean isNewPanel(JScrollPane pane) {
+        return pane.getClientProperty(NEW_PANEL_PROPERTY) != null;
     }
 
     /**
@@ -561,7 +591,8 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
             int[] weights = new int[panes.size()];
             for (int i = 0; i < weights.length; i++) {
                 ScrollableTrackContainer container = getContainer(panes.get(i));
-                weights[i] = getTrackPanels(container).isEmpty() ? 0 : Math.min(300, container.getPreferredSize().height);
+                weights[i] = !getTrackPanels(container).isEmpty() ? Math.min(300, container.getPreferredSize().height) :
+                        isNewPanel(panes.get(i)) ? NEW_PANEL_HEIGHT : 0;
             }
             applyPanelWeights(weights);
         });
@@ -614,6 +645,9 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
         UIUtilities.invokeOnEventThread(() -> {
             List<JScrollPane> orderedPanes = new ArrayList<>();
             for (String name : heights.keySet()) {
+                if (getPanelScrollPane(name) == null) {
+                    createNewPanel(name);   // An empty panel
+                }
                 JScrollPane pane = getPanelScrollPane(name);
                 if (pane != null) {
                     orderedPanes.add(pane);
@@ -669,13 +703,16 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
     }
 
     /**
-     * Remove panels created for specific files (e.g. alignments) that no longer have tracks.
+     * Remove panels, other than the data and feature panels, that no longer have tracks.  A panel added by the user
+     * is kept until it has had a track.
      */
     private void removeEmptyLegacyPanels() {
         if (!legacyLayout) return;
         boolean removed = false;
         for (JScrollPane pane : getPanelScrollPanes()) {
-            if (!isDefaultPanel(pane) && getTrackPanels(getContainer(pane)).isEmpty()) {
+            if (!getTrackPanels(getContainer(pane)).isEmpty()) {
+                pane.putClientProperty(NEW_PANEL_PROPERTY, null);
+            } else if (!isDefaultPanel(pane) && !isNewPanel(pane)) {
                 centerSplitPane.removePane(pane);
                 removed = true;
             }
@@ -885,8 +922,9 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
     }
 
     public void clearTrackPanels() {
-        for (ScrollableTrackContainer container : getTrackContainers()) {
-            container.removeAll();
+        for (JScrollPane pane : getPanelScrollPanes()) {
+            getContainer(pane).removeAll();
+            pane.putClientProperty(NEW_PANEL_PROPERTY, null);
         }
         removeEmptyLegacyPanels();
         rebuildDividers();
