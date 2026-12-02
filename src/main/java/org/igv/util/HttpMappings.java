@@ -56,7 +56,8 @@ public class HttpMappings {
             new String[]{"//igvdata.broadinstitute.org", "//s3.amazonaws.com/igv.broadinstitute.org"},
             new String[]{"//igv.broadinstitute.org", "//s3.amazonaws.com/igv.broadinstitute.org"},
             new String[]{"//dn7ywbm9isq8j.cloudfront.net", "//s3.amazonaws.com/igv.broadinstitute.org"},
-            new String[]{"//igv.genepattern.org", "//igv-genepattern-org.s3.us-east-1.amazonaws.com"}
+            new String[]{"//igv.genepattern.org", "//igv-genepattern-org.s3.us-east-1.amazonaws.com"},
+            new String[]{"//hgdownload.cse.ucsc.edu", "//hgdownload.soe.ucsc.edu"}
     );
 
 
