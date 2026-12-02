@@ -424,11 +424,12 @@ public class JSONSessionReader implements SessionReader {
                 }
             }
 
-            // Add any remaining tracks that are explicitly defined in the genome or reference section, but were not
-            // referenced in the tracks section.
-            for (Track track : genomeTrackMap.values()) {
-                igv.addTrack(track);
-            }
+        }
+
+        // Add any remaining tracks that are explicitly defined in the genome or reference section, but were not
+        // referenced in the tracks section.
+        for (Track track : genomeTrackMap.values()) {
+            igv.addTrack(track);
         }
 
         if (jsonObject.has("roi")) {

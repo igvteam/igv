@@ -87,8 +87,8 @@ public class JSONSessionWriter {
 
         JSONObject sessionObject = new JSONObject();
 
-        // The genome is saved as an expanded genome definition, minus its tracks (which are included in the session
-        // "tracks" property).
+        // The genome is saved as an expanded genome definition, minus its visible tracks (which are included in the
+        // session "tracks" property).  Hidden tracks are kept, they are not session tracks.
         Genome currentGenome = GenomeManager.getInstance().getCurrentGenome();
         GenomeConfig genomeConfig = currentGenome.getConfig();
         GenomeListItem genomeItem = GenomeListManager.getInstance().getGenomeTableRecord(currentGenome.getId());
@@ -99,7 +99,19 @@ public class JSONSessionWriter {
             sessionObject.put("genome", genomeItem.getPath());
         } else {
             JSONObject genomeJson = currentGenome.getConfig().toJSON();
+            JSONArray genomeTracks = genomeJson.optJSONArray("tracks");
             genomeJson.remove("tracks");
+            if (genomeTracks != null) {
+                JSONArray hiddenTracks = new JSONArray();
+                for (int i = 0; i < genomeTracks.length(); i++) {
+                    if (genomeTracks.getJSONObject(i).optBoolean("hidden")) {
+                        hiddenTracks.put(genomeTracks.getJSONObject(i));
+                    }
+                }
+                if (hiddenTracks.length() > 0) {
+                    genomeJson.put("tracks", hiddenTracks);
+                }
+            }
             sessionObject.put("reference", genomeJson);
         }
 
