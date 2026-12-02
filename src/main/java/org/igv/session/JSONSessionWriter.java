@@ -3,7 +3,6 @@ package org.igv.session;
 import org.igv.feature.RegionOfInterest;
 import org.igv.feature.genome.Genome;
 import org.igv.feature.genome.GenomeManager;
-import org.igv.feature.genome.HostedGenomes;
 import org.igv.feature.genome.load.GenomeConfig;
 import org.igv.lists.GeneList;
 import org.igv.logging.LogManager;
@@ -88,21 +87,31 @@ public class JSONSessionWriter {
 
         JSONObject sessionObject = new JSONObject();
 
-        // Genomes hosted by the IGV genome server can be restored from their ID alone.  Everything else is saved as
-        // an expanded genome definition, minus its tracks (which are included in the session "tracks" property).
+        // The genome is saved as an expanded genome definition, minus its visible tracks (which are included in the
+        // session "tracks" property).  Hidden tracks are kept, they are not session tracks.
         Genome currentGenome = GenomeManager.getInstance().getCurrentGenome();
         GenomeConfig genomeConfig = currentGenome.getConfig();
         GenomeListItem genomeItem = GenomeListManager.getInstance().getGenomeTableRecord(currentGenome.getId());
-        if (HostedGenomes.isIGVHosted(currentGenome.getId())) {
-            sessionObject.put("genome", currentGenome.getId());
-        } else if (genomeItem != null && (currentGenome.getGeneTrack() != null ||
+        if (genomeItem != null && (currentGenome.getGeneTrack() != null ||
                 genomeConfig.getCytobands() != null || genomeConfig.getSequence() != null)) {
             // Legacy ".genome" and genbank files carry annotations, cytobands, or sequence within the file itself,
             // which a genome definition cannot express.  These are restored from the file path.
             sessionObject.put("genome", genomeItem.getPath());
         } else {
             JSONObject genomeJson = currentGenome.getConfig().toJSON();
+            JSONArray genomeTracks = genomeJson.optJSONArray("tracks");
             genomeJson.remove("tracks");
+            if (genomeTracks != null) {
+                JSONArray hiddenTracks = new JSONArray();
+                for (int i = 0; i < genomeTracks.length(); i++) {
+                    if (genomeTracks.getJSONObject(i).optBoolean("hidden")) {
+                        hiddenTracks.put(genomeTracks.getJSONObject(i));
+                    }
+                }
+                if (hiddenTracks.length() > 0) {
+                    genomeJson.put("tracks", hiddenTracks);
+                }
+            }
             sessionObject.put("reference", genomeJson);
         }
 
