@@ -93,6 +93,13 @@ public class OAuthUtils {
         return awsProvider;
     }
 
+    /**
+     * @return the Google provider if its properties have been loaded, otherwise null.  Does not load them.
+     */
+    public OAuthProvider getLoadedGoogleProvider() {
+        return googleProvider;
+    }
+
     public OAuthProvider getGoogleProvider() {
         if (googleProvider == null) {
             try {

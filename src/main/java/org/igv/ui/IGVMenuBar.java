@@ -142,14 +142,12 @@ public class IGVMenuBar extends JMenuBar {
         updateTracksMenu(GenomeManager.getInstance().getCurrentGenome());
 
         // Create a placehold Google menu.  If not explicitly enabled it will remain invisible until triggered
-        // by loading a protected Google resource
+        // by loading a protected Google resource.  The oAuth properties are not loaded until first needed.
         try {
             googleMenu = createGoogleMenu();
-            if (googleMenu != null) {
-                boolean enabled = PreferencesManager.getPreferences().getAsBoolean(ENABLE_GOOGLE_MENU);
-                enableGoogleMenu(enabled);
-                menus.add(googleMenu);
-            }
+            boolean enabled = PreferencesManager.getPreferences().getAsBoolean(ENABLE_GOOGLE_MENU);
+            enableGoogleMenu(enabled);
+            menus.add(googleMenu);
         } catch (IOException e) {
             log.error("Error creating google menu: " + e.getMessage());
         }
@@ -1112,19 +1110,16 @@ public class IGVMenuBar extends JMenuBar {
 
     private JMenu createGoogleMenu() {
 
-        final OAuthProvider googleProvider = OAuthUtils.getInstance().getGoogleProvider();
-        if (googleProvider == null) {
-            log.error("Error creating google oauth provider");
-            return null;
-        }
-
-
         googleMenu = new JMenu("Google");
 
         final JMenuItem login = new JMenuItem("Login ... ");
 
         login.addActionListener(e -> {
             try {
+                OAuthProvider googleProvider = OAuthUtils.getInstance().getGoogleProvider();
+                if (googleProvider == null) {
+                    return;
+                }
                 googleProvider.openAuthorizationPage();
             } catch (Exception ex) {
                 MessageUtils.showErrorMessage("Error fetching oAuth tokens.  See log for details", ex);
@@ -1136,7 +1131,10 @@ public class IGVMenuBar extends JMenuBar {
 
         final JMenuItem logout = new JMenuItem("Logout ");
         logout.addActionListener(e -> {
-            googleProvider.logout();
+            OAuthProvider googleProvider = OAuthUtils.getInstance().getLoadedGoogleProvider();
+            if (googleProvider != null) {
+                googleProvider.logout();
+            }
             GoogleUtils.setProjectID(null);
         });
         googleMenu.add(logout);
@@ -1148,7 +1146,9 @@ public class IGVMenuBar extends JMenuBar {
         googleMenu.addMenuListener(new MenuSelectedListener() {
             @Override
             public void menuSelected(MenuEvent e) {
-                boolean loggedIn = googleProvider.isLoggedIn();
+                // The oAuth properties are loaded by the first sign in, not by opening the menu
+                OAuthProvider googleProvider = OAuthUtils.getInstance().getLoadedGoogleProvider();
+                boolean loggedIn = googleProvider != null && googleProvider.isLoggedIn();
                 if (loggedIn && googleProvider.getCurrentUserName() != null) {
                     login.setText(googleProvider.getCurrentUserName());
                 } else {
