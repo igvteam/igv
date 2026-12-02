@@ -32,11 +32,6 @@ public class GenomeListManager {
 
     private static final String REMOTE_GENOMES_FILE = "remote-genomes.txt";
 
-    private static final GenomeListItem DEFAULT_GENOME = new GenomeListItem(
-            "Human (hg38)",
-            "https://raw.githubusercontent.com/igvteam/igv-data/refs/heads/main/genomes/legacy/json/hg38.json",
-            "hg38");
-
     private Map<String, GenomeListItem> genomeItemMap;
 
     private Map<String, GenomeListItem> remoteGenomesMap;
@@ -167,9 +162,6 @@ public class GenomeListManager {
             log.error("Error updating remote genomes map", e);
         }
         genomeItemMap.putAll(getDownloadedGenomeMap());
-        if (genomeItemMap.isEmpty()) {
-            genomeItemMap.put(DEFAULT_GENOME.getId(), DEFAULT_GENOME);
-        }
     }
 
     /**
