@@ -32,6 +32,7 @@ public class CombinedDataTrack extends DataSourceTrack {
     @Override
     public void marshalJSON(JSONObject jsonObject) {
         super.marshalJSON(jsonObject);
+        jsonObject.put("type", "combined");
         jsonObject.put("track1", ((CombinedDataSource) dataSource).getTrackl().getId());
         jsonObject.put("track2", ((CombinedDataSource) dataSource).getTrack2().getId());
         jsonObject.put("op", ((CombinedDataSource) dataSource).getOperation().toString());
