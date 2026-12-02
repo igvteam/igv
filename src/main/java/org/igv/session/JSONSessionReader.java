@@ -19,10 +19,12 @@ import org.igv.util.FileUtils;
 import org.igv.util.FilterElement;
 import org.igv.util.ParsingUtils;
 import org.igv.util.ResourceLocator;
+import org.igv.util.URLUtils;
 import org.igv.sample.SampleFilter;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -58,6 +60,18 @@ public class JSONSessionReader implements SessionReader {
             // any session tracks that reference the same url.
             String genomeId = jsonObject.getString("genome");
             Genome currentGenome = GenomeManager.getInstance().getCurrentGenome();
+            // A genome file path might be relative to the session file.  For a session loaded from a URL the file
+            // cannot be checked cheaply, so anything that is not a known genome ID is taken to be a relative path.
+            String genomePath = resolvePath(genomeId);
+            if (FileUtils.isRemote(genomePath)) {
+                if (!FileUtils.isRemote(genomeId) && !(new File(genomeId)).isFile() &&
+                        (currentGenome == null || !genomeId.equals(currentGenome.getId())) &&
+                        GenomeManager.getInstance().getGenomeTableRecord(genomeId) == null) {
+                    genomeId = genomePath;
+                }
+            } else if ((new File(genomePath)).isFile()) {
+                genomeId = genomePath;
+            }
             if (currentGenome == null || !genomeId.equals(currentGenome.getId())) {
                 if (!GenomeManager.getInstance().loadGenomeById(genomeId, false, false)) {
                     // Loading the session tracks against the previous genome would silently plot them on the wrong
@@ -119,7 +133,7 @@ public class JSONSessionReader implements SessionReader {
             for (int i = 0; i < sampleInfoArray.length(); i++) {
                 JSONObject sampleInfoJson = sampleInfoArray.getJSONObject(i);
                 if (sampleInfoJson.has("url")) {
-                    String url = sampleInfoJson.getString("url");
+                    String url = resolvePath(sampleInfoJson.getString("url"));
                     ResourceLocator locator = new ResourceLocator(url);
                     try {
                         AttributeManager.getInstance().loadSampleInfo(locator);
@@ -148,6 +162,9 @@ public class JSONSessionReader implements SessionReader {
                 JSONObject trackJson = tracksArray.getJSONObject(i);
                 String type = trackJson.optString("type", null);
                 String id = getId(trackJson);
+                if (trackJson.has("url") || trackJson.has("path")) {
+                    id = resolvePath(id);
+                }
                 if (id != null && genomeTrackMap.containsKey(id)) {
 
                     // This track is already loaded as a genome track - create descriptor for correct positioning
@@ -164,8 +181,8 @@ public class JSONSessionReader implements SessionReader {
                     JSONArray childTracksArray = trackJson.getJSONArray("tracks");
                     for (int j = 0; j < childTracksArray.length(); j++) {
                         JSONObject childTrackJson = childTracksArray.getJSONObject(j);
-                        if (childTrackJson.has("url")) {
-                            String url = resolvePath(childTrackJson.getString("url"));
+                        if (childTrackJson.has("url") || childTrackJson.has("path")) {
+                            String url = resolvePath(childTrackJson.has("url") ? childTrackJson.getString("url") : childTrackJson.getString("path"));
 
                             int futureIndex;
                             if (urlToFutureIndex.containsKey(url)) {
@@ -573,7 +590,11 @@ public class JSONSessionReader implements SessionReader {
      * @return the resolved absolute path
      */
     private String resolvePath(String path) {
-        if (sessionPath == null || ParsingUtils.isDataURL(path)) {
+        if (path.startsWith("~/")) {
+            // Hand written sessions commonly use "~/" for the user home directory.
+            return System.getProperty("user.home") + path.substring(1);
+        }
+        if (sessionPath == null || ParsingUtils.isDataURL(path) || URLUtils.isURL(path)) {
             return path;
         }
         return FileUtils.getAbsolutePath(path, sessionPath);
