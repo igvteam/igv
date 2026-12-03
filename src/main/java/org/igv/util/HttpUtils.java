@@ -8,6 +8,7 @@ import org.igv.logging.LogManager;
 import org.igv.logging.Logger;
 import org.igv.oauth.OAuthProvider;
 import org.igv.oauth.OAuthUtils;
+import org.igv.prefs.Constants;
 import org.igv.prefs.IGVPreferences;
 import org.igv.prefs.PreferencesManager;
 import org.igv.ui.IGV;
@@ -139,6 +140,20 @@ public class HttpUtils {
             }
         }
         return url;
+    }
+
+    /**
+     * A Google resource that needs a sign in or a project was requested.  Load the Google oAuth properties, which
+     * shows the Google menu, and enable Google access in preferences so both are in place on the next startup.
+     *
+     * @return the Google provider, or null if its properties could not be loaded
+     */
+    private static OAuthProvider enableGoogleAccess() {
+        OAuthProvider provider = OAuthUtils.getInstance().getGoogleProvider();
+        if (provider != null) {
+            PreferencesManager.getPreferences().put(Constants.ENABLE_GOOGLE_MENU, true);
+        }
+        return provider;
     }
 
     /**
@@ -786,18 +801,19 @@ private HttpURLConnection openConnectionHeadOrGet(URL url) throws IOException {
                     if (code == 404) {
                         message = "File not found: " + url.toString();
                         throw new FileNotFoundException(message);
-                    } else if (code == 401) {
+                    } else if (code == 401 || (code == 403 && GoogleUtils.isGoogleURL(url.toExternalForm()))) {
+                        // A 403 from Google is treated like a 401, a sign in might be all that is needed
                         OAuthProvider provider = OAuthUtils.getInstance().getProviderForURL(url);
                         if (provider == null && GoogleUtils.isGoogleURL(url.toExternalForm())) {
-                            provider = OAuthUtils.getInstance().getGoogleProvider();
+                            provider = enableGoogleAccess();
                         }
-                        if (provider != null && retries == 0) {
+                        if (provider != null && retries == 0 && (code == 401 || !provider.isLoggedIn())) {
                             if (!provider.isLoggedIn()) {
                                 provider.checkLogin();
                             }
                             return openConnection(url, requestProperties, method, redirectCount, ++retries);
                         }
-                        message = "You must log in to access this file";
+                        message = code == 401 ? "You must log in to access this file" : "Access forbidden";
                         throw new HttpResponseException(code, message, "");
                     } else if (code == 403) {
                         message = "Access forbidden";
@@ -809,6 +825,7 @@ private HttpURLConnection openConnectionHeadOrGet(URL url) throws IOException {
                         String details = readErrorStream(conn);
 
                         if (GoogleUtils.isGoogleURL(url.toExternalForm()) && details.contains("requester pays bucket")) {
+                            enableGoogleAccess();
                             MessageUtils.showMessage("<html>" + details + "<br>Use Google menu to set project.");
                         }
 

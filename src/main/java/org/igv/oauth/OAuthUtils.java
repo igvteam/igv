@@ -100,16 +100,33 @@ public class OAuthUtils {
         return googleProvider;
     }
 
+    /**
+     * Return the Google provider, loading its properties if that has not been done.  They are loaded at startup if
+     * Google access is enabled in preferences, when it is enabled later, or when a protected Google resource is
+     * requested.  The load can start on any thread, so only one is allowed to do it.
+     */
     public OAuthProvider getGoogleProvider() {
-        if (googleProvider == null) {
-            try {
-                googleProvider = loadDefaultOauthProperties();
-                if (googleProvider != null && IGVMenuBar.getInstance() != null) {
-                    IGVMenuBar.getInstance().enableGoogleMenu(true);
+        boolean loaded = false;
+        IOException error = null;
+        synchronized (this) {
+            if (googleProvider == null) {
+                try {
+                    googleProvider = loadDefaultOauthProperties();
+                    loaded = googleProvider != null;
+                } catch (IOException e) {
+                    error = e;
                 }
+            }
+        }
+        // Outside the lock, these wait on the event thread
+        if (error != null) {
+            log.error("Error loading Google oAuth properties", error);
+            MessageUtils.showErrorMessage("Error loading Google oAuth properties", error);
+        } else if (loaded && IGVMenuBar.getInstance() != null) {
+            try {
+                IGVMenuBar.getInstance().enableGoogleMenu(true);
             } catch (IOException e) {
-                log.error("Error loading Google oAuth properties", e);
-                MessageUtils.showErrorMessage("Error loading Google oAuth properties", e);
+                log.error("Error enabling Google menu", e);
             }
         }
         return googleProvider;
