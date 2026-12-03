@@ -564,9 +564,7 @@ public class InteractionTrack extends AbstractTrack implements IGVEventObserver 
         jsonObject.put("arcOption", String.valueOf(arcOption));
         jsonObject.put("showBlocks", showBlocks);
         jsonObject.put("autoscale", autoscale);
-        if (transparency != 1.0f) {
-            jsonObject.put("transparency", transparency);
-        }
+        jsonObject.put("transparency", transparency);
         if (!autoscale) {
             jsonObject.put("maxScore", maxScore);
         }
