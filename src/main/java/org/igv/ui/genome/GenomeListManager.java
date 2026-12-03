@@ -34,6 +34,9 @@ public class GenomeListManager {
 
     private Map<String, GenomeListItem> genomeItemMap;
 
+    // True once the genome item map has been built.  The map can be empty.
+    private boolean initialized = false;
+
     private Map<String, GenomeListItem> remoteGenomesMap;
 
     private Map<String, GenomeListItem> downloadedGenomesMap;
@@ -52,14 +55,14 @@ public class GenomeListManager {
     }
 
     /**
-     * Return the map of currently selectable genomes (id -> GenomeTableRecord).  If the map is null
-     * initialize it from cached and user-defined genomes.
+     * Return the map of currently selectable genomes (id -> GenomeTableRecord).  On first use the map is built
+     * from cached and user-defined genomes.  It is empty if there are none.
      *
      * @return
      * @throws IOException
      */
     public Map<String, GenomeListItem> getGenomeItemMap() throws IOException {
-        if (genomeItemMap.isEmpty()) {
+        if (!initialized) {
             rebuildGenomeItemMaps();
         }
         return genomeItemMap;
@@ -162,6 +165,7 @@ public class GenomeListManager {
             log.error("Error updating remote genomes map", e);
         }
         genomeItemMap.putAll(getDownloadedGenomeMap());
+        initialized = true;
     }
 
     /**
@@ -298,7 +302,7 @@ public class GenomeListManager {
     }
 
     public void removeRemoteItem(String id) {
-        if (remoteGenomesMap.containsKey(id)) {
+        if (remoteGenomesMap != null && remoteGenomesMap.containsKey(id)) {
             remoteGenomesMap.remove(id);
             exportRemoteGenomesList();
         }

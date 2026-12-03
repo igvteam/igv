@@ -13,7 +13,7 @@ import java.util.stream.Collectors;
 public class HubRegistry {
 
     public static final String UCSC_REST_PUBLICHUBS = "https://api.genome.ucsc.edu/list/publicHubs";
-    public static final String BACKUP_HUBS_URL = "https://raw.githubusercontent.com/igvteam/igv-genomes/refs/heads/main/hubs/ucsc/publicHubs.json";
+    public static final String BACKUP_HUBS_URL = "https://raw.githubusercontent.com/igvteam/igv-data/refs/heads/main/genomes/hubs/publicHubs.json";
 
 
     private static Logger log = LogManager.getLogger(HubRegistry.class);
