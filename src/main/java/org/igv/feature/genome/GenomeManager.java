@@ -152,12 +152,24 @@ public class GenomeManager {
      * @param genomeId ID for an IGV hosted genome, or file path or url
      */
     public boolean loadDefaultGenome(String genomeId) throws IOException {
+        final Genome currentGenome = getCurrentGenome();
+        if (currentGenome != null && genomeId.equals(currentGenome.getId())) {
+            return false;
+        }
         if (!org.igv.util.ParsingUtils.fileExists(genomeId) &&
                 GenomeListManager.getInstance().getGenomeTableRecord(genomeId) == null) {
             GenomeListItem hostedItem = HostedGenomes.getGenomeListItem(genomeId);
             if (hostedItem != null) {
-                GenomeListItem localItem = GenomeUtils.updateGenome(hostedItem);
-                return loadGenome(localItem.getPath()) != null;
+                GenomeListItem localItem = null;
+                try {
+                    localItem = GenomeUtils.updateGenome(hostedItem);
+                } catch (Exception e) {
+                    // The genome is loaded from the host instead
+                    log.error("Error saving a local definition for " + genomeId, e);
+                }
+                if (localItem != null) {
+                    return loadGenome(localItem.getPath()) != null;
+                }
             }
         }
         return loadGenomeById(genomeId);
