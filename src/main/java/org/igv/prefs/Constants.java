@@ -63,12 +63,10 @@ final public class Constants {
     // AWS settings
     public static final String AWS_S3_BUCKETS = "AWS_S3_BUCKETS";
 
-    public static final String CRAM_CACHE_SEQUENCES = "CRAM.CACHE_SEQUENCES";
     public static final String CRAM_CACHE_DIRECTORY = "CRAM.CACHE_DIRECTORY";
     public static final String CRAM_CACHE_SIZE = "CRAM.CACHE_SIZE";
 
     // Search ("go to") and next feature ("F" and "B") options
-    public static final String SEARCH_ZOOM = "SEARCH_ZOOM";
     public static final String FLANKING_REGION = "FLANKING_REGION";
 
     public static final String NEXT_FIT_TO_WINDOW = "NEXT_FIT_TO_WINDOW";
@@ -76,10 +74,8 @@ final public class Constants {
     public static final String NEXT_FLANKING_REGION = "NEXT_FLANKING_REGION";
 
     // Generic track options
-    public static final String BYPASS_FILE_AUTO_DISCOVERY = "BYPASS_FILE_AUTO_DISCOVERY";
     public static final String TRACK_ATTRIBUTE_NAME_KEY = "TRACK_ATTRIBUTE_NAME_KEY";
 
-    public static final String FEATURE_NAME_PROPERTY = "FEATURE_NAME_PROPERTY";
     public static final String COLOR_SCALE_KEY = "COLOR_SCALE_";
     /** Suffix marking the dark-theme variant of a color scale preference, e.g. COLOR_SCALE_COPY_NUMBER_DARK */
     public static final String DARK_SCALE_SUFFIX = "_DARK";
@@ -90,7 +86,6 @@ final public class Constants {
     public static final String SHOW_REGION_BARS = "SHOW_REGION_BARS";
     public static final String DEFAULT_VISIBILITY_WINDOW = "DEFAULT_VISIBILITY_WINDOW";
     public static final String EXPAND_FEAUTRE_TRACKS = "EXPAND_FEATURE_TRACKS";
-    public static final String IGV_PLUGIN_LIST_KEY = "IGV_PLUGIN_LIST";
     public static final String SASHIMI_SHOW_COVERAGE = "SASHIMI.SHOW_COVERAGE";
     public static final String GENE_LIST_BED_FORMAT = "GENE_LIST_BED_FORMAT";
     public static final String SESSION_RELATIVE_PATH = "SESSION.RELATIVE_PATH";
@@ -104,7 +99,6 @@ final public class Constants {
 
     // Chart (bar, heatmap, plots) options
     public static final String NORMALIZE_COVERAGE = "NORMALIZE_COVERAGE";
-    public static final String CHART_AUTOSCALE = "CHART.AUTOSCALE";
     public static final String CHART_SHOW_DATA_RANGE = "CHART.SHOW_DATA_RANGE";
     public static final String CHART_DRAW_Y_AXIS = "CHART.DRAW_AXIS";
     public static final String CHART_DRAW_TRACK_NAME = "CHART.DRAW_TRACK_NAME";
@@ -138,7 +132,6 @@ final public class Constants {
     public static final String SAM_INDEL_QUAL_SBX = "SAM.INDEL_QUAL_SBX";
     public static final String SAM_HIDE_TAIL_SBX = "SAM.HIDE_TAIL_SBX";
     public static final String SAM_MAX_INSERT_SIZE_THRESHOLD = "SAM.INSERT_SIZE_THRESHOLD";
-    public static final String SAM_INSERT_QUAL_COLORING = "SAM.INSERT_QUAL_COLORING";
     public static final String SAM_MIN_INSERT_SIZE_THRESHOLD = "SAM.MIN_INSERT_SIZE_THRESHOLD";
     public static final String SAM_MAX_INSERT_SIZE_PERCENTILE = "SAM.ISIZE_MAX_PERCENTILE";
     public static final String SAM_MIN_INSERT_SIZE_PERCENTILE = "SAM.MIN_ISIZE_MIN_PERCENTILE";
@@ -281,9 +274,7 @@ final public class Constants {
     public static final String MUTATION_TARGETED_REGION_COLOR_KEY = "MUTATION_TARGETED_REGION_COLOR_KEY";
     public static final String MUTATION_UNKNOWN_COLOR_KEY = "MUTATION_UNKNOWN_COLOR_KEY";
     public static final String OVERLAY_MUTATION_TRACKS = "OVERLAY_TRACKS_KEY";
-    public static final String SHOW_ORPHANED_MUTATIONS = "SHOW_ORPHANED_MUTATIONS";
     public static final String OVERLAY_ATTRIBUTE_KEY = "OVERLAY_ATTRIBUTE_KEY";
-    public static final String OVERLAY_MUTATIONS_WHOLE_GENOME = "OVERLAY_MUTATIONS_WHOLE_GENOME";
     public static final String COLOR_MUTATIONS = "COVER_OVERLAY_KEY";
 
     public static final String MUT_COORDS = "MUT_COORDS";
@@ -324,7 +315,6 @@ final public class Constants {
     public static final String PORT_NUMBER = "PORT_NUMBER";
 
     // Database support -- never deployed
-    public static final String DB_ENABLED = "DB_ENABLED";
     public static final String DB_HOST = "DB_HOST";
     public static final String DB_NAME = "DB_NAME";
     public static final String DB_PORT = "DB_PORT";
