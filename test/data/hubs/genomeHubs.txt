@@ -5,4 +5,10 @@ hg19
     # https://example.org/hg19/disabled.txt
 
 hg38
+
     https://example.org/hg38/hub.txt
+
+# A genome listed twice has its hubs combined, a repeated hub is listed once
+hg19
+    http://example.org/hg19/hub_1kg.txt
+    https://example.org/hg19/hub_tutorials.txt
