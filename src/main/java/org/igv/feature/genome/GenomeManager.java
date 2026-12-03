@@ -27,6 +27,7 @@ import org.igv.track.FeatureTrack;
 import org.igv.track.Track;
 import org.igv.ucsc.hub.Hub;
 import org.igv.ucsc.hub.HubParser;
+import org.igv.ucsc.hub.HubRegistry;
 import org.igv.ucsc.hub.TrackSelectionDialog;
 import org.igv.ui.IGV;
 import org.igv.ui.IGVMenuBar;
@@ -422,7 +423,10 @@ public class GenomeManager {
 
     public static List<TrackConfig> selectAnnotationTracks(GenomeConfig config, String message) throws IOException {
 
-        String annotationHub = config.getHubs().get(0);  // IGV convention
+        String annotationHub = HubRegistry.getAnnotationHubUrl(config);
+        if (annotationHub == null) {
+            throw new IOException("No annotation hub is defined for " + config.getName());
+        }
         Hub hub = HubParser.loadHub(annotationHub);
 
         Set<String> currentSelections = config.getTrackConfigs() == null ? Collections.emptySet() :

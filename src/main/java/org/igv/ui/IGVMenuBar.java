@@ -774,7 +774,7 @@ public class IGVMenuBar extends JMenuBar {
         // is also one of the genome's own hubs (e.g. the hub an assembly was created from) is listed once, above.
         Set<String> genomeHubUrls = genome.getTrackHubs().stream().map(Hub::getUrl).collect(Collectors.toSet());
         List<HubDescriptor> selectedHubs = HubRegistry.getSelectedHubsForGenome(genome.getUCSCId()).stream()
-                .filter(hd -> !genomeHubUrls.contains(hd.getUrl()))
+                .filter(hd -> !HubRegistry.containsHub(genomeHubUrls, hd.getUrl()))
                 .collect(Collectors.toList());
 
         // Add separator if there are any hubs

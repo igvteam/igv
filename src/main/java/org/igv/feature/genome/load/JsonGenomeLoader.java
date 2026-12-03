@@ -6,6 +6,7 @@ import org.igv.feature.genome.GenomeDownloadUtils;
 import org.igv.feature.genome.GenomeManager;
 import org.igv.logging.LogManager;
 import org.igv.logging.Logger;
+import org.igv.ucsc.hub.HubRegistry;
 import org.igv.ui.IGV;
 import org.igv.ui.util.MessageUtils;
 import org.igv.util.FileUtils;
@@ -59,14 +60,14 @@ public class JsonGenomeLoader extends GenomeLoader {
      */
     private void selectAnnotations(GenomeConfig config) throws IOException {
         if (!IGV.hasInstance() || Globals.isBatch() || Globals.isHeadless() || Globals.isTesting() ||
-                config.getHubs() == null || config.getHubs().isEmpty()) {
+                HubRegistry.getAnnotationHubUrl(config) == null) {
             return;
         }
         List<TrackConfig> selectedTracks;
         try {
             selectedTracks = GenomeManager.selectAnnotationTracks(config, GenomeManager.SELECT_ANNOTATIONS_MESSAGE);
         } catch (IOException e) {
-            log.error("Error loading annotation hub " + config.getHubs().get(0), e);
+            log.error("Error loading annotation hub " + HubRegistry.getAnnotationHubUrl(config), e);
             MessageUtils.showMessage("The annotation hub for " + config.getName() + " is not currently available: " +
                     e.getMessage() + "  Annotation tracks can be added later from the Genomes menu.");
             selectedTracks = null;
