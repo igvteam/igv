@@ -806,6 +806,9 @@ private HttpURLConnection openConnectionHeadOrGet(URL url) throws IOException {
                         OAuthProvider provider = OAuthUtils.getInstance().getProviderForURL(url);
                         if (provider == null && GoogleUtils.isGoogleURL(url.toExternalForm())) {
                             provider = enableGoogleAccess();
+                        } else if (provider != null && provider.isGoogle()) {
+                            // Already loaded, from a user configuration or earlier in the session
+                            PreferencesManager.getPreferences().put(Constants.ENABLE_GOOGLE_MENU, true);
                         }
                         if (provider != null && retries == 0 && (code == 401 || !provider.isLoggedIn())) {
                             if (!provider.isLoggedIn()) {
