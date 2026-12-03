@@ -1,11 +1,13 @@
 package org.igv.ucsc.hub;
 
 import org.igv.DirectoryManager;
+import org.igv.Globals;
 import org.igv.feature.genome.load.GenomeConfig;
 import org.igv.logging.LogManager;
 import org.igv.logging.Logger;
 import org.igv.prefs.Constants;
 import org.igv.prefs.PreferencesManager;
+import org.igv.ui.util.MessageUtils;
 import org.igv.util.HttpUtils;
 import org.igv.util.ParsingUtils;
 
@@ -38,34 +40,73 @@ public class HubRegistry {
     }
 
     /**
-     * Return the hub urls listed for a genome in the genome hub table, or an empty list if there are none.  The
-     * table is fetched on first use.  A failure is logged and leaves the table empty; it is not retried.
-     *
-     * @param genomeId
-     * @return hub urls, the first is by convention the genome's annotation hub
+     * Load the genome hub table if that has not been done.  Called when a genome is loaded, so a failure, which is
+     * reported to the user, is tried again with the next genome.  This is the only place the table is fetched.
+     * It is not fetched when running unit tests.
      */
-    public static synchronized List<String> getGenomeHubUrls(String genomeId) {
-        if (genomeHubUrls == null) {
-            String path = PreferencesManager.getPreferences().get(Constants.AUXILLARY_HUBS_URL);
+    public static void loadGenomeHubTable() {
+        if (Globals.isTesting()) {
+            // Unit tests do not depend on the table, or on the network to fetch it
+            return;
+        }
+        String path = PreferencesManager.getPreferences().get(Constants.AUXILLARY_HUBS_URL);
+        synchronized (HubRegistry.class) {
+            if (genomeHubUrls != null) {
+                return;
+            }
             try {
                 genomeHubUrls = parseGenomeHubTable(path);
+                return;
             } catch (Exception e) {
                 log.error("Error loading genome hub table " + path, e);
-                genomeHubUrls = new HashMap<>();
             }
         }
-        List<String> urls = genomeId == null ? null : genomeHubUrls.get(genomeId);
+        // Outside the lock, this waits on the event thread
+        MessageUtils.showMessage("The list of track hubs for hosted genomes could not be loaded from " + path +
+                ".  Some track hubs might be missing from the Tracks menu.  Loading will be tried again when the " +
+                "next genome is loaded.");
+    }
+
+    /**
+     * Return the hub urls listed for a genome in the genome hub table, or an empty list if there are none or the
+     * table has not been loaded.  Does not fetch the table.
+     *
+     * @param genomeId
+     * @return hub urls
+     */
+    public static synchronized List<String> getGenomeHubUrls(String genomeId) {
+        List<String> urls = genomeId == null || genomeHubUrls == null ? null : genomeHubUrls.get(genomeId);
         return urls == null ? Collections.emptyList() : urls;
     }
 
     /**
-     * Return the hub urls for a genome definition: those listed for its ID in the genome hub table, followed by any
-     * others the definition declares.
-     *
-     * @return hub urls, the first is by convention the genome's annotation hub
+     * Return the url of a genome's annotation hub, the hub its default annotation tracks are selected from, or null
+     * if it has none.  This is the "annotationHub" of its definition.  A definition without one, such as a genome
+     * created from a hub, follows the older convention that the first hub it declares is the annotation hub.
+     */
+    public static String getAnnotationHubUrl(GenomeConfig config) {
+        if (config.annotationHub != null) {
+            return config.annotationHub;
+        }
+        List<String> hubs = config.getHubs();
+        return hubs == null || hubs.isEmpty() ? null : hubs.get(0);
+    }
+
+    /**
+     * Return the hub urls for a genome definition: its annotation hub, those listed for its ID in the genome hub
+     * table, then any others the definition declares.
      */
     public static List<String> getHubUrls(GenomeConfig config) {
-        List<String> hubUrls = new ArrayList<>(getGenomeHubUrls(config.id));
+        List<String> hubUrls = new ArrayList<>();
+        String annotationHub = getAnnotationHubUrl(config);
+        if (annotationHub != null) {
+            hubUrls.add(annotationHub);
+        }
+        for (String url : getGenomeHubUrls(config.id)) {
+            if (!hubUrls.contains(url)) {
+                hubUrls.add(url);
+            }
+        }
         if (config.getHubs() != null) {
             for (String url : config.getHubs()) {
                 if (!hubUrls.contains(url)) {
@@ -86,10 +127,10 @@ public class HubRegistry {
             String line;
             List<String> currentURLList = null;
             while ((line = br.readLine()) != null) {
+                line = line.trim();
                 if (line.startsWith("#")) {
                     continue;
                 }
-                line = line.trim();
                 if (line.length() == 0) {
                     currentURLList = null;
                 } else if (currentURLList == null) {

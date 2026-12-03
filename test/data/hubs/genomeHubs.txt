@@ -2,6 +2,7 @@
 hg19
     https://example.org/hg19/hub.txt
     https://example.org/hg19/hub_1kg.txt
+    # https://example.org/hg19/disabled.txt
 
 hg38
     https://example.org/hg38/hub.txt

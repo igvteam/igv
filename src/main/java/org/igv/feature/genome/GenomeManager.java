@@ -390,7 +390,10 @@ public class GenomeManager {
 
     public static List<TrackConfig> selectAnnotationTracks(GenomeConfig config, String message) throws IOException {
 
-        String annotationHub = HubRegistry.getHubUrls(config).get(0);  // IGV convention
+        String annotationHub = HubRegistry.getAnnotationHubUrl(config);
+        if (annotationHub == null) {
+            throw new IOException("No annotation hub is defined for " + config.getName());
+        }
         Hub hub = HubParser.loadHub(annotationHub);
 
         Set<String> currentSelections = config.getTrackConfigs() == null ? Collections.emptySet() :

@@ -66,6 +66,9 @@ public class GenomeConfig implements Cloneable {
     private List<TrackConfig> tracks;
     private List<String> hubs;
 
+    // Url of the hub the genome's default annotation tracks are selected from
+    public String annotationHub;
+
     // The properties below support the legacy ".genome", which directly loads resources from a zip archive, as well
     // as ".gbk" files.
     private Sequence sequence;
@@ -123,6 +126,7 @@ public class GenomeConfig implements Cloneable {
 
         config.wholeGenomeView = jsonObj.optBoolean("wholeGenomeView", true);
         config.selectAnnotationsOnLoad = jsonObj.optBoolean("selectAnnotationsOnLoad", false);
+        config.annotationHub = jsonObj.optString("annotationHub", null);
 
         config.hubs = new ArrayList<>();
         if (jsonObj.has("hubs")) {
@@ -177,6 +181,7 @@ public class GenomeConfig implements Cloneable {
         jsonObj.put("wholeGenomeView", wholeGenomeView);
         if (selectAnnotationsOnLoad) jsonObj.put("selectAnnotationsOnLoad", true);
 
+        if (annotationHub != null) jsonObj.put("annotationHub", annotationHub);
         if (hubs != null && !hubs.isEmpty()) jsonObj.put("hubs", hubs);
 
         if (tracks != null && !tracks.isEmpty()) {

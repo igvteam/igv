@@ -248,17 +248,21 @@ public class Genome {
             // TODO -- no place to go
         }
 
-        // The genome's hubs are those listed for it in the genome hub table, followed by any others its definition
-        // declares.
+        // The genome's hubs are its annotation hub, those listed for it in the genome hub table, and any others its
+        // definition declares.
+        HubRegistry.loadGenomeHubTable();
         List<String> hubUrls = HubRegistry.getHubUrls(config);
         if (!hubUrls.isEmpty()) {
             HubParser.HubLoadResult hubLoadResult = HubParser.loadHubs(hubUrls);
             trackHubs.addAll(hubLoadResult.hubs());
             failedTrackHubs.addAll(hubLoadResult.failedUrls());
-            // Set a "genomeHub", which by convention is the first
-            // hub listed.
-            if (trackHubs.size() > 0) {
-                genomeHub = trackHubs.getFirst();
+            // The "genomeHub" is the annotation hub, if it loaded
+            String annotationHubUrl = HubRegistry.getAnnotationHubUrl(config);
+            for (Hub hub : trackHubs) {
+                if (hub.getUrl().equals(annotationHubUrl)) {
+                    genomeHub = hub;
+                    break;
+                }
             }
         }
 

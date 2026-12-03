@@ -349,7 +349,7 @@ public class GenomeSelectionDialog extends org.igv.ui.IGVDialog {
         config.setName(rec.getAttributeValue("common name"));
 
         // If config has a hub,  allow changing default annotation.
-        if (!HubRegistry.getHubUrls(config).isEmpty()) {
+        if (HubRegistry.getAnnotationHubUrl(config) != null) {
             if (selectAnnotations) {
                 List<TrackConfig> selectedTracks = GenomeManager.selectAnnotationTracks(config, GenomeManager.SELECT_ANNOTATIONS_MESSAGE);
                 if (selectedTracks != null && selectedTracks.size() > 0) {
