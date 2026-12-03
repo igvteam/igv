@@ -403,7 +403,7 @@ public class IGVPreferences {
     }
 
     private void checkForAttributePanelChanges(Map<String, String> updatedPreferenceMap) {
-        if (updatedPreferenceMap.containsKey(SHOW_ATTRIBUTE_VIEWS_KEY) || updatedPreferenceMap.containsKey(SHOW_DEFAULT_TRACK_ATTRIBUTES)) {
+        if (updatedPreferenceMap.containsKey(SHOW_ATTRIBUTE_VIEWS_KEY)) {
             if (IGV.hasInstance()) {
                 IGV.getInstance().revalidateTrackPanels();
             }
@@ -504,30 +504,6 @@ public class IGVPreferences {
         }
 
         return snapshotDirectory;
-    }
-
-    /**
-     * @param directory
-     */
-    public void setDefineGenomeInputDirectory(File directory) {
-
-        put(DEFINE_GENOME_INPUT_DIRECTORY_KEY, directory.getAbsolutePath());
-    }
-
-    /**
-     * @return
-     */
-    public File getDefineGenomeInputDirectory() {
-
-        File directory = null;
-
-        String lastFilePath = get(DEFINE_GENOME_INPUT_DIRECTORY_KEY, DirectoryManager.getUserDefaultDirectory().getAbsolutePath());
-
-        if (lastFilePath != null) {
-            directory = new File(lastFilePath);
-        }
-
-        return directory;
     }
 
     /**
@@ -812,26 +788,6 @@ public class IGVPreferences {
         return new ContinuousColorScale(-0.1, -1.5, 0.1, 1.5, negColor, neutralColor, posColor);
     }
 
-    /**
-     * Original labels:  Indel, Missense, Nonsesne, Splice_site, Synonymous, Targetd_Region, Unknown
-     * Nico's labels:   Synonymous, Missense, Truncating, Non-coding_Transcript, Other_AA_changing, Other_likely_neutral.
-     */
-    public void resetMutationColorScheme() {
-
-        remove(MUTATION_INDEL_COLOR_KEY);
-        remove(MUTATION_MISSENSE_COLOR_KEY);
-        remove(MUTATION_NONSENSE_COLOR_KEY);
-        remove(MUTATION_SPLICE_SITE_COLOR_KEY);
-        remove(MUTATION_SYNONYMOUS_COLOR_KEY);
-        remove(MUTATION_TARGETED_REGION_COLOR_KEY);
-        remove(MUTATION_UNKNOWN_COLOR_KEY);
-        remove("MUTATION_Truncating_COLOR");
-        remove("MUTATION_Non-coding_Transcript_COLOR");
-        remove("MUTATION_Other_AA_changing_COLOR");
-        remove("MUTATION_Other_likely_neutral_COLOR");
-        remove(MUTATION_COLOR_TABLE);
-    }
-
 
     /**
      * Original labels:  Indel, Missense, Nonsesne, Splice_site, Synonymous, Targetd_Region, Unknown
@@ -922,22 +878,6 @@ public class IGVPreferences {
         }
     }
 
-
-    /**
-     * Immediately clear all proxy settings.
-     */
-    public void clearProxySettings() {
-
-        remove(USE_PROXY);
-        remove(PROXY_HOST);
-        remove(PROXY_PORT);
-        remove(PROXY_AUTHENTICATE);
-        remove(PROXY_USER);
-        remove(PROXY_PW);
-        remove(PROXY_TYPE);
-        remove(PROXY_WHITELIST);
-        HttpUtils.getInstance().updateProxySettings();
-    }
 
 
     /**

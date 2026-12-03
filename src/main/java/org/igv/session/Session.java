@@ -184,32 +184,6 @@ public class Session implements IGVEventObserver {
         }
     }
 
-    public boolean getOverlayMutationTracks() {
-        final String key = OVERLAY_MUTATION_TRACKS;
-        if (preferences.containsKey(key)) {
-            try {
-                return Boolean.parseBoolean(preferences.get(key));
-            } catch (Exception e) {
-                log.error("Error converting boolean preference " + key + "=" + preferences.get(key));
-            }
-        }
-        return PreferencesManager.getPreferences().getAsBoolean(OVERLAY_MUTATION_TRACKS);
-
-    }
-
-    public boolean getColorOverlay() {
-        final String key = COLOR_MUTATIONS;
-        if (preferences.containsKey(key)) {
-            try {
-                return Boolean.parseBoolean(preferences.get(key));
-            } catch (Exception e) {
-                log.error("Error converting boolean preference " + key + "=" + preferences.get(key));
-            }
-        }
-        return PreferencesManager.getPreferences().getAsBoolean(COLOR_MUTATIONS);
-
-    }
-
     public String getTrackAttributeName() {
         final String key = TRACK_ATTRIBUTE_NAME_KEY;
         if (preferences.containsKey(key)) {

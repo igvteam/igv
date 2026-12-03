@@ -5,7 +5,6 @@ import org.igv.exceptions.DataLoadException;
 import org.igv.logging.LogFileHandler;
 import org.igv.logging.LogManager;
 import org.igv.logging.Logger;
-import org.igv.prefs.Constants;
 import org.igv.prefs.PreferencesManager;
 import org.igv.ui.util.FileDialogUtils;
 import org.igv.ui.util.MessageUtils;
@@ -14,8 +13,6 @@ import javax.swing.*;
 import javax.swing.filechooser.FileSystemView;
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.prefs.Preferences;
 
 /**
@@ -188,24 +185,6 @@ public class DirectoryManager {
         return GENOME_CACHE_DIRECTORY;
     }
 
-    public static File getFastaCacheDirectory() {
-
-        File directory = null;
-        String cachePref = PreferencesManager.getPreferences().get(Constants.CRAM_CACHE_DIRECTORY);
-        if (cachePref != null) {
-            directory = new File(cachePref);
-        }
-
-        if (directory == null || !directory.exists() || !directory.isDirectory()) {
-
-            directory = new File(getGenomeCacheDirectory(), "seq");
-            if (!directory.exists()) {
-                directory.mkdir();
-            }
-        }
-        return directory;
-    }
-
     public static File getGeneListDirectory() {
         if (GENE_LIST_DIRECTORY == null) {
             GENE_LIST_DIRECTORY = new File(getIgvDirectory(), "lists");
@@ -343,23 +322,6 @@ public class DirectoryManager {
         GENOME_CACHE_DIRECTORY = null;
         GENE_LIST_DIRECTORY = null;
         BAM_CACHE_DIRECTORY = null;
-    }
-
-    public static void moveDirectoryContents(File oldDirectory, File newDirectory) {
-
-        if (oldDirectory != null && oldDirectory.exists() && oldDirectory.isDirectory() &&
-                newDirectory != null && newDirectory.exists() && newDirectory.isDirectory()) {
-
-            for (File f : oldDirectory.listFiles()) {
-                Path p1 = f.toPath();
-                Path p2 = (new File(newDirectory, f.getName())).toPath();
-                try {
-                    Files.move(p1, p2);
-                } catch (IOException e) {
-                    log.error("Error moving file", e);
-                }
-            }
-        }
     }
 
     public static boolean isChildOf(File base, File child) {

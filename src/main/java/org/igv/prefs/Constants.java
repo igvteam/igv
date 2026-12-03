@@ -30,7 +30,6 @@ final public class Constants {
     public static final String SHOW_ATTRIBUTE_VIEWS_KEY = "IGV.track.show.attribute.views";
     public static final String SHOW_SINGLE_TRACK_PANE_KEY = "IGV.single.track.pane";
     public static final String DETAILS_BEHAVIOR_KEY = "DETAILS_BEHAVIOR";
-    public static final String SHOW_DEFAULT_TRACK_ATTRIBUTES = "SHOW_DEFAULT_TRACK_ATTRIBUTES";
     public static final String CN_FREQ_AMP_THRESHOLD = "CN_FREQ.AMP_THRESHOLD";
     public static final String CN_FREQ_DEL_THRESHOLD = "CN_FREQ.DEL_THRESHOLD";
     public static final String AUTOSAVE_ON_EXIT = "AUTOSAVE_ON_EXIT";
@@ -47,7 +46,6 @@ final public class Constants {
     public static final String LAST_TRACK_DIRECTORY = "LAST_TRACK_DIRECTORY";
     public static final String LAST_SNAPSHOT_DIRECTORY = "LAST_SNAPSHOT_DIRECTORY";
     public static final String LAST_GENOME_IMPORT_DIRECTORY = "LAST_GENOME_IMPORT_DIRECTORY";
-    public static final String DEFINE_GENOME_INPUT_DIRECTORY_KEY = "DEFINE_GENOME_INPUT_DIRECTORY_KEY";
     public static final String DEFAULT_GENOME = "DEFAULT_GENOME_KEY";
     public static final String FRAME_BOUNDS_KEY = "IGV.Bounds";
 
@@ -63,8 +61,6 @@ final public class Constants {
     // AWS settings
     public static final String AWS_S3_BUCKETS = "AWS_S3_BUCKETS";
 
-    public static final String CRAM_CACHE_DIRECTORY = "CRAM.CACHE_DIRECTORY";
-    public static final String CRAM_CACHE_SIZE = "CRAM.CACHE_SIZE";
 
     // Search ("go to") and next feature ("F" and "B") options
     public static final String FLANKING_REGION = "FLANKING_REGION";
@@ -136,7 +132,6 @@ final public class Constants {
     public static final String SAM_MAX_INSERT_SIZE_PERCENTILE = "SAM.ISIZE_MAX_PERCENTILE";
     public static final String SAM_MIN_INSERT_SIZE_PERCENTILE = "SAM.MIN_ISIZE_MIN_PERCENTILE";
     public static final String SAM_AUTO_SORT = "SAM.AUTO_SORT";
-    public static final String SAM_SHADE_CENTER = "SAM.SHADE_CENTER";
     public static final String SAM_SHOW_CENTER_LINE = "SAM.SHOW_CENTER_LINE";
     public static final String SAM_SHOW_REF_SEQ = "SAM.SHOW_REF_SEQ";
     public static final String SAM_SHOW_COV_TRACK = "SAM.SHOW_COV_TRACK";
@@ -173,7 +168,6 @@ final public class Constants {
     public static final String SAM_LINK_TAG = "SAM.LINK_TAG";
     public static final String SAM_LINK_BY_TAGS = "SAM.LINK_BY_TAGS";
     public static final String SAM_GROUP_BY_POS = "SAM.GROUP_BY_POS";
-    public static final String SAM_BISULFITE_CONTEXT = "SAM.BISULFITE_CONTEXT";
     public static final String SAM_FILTER_FAILED_READS = "SAM.FILTER_FAILED_READS";
     public static final String SAM_FLAG_ZERO_QUALITY = "SAM.FLAG_ZERO_QUALITY";
     public static final String SAM_SHOW_JUNCTION_TRACK = "SAM.SHOW_JUNCTION_TRACK";
@@ -240,7 +234,6 @@ final public class Constants {
     public static final String MA_FIRE_COLOR = "MA.FIRE_COLOR";
 
     // Sequence track settings
-    public static final String SEQUENCE_TRANSLATION_STRAND = "SEQUENCE_TRANSLATION_STRAND";
     public static final String SHOW_SEQUENCE_TRANSLATION = "SHOW_SEQUENCE_TRANSLATION";
     public static final String MAX_SEQUENCE_RESOLUTION = "MAX_SEQUENCE_RESOLUTION";
     public static final String COLOR_A = "COLOR.A";
@@ -273,15 +266,12 @@ final public class Constants {
     public static final String MUTATION_SYNONYMOUS_COLOR_KEY = "MUTATION_SYNONYMOUS_COLOR_KEY";
     public static final String MUTATION_TARGETED_REGION_COLOR_KEY = "MUTATION_TARGETED_REGION_COLOR_KEY";
     public static final String MUTATION_UNKNOWN_COLOR_KEY = "MUTATION_UNKNOWN_COLOR_KEY";
-    public static final String OVERLAY_MUTATION_TRACKS = "OVERLAY_TRACKS_KEY";
     public static final String OVERLAY_ATTRIBUTE_KEY = "OVERLAY_ATTRIBUTE_KEY";
-    public static final String COLOR_MUTATIONS = "COVER_OVERLAY_KEY";
 
     public static final String MUT_COORDS = "MUT_COORDS";
 
     // GWAS track options
     public static final String GWAS_TRACK_HEIGHT = "GWAS_TRACK_HEIGHT";
-    public static final String GWAS_DESCRIPTION_CACHE_SIZE = "GWAS_DESCRIPTION_CACHE_SIZE";
     public static final String GWAS_MIN_POINT_SIZE = "GWAS_MIN_POINT_SIZE";
     public static final String GWAS_MAX_POINT_SIZE = "GWAS_MAX_POINT_SIZE";
     public static final String GWAS_USE_CHR_COLORS = "GWAS_USE_CHR_COLORS";
@@ -315,9 +305,6 @@ final public class Constants {
     public static final String PORT_NUMBER = "PORT_NUMBER";
 
     // Database support -- never deployed
-    public static final String DB_HOST = "DB_HOST";
-    public static final String DB_NAME = "DB_NAME";
-    public static final String DB_PORT = "DB_PORT";
 
     // OAuth and AWS
     public static final String PROVISIONING_URL = "PROVISIONING.URL";

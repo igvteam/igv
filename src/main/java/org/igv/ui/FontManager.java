@@ -69,14 +69,6 @@ public class FontManager {
         defaultFont = new Font(fontFamily, attribute, fontSize);
     }
 
-    public static void resetDefaultFont() {
-        final IGVPreferences prefMgr = PreferencesManager.getPreferences();
-        prefMgr.remove(DEFAULT_FONT_SIZE);
-        prefMgr.remove(DEFAULT_FONT_FAMILY);
-        prefMgr.remove(DEFAULT_FONT_ATTRIBUTE);
-        updateDefaultFont();
-    }
-
 
     public static void updateSystemFontSize(int size) {
 
