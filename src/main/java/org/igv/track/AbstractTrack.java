@@ -116,6 +116,8 @@ public abstract class AbstractTrack implements Track {
 
     private long order = 0;
 
+    private boolean genomeAnnotation = false;
+
     // Sample info related properties.
     private Map<String, String> attributes = new HashMap();
     protected List<SampleGroup> sampleGroups = new ArrayList<>();
@@ -134,6 +136,16 @@ public abstract class AbstractTrack implements Track {
     @Override
     public void setOrder(long order) {
         this.order = order;
+    }
+
+    @Override
+    public boolean isGenomeAnnotation() {
+        return genomeAnnotation;
+    }
+
+    @Override
+    public void setGenomeAnnotation(boolean genomeAnnotation) {
+        this.genomeAnnotation = genomeAnnotation;
     }
 
     public AbstractTrack() {

@@ -106,6 +106,18 @@ public class JSONSessionReader implements SessionReader {
         for (Track track : genomeTracks) {
             genomeTrackMap.put(getId(track), track);
         }
+
+        // The genome's annotation tracks are saved in the "tracks" of the reference, as they were displayed
+        JSONArray referenceTracks = jsonObject.has("reference") ? jsonObject.getJSONObject("reference").optJSONArray("tracks") : null;
+        if (referenceTracks != null) {
+            for (int i = 0; i < referenceTracks.length(); i++) {
+                JSONObject trackJson = referenceTracks.getJSONObject(i);
+                Track track = genomeTrackMap.get(trackJson.optString("url", null));
+                if (track != null) {
+                    track.unmarshalJSON(trackJson);
+                }
+            }
+        }
         igv.clearTrackPanels();
 
         if (jsonObject.has(SessionAttribute.NEXT_AUTOSCALE_GROUP)) {

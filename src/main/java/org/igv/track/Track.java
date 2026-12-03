@@ -66,6 +66,18 @@ public interface Track {
         // default implementation does nothing
     }
 
+    /**
+     * Return true if the track is one of the genome's annotation tracks, that is a track defined by the genome and
+     * loaded with it.  A session saves these with the genome, in the "tracks" of its "reference".
+     */
+    default boolean isGenomeAnnotation() {
+        return false;
+    }
+
+    default void setGenomeAnnotation(boolean genomeAnnotation) {
+        // default implementation does nothing
+    }
+
     void setViewport(TrackPanelScrollPane trackPanel);
 
     TrackPanelScrollPane getViewport();

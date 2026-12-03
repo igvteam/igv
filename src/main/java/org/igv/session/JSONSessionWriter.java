@@ -88,8 +88,10 @@ public class JSONSessionWriter {
 
         JSONObject sessionObject = new JSONObject();
 
-        // The genome is saved as an expanded genome definition, minus its visible tracks (which are included in the
-        // session "tracks" property).  Hidden tracks are kept, they are not session tracks.
+        // The genome is saved as an expanded genome definition.  Its "tracks" are the genome's annotation tracks
+        // that are loaded, saved as they are displayed, and its hidden tracks.  Genome annotation tracks are not
+        // repeated in the session "tracks" property.
+        Set<Track> genomeAnnotations = new HashSet<>();
         Genome currentGenome = GenomeManager.getInstance().getCurrentGenome();
         GenomeConfig genomeConfig = currentGenome.getConfig();
         GenomeListItem genomeItem = GenomeListManager.getInstance().getGenomeTableRecord(currentGenome.getId());
@@ -103,16 +105,28 @@ public class JSONSessionWriter {
             JSONObject genomeJson = currentGenome.getConfig().toJSON();
             JSONArray genomeTracks = genomeJson.optJSONArray("tracks");
             genomeJson.remove("tracks");
+            JSONArray referenceTracks = new JSONArray();
             if (genomeTracks != null) {
-                JSONArray hiddenTracks = new JSONArray();
                 for (int i = 0; i < genomeTracks.length(); i++) {
                     if (genomeTracks.getJSONObject(i).optBoolean("hidden")) {
-                        hiddenTracks.put(genomeTracks.getJSONObject(i));
+                        referenceTracks.put(genomeTracks.getJSONObject(i));
                     }
                 }
-                if (hiddenTracks.length() > 0) {
-                    genomeJson.put("tracks", hiddenTracks);
+            }
+            for (Track track : IGV.getInstance().getAllTracks()) {
+                if (track.isGenomeAnnotation()) {
+                    // The track's entry in the genome definition, updated with its current state.  The definition
+                    // has the location of a local file as its "url".
+                    JSONObject trackJson = track.getResourceLocator().getTrackConfig().toJSON();
+                    track.marshalJSON(trackJson);
+                    trackJson.remove("path");
+                    trackJson.remove("indexPath");
+                    referenceTracks.put(trackJson);
+                    genomeAnnotations.add(track);
                 }
+            }
+            if (referenceTracks.length() > 0) {
+                genomeJson.put("tracks", referenceTracks);
             }
             sessionObject.put("reference", genomeJson);
         }
@@ -165,6 +179,9 @@ public class JSONSessionWriter {
         JSONArray tracks = new JSONArray();
         for (Track track : IGV.getInstance().getAllTracks()) {
 
+            if (genomeAnnotations.contains(track)) {
+                continue;
+            }
             JSONObject trackJson = new JSONObject();
             track.marshalJSON(trackJson);
             relativizePaths(trackJson);

@@ -46,9 +46,15 @@ public class GenomeComboBox extends JComboBox<GenomeListItem> {
             final GenomeListItem item = this.getItemAt(i);
             if (curId.equals(item.getId())) {
                 setSelectedItem(item);
-                break;
+                return;
             }
         }
+
+        // The current genome is not in the list, for example a genome defined by a session.  Add an item for it to
+        // this combo box only, so that it is the one shown.
+        GenomeListItem currentItem = new GenomeListItem(GenomeManager.getInstance().getCurrentGenome().getDisplayName(), null, curId);
+        addItem(currentItem);
+        setSelectedItem(currentItem);
     }
 
     /**
