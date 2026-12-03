@@ -124,7 +124,7 @@ public class JSONSessionWriter {
 
         int nextAutoscaleGroup = session.getNextAutoscaleGroup();
         if (nextAutoscaleGroup > 1) {
-            sessionObject.put(SessionAttribute.NEXT_AUTOSCALE_GROUP, String.valueOf(nextAutoscaleGroup));
+            sessionObject.put(SessionAttribute.NEXT_AUTOSCALE_GROUP, nextAutoscaleGroup);
         }
 
         Set<ResourceLocator> sampleInfoLocators = AttributeManager.getInstance().getLoadedResources();

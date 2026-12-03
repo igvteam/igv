@@ -788,9 +788,6 @@ public class CoverageTrack extends AbstractTrack implements ScalableTrack {
     public void marshalJSON(JSONObject json) {
         super.marshalJSON(json);
         json.put("alleleFreqThreshold", snpThreshold);
-        if (_color != null) {
-            json.put("color", ColorUtilities.colorToString(_color));
-        }
     }
 
     @Override
@@ -798,9 +795,6 @@ public class CoverageTrack extends AbstractTrack implements ScalableTrack {
         super.unmarshalJSON(jsonObject);
         if (jsonObject.has("alleleFreqThreshold")) {
             snpThreshold = jsonObject.getFloat("alleleFreqThreshold");
-        }
-        if (jsonObject.has("color")) {
-            _color = ColorUtilities.stringToColor(jsonObject.getString("_color"));
         }
     }
 }

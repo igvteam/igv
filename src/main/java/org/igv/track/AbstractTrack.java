@@ -26,6 +26,7 @@ import org.igv.ui.panel.*;
 import org.igv.ui.util.UIUtilities;
 import org.igv.util.FileUtils;
 import org.igv.util.ResourceLocator;
+import org.json.JSONException;
 import org.json.JSONObject;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
@@ -1395,10 +1396,10 @@ public abstract class AbstractTrack implements Track {
         jsonObject.put("id", id);
         jsonObject.put("name", name);
         if (fontSize != PreferencesManager.getPreferences().getAsInt(DEFAULT_FONT_SIZE)) {
-            jsonObject.put("fontSize", String.valueOf(fontSize));
+            jsonObject.put("fontSize", fontSize);
         }
         if (!visible) {
-            jsonObject.put("visible", String.valueOf(visible));
+            jsonObject.put("visible", visible);
         }
 
         if (showFeatureNames != DEFAULT_SHOW_FEATURE_NAMES) {
@@ -1411,7 +1412,7 @@ public abstract class AbstractTrack implements Track {
             jsonObject.put(SessionAttribute.ALT_COLOR, ColorUtilities.colorToString(altColor));
         }
         if (visibilityWindow != VISIBILITY_WINDOW) {
-            jsonObject.put("visibilityWindow", String.valueOf(visibilityWindow));
+            jsonObject.put("visibilityWindow", visibilityWindow);
         }
         if (displayMode != DEFAULT_DISPLAY_MODE) {
             // igv.js has no CUSTOM mode.  CUSTOM is written as EXPANDED and restored from the rowHeight on reading.
@@ -1436,7 +1437,7 @@ public abstract class AbstractTrack implements Track {
                 jsonObject.put("autoscaleGroup", this.autoscaleGroup);
             }
 
-            jsonObject.put("autoscale", String.valueOf(this.autoScale));
+            jsonObject.put("autoscale", this.autoScale);
 
             if (this.getWindowFunction() != null) {
                 jsonObject.put("windowFunction", String.valueOf(this.getWindowFunction()));
@@ -1547,9 +1548,9 @@ public abstract class AbstractTrack implements Track {
 
         if (jsonObject.has("visibilityWindow")) {
             try {
-                this.visibilityWindow = Integer.parseInt(jsonObject.getString("visibilityWindow"));
-            } catch (NumberFormatException e) {
-                log.error("Unrecognized featureVisibilityWindow: " + jsonObject.getString("visibilityWindow"));
+                this.visibilityWindow = jsonObject.getInt("visibilityWindow");
+            } catch (JSONException e) {
+                log.error("Unrecognized featureVisibilityWindow: " + jsonObject.get("visibilityWindow"));
             }
         }
 

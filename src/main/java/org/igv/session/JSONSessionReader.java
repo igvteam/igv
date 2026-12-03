@@ -108,6 +108,10 @@ public class JSONSessionReader implements SessionReader {
         }
         igv.clearTrackPanels();
 
+        if (jsonObject.has(SessionAttribute.NEXT_AUTOSCALE_GROUP)) {
+            session.setNextAutoscaleGroup(jsonObject.getInt(SessionAttribute.NEXT_AUTOSCALE_GROUP));
+        }
+
         if (jsonObject.has("locus")) {
             Object locusValue = jsonObject.get("locus");
             String locusString = null;
