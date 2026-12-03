@@ -702,16 +702,23 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
     }
 
     /**
-     * Remove panels, other than the data and feature panels, that no longer have tracks.  A panel added by the user
+     * Remove panels, other than the data and feature panels, that no longer have visible tracks.  A panel added by the user
      * is kept until it has had a track.
      */
     private void removeEmptyLegacyPanels() {
         if (!legacyLayout) return;
         boolean removed = false;
         for (JScrollPane pane : getPanelScrollPanes()) {
-            if (!getTrackPanels(getContainer(pane)).isEmpty()) {
+            List<TrackPanel> trackPanels = getTrackPanels(getContainer(pane));
+            if (trackPanels.stream().anyMatch(tp -> tp.getVisibleTrackCount() > 0)) {
                 pane.putClientProperty(NEW_PANEL_PROPERTY, null);
             } else if (!isDefaultPanel(pane) && !isNewPanel(pane)) {
+                // Hidden tracks, such as the coverage track of a bam, are removed with the panel
+                for (TrackPanel tp : trackPanels) {
+                    if (tp.hasTracks()) {
+                        tp.getTrack().unload();
+                    }
+                }
                 centerSplitPane.removePane(pane);
                 removed = true;
             }
