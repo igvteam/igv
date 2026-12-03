@@ -35,10 +35,16 @@ public class ReorderPanelsDialog extends org.igv.ui.IGVDialog  {
             // 2.X panel layout, reorder the panels rather than the individual tracks
             setTitle("Reorder Panels");
             label1.setText("To reorder panels drag and drop entries in the list below.");
+            pack();
+            setLocationRelativeTo(getOwner());
             for (String panelName : mainPanel.getPanelNames()) {
                 wrappers.add(new Wrapper(panelName, mainPanel.getPanelTracks(panelName)));
             }
         } else {
+            JLabel note = new JLabel("<html>NOTE: You can also reorder tracks interactively in the IGV window by clicking on the " +
+                    "track handle and dragging it to a new location.</html>");
+            note.setBorder(new EmptyBorder(8, 0, 0, 0));
+            contentPanel.add(note, BorderLayout.SOUTH);
             for (TrackPanel pane : mainPanel.getTrackPanels()) {
                 wrappers.add(new Wrapper(pane));
             }
