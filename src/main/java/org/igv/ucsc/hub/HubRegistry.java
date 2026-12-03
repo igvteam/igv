@@ -59,8 +59,7 @@ public class HubRegistry {
      * <p>
      * The table only lists IGV hosted genomes, so it is fetched only for one.  The fetch is given a limited time,
      * so that an unresponsive server cannot hold up the genome.  A failure is reported to the user once, logged
-     * after that, and not tried again for a while.  The table is not fetched by unit tests or headless tools, and a
-     * blank url in preferences means there is no table.
+     * after that, and not tried again for a while.  The table is not fetched by unit tests or headless tools.
      *
      * @param genomeId the ID of the genome being loaded
      */
@@ -74,12 +73,6 @@ public class HubRegistry {
             }
         }
         String path = PreferencesManager.getPreferences().get(Constants.AUXILLARY_HUBS_URL);
-        if (path == null || path.isBlank()) {
-            synchronized (HubRegistry.class) {
-                genomeHubUrls = new HashMap<>();
-            }
-            return;
-        }
         // If the hosted genome list cannot be read, as when offline, the genome is not known to be hosted
         if (HostedGenomes.getIGVGenomeListItem(genomeId) == null) {
             return;
