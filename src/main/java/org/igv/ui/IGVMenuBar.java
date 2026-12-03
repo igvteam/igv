@@ -142,14 +142,12 @@ public class IGVMenuBar extends JMenuBar {
         updateTracksMenu(GenomeManager.getInstance().getCurrentGenome());
 
         // Create a placehold Google menu.  If not explicitly enabled it will remain invisible until triggered
-        // by loading a protected Google resource
+        // by loading a protected Google resource.  The oAuth properties are loaded only if it is enabled.
         try {
             googleMenu = createGoogleMenu();
-            if (googleMenu != null) {
-                boolean enabled = PreferencesManager.getPreferences().getAsBoolean(ENABLE_GOOGLE_MENU);
-                enableGoogleMenu(enabled);
-                menus.add(googleMenu);
-            }
+            boolean enabled = PreferencesManager.getPreferences().getAsBoolean(ENABLE_GOOGLE_MENU);
+            enableGoogleMenu(enabled);
+            menus.add(googleMenu);
         } catch (IOException e) {
             log.error("Error creating google menu: " + e.getMessage());
         }
@@ -158,8 +156,12 @@ public class IGVMenuBar extends JMenuBar {
         awsMenu = createAWSMenu();
         awsMenu.setVisible(false);
         menus.add(awsMenu);
-        //detecting the provider is slow, do it in another thread
-        LongRunningTask.submit(this::updateAWSMenu);
+        //detecting the provider is slow, do it in another thread.  The oAuth configuration, which can define an
+        //AWS provider, is read first.
+        LongRunningTask.submit(() -> {
+            OAuthUtils.getInstance();
+            updateAWSMenu();
+        });
 
         menus.add(createHelpMenu());
 
@@ -1112,19 +1114,16 @@ public class IGVMenuBar extends JMenuBar {
 
     private JMenu createGoogleMenu() {
 
-        final OAuthProvider googleProvider = OAuthUtils.getInstance().getGoogleProvider();
-        if (googleProvider == null) {
-            log.error("Error creating google oauth provider");
-            return null;
-        }
-
-
         googleMenu = new JMenu("Google");
 
         final JMenuItem login = new JMenuItem("Login ... ");
 
         login.addActionListener(e -> {
             try {
+                OAuthProvider googleProvider = OAuthUtils.getInstance().getLoadedGoogleProvider();
+                if (googleProvider == null) {
+                    return;
+                }
                 googleProvider.openAuthorizationPage();
             } catch (Exception ex) {
                 MessageUtils.showErrorMessage("Error fetching oAuth tokens.  See log for details", ex);
@@ -1136,7 +1135,10 @@ public class IGVMenuBar extends JMenuBar {
 
         final JMenuItem logout = new JMenuItem("Logout ");
         logout.addActionListener(e -> {
-            googleProvider.logout();
+            OAuthProvider googleProvider = OAuthUtils.getInstance().getLoadedGoogleProvider();
+            if (googleProvider != null) {
+                googleProvider.logout();
+            }
             GoogleUtils.setProjectID(null);
         });
         googleMenu.add(logout);
@@ -1148,13 +1150,14 @@ public class IGVMenuBar extends JMenuBar {
         googleMenu.addMenuListener(new MenuSelectedListener() {
             @Override
             public void menuSelected(MenuEvent e) {
-                boolean loggedIn = googleProvider.isLoggedIn();
+                OAuthProvider googleProvider = OAuthUtils.getInstance().getLoadedGoogleProvider();
+                boolean loggedIn = googleProvider != null && googleProvider.isLoggedIn();
                 if (loggedIn && googleProvider.getCurrentUserName() != null) {
                     login.setText(googleProvider.getCurrentUserName());
                 } else {
                     login.setText("Login ...");
                 }
-                login.setEnabled(!loggedIn);
+                login.setEnabled(googleProvider != null && !loggedIn);
                 logout.setEnabled(loggedIn);
             }
         });
@@ -1164,15 +1167,16 @@ public class IGVMenuBar extends JMenuBar {
 
 
     /**
-     * The Google menu is enabled dynamically to defer loading of oAuth properties until needed.
-     * *
+     * The Google menu is enabled dynamically to defer loading of oAuth properties until needed.  They are loaded
+     * when the menu is enabled, and the menu is shown only if that succeeds.
      *
      * @return
      * @throws IOException
      */
     public void enableGoogleMenu(boolean enable) throws IOException {
         if (googleMenu != null) {
-            googleMenu.setVisible(enable);
+            final boolean visible = enable && OAuthUtils.getInstance().getGoogleProvider() != null;
+            UIUtilities.invokeOnEventThread(() -> googleMenu.setVisible(visible));
         }
     }
 

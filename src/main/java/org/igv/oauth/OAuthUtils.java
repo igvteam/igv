@@ -17,6 +17,7 @@ import org.json.JSONObject;
 import java.io.*;
 import java.net.URL;
 import java.net.URLConnection;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -93,16 +94,40 @@ public class OAuthUtils {
         return awsProvider;
     }
 
+    /**
+     * @return the Google provider if its properties have been loaded, otherwise null.  Does not load them.
+     */
+    public OAuthProvider getLoadedGoogleProvider() {
+        return googleProvider;
+    }
+
+    /**
+     * Return the Google provider, loading its properties if that has not been done.  They are loaded at startup if
+     * Google access is enabled in preferences, when it is enabled later, or when a protected Google resource is
+     * requested.  The load can start on any thread, so only one is allowed to do it.
+     */
     public OAuthProvider getGoogleProvider() {
-        if (googleProvider == null) {
-            try {
-                googleProvider = loadDefaultOauthProperties();
-                if (googleProvider != null && IGVMenuBar.getInstance() != null) {
-                    IGVMenuBar.getInstance().enableGoogleMenu(true);
+        boolean loaded = false;
+        IOException error = null;
+        synchronized (this) {
+            if (googleProvider == null) {
+                try {
+                    googleProvider = loadDefaultOauthProperties();
+                    loaded = googleProvider != null;
+                } catch (IOException e) {
+                    error = e;
                 }
+            }
+        }
+        // Outside the lock, these wait on the event thread
+        if (error != null) {
+            log.error("Error loading Google oAuth properties", error);
+            MessageUtils.showErrorMessage("Error loading Google oAuth properties", error);
+        } else if (loaded && IGVMenuBar.getInstance() != null) {
+            try {
+                IGVMenuBar.getInstance().enableGoogleMenu(true);
             } catch (IOException e) {
-                log.error("Error loading Google oAuth properties", e);
-                MessageUtils.showErrorMessage("Error loading Google oAuth properties", e);
+                log.error("Error enabling Google menu", e);
             }
         }
         return googleProvider;
@@ -176,7 +201,9 @@ public class OAuthUtils {
 
     private OAuthProvider parseProviderObject(JSONObject obj) throws IOException {
         OAuthProvider p = new OAuthProvider(obj);
-        providerCache.put(p.getState(), p);
+        synchronized (providerCache) {
+            providerCache.put(p.getState(), p);
+        }
         if ((obj.has("auth_provider")
                 && obj.getString("auth_provider").equals("Amazon")) ||
                 obj.has("aws_region")) {
@@ -197,8 +224,12 @@ public class OAuthUtils {
      * @throws IOException
      */
     public OAuthProvider getProviderForState(String state) throws IOException {
-        if (providerCache.containsKey(state)) {
-            return providerCache.get(state);
+        OAuthProvider provider;
+        synchronized (providerCache) {
+            provider = providerCache.get(state);
+        }
+        if (provider != null) {
+            return provider;
         } else {
             // This should never happen, perhaps an error should be thrown.
             log.warn("No oAuth provider found for callback");
@@ -207,7 +238,7 @@ public class OAuthUtils {
     }
 
     public OAuthProvider getProviderForURL(URL url) throws IOException {
-        for (OAuthProvider provider : providerCache.values()) {
+        for (OAuthProvider provider : getAllProviders()) {
             if (provider.appliesToUrl(url)) {
                 if (provider.isGoogle()) {
                     IGVMenuBar.getInstance().enableGoogleMenu(true);
@@ -218,8 +249,13 @@ public class OAuthUtils {
         return null;
     }
 
+    /**
+     * @return a snapshot of the providers, in order.  Providers can be added from any thread.
+     */
     public Collection<OAuthProvider> getAllProviders() {
-        return providerCache.values();
+        synchronized (providerCache) {
+            return new ArrayList<>(providerCache.values());
+        }
     }
 
     /**
