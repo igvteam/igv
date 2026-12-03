@@ -11,6 +11,7 @@ import org.igv.prefs.Constants;
 import org.igv.prefs.PreferencesManager;
 import org.igv.track.AttributeManager;
 import org.igv.track.Track;
+import org.igv.ucsc.hub.HubRegistry;
 import org.igv.ui.IGV;
 import org.igv.ui.genome.GenomeListItem;
 import org.igv.ui.genome.GenomeListManager;
@@ -101,6 +102,21 @@ public class JSONSessionWriter {
             sessionObject.put("genome", (new File(genomePath)).exists() ? relativePath(genomePath) : genomePath);
         } else {
             JSONObject genomeJson = currentGenome.getConfig().toJSON();
+            // Hubs listed in the genome hub table are found there when the session is loaded.  Only others are saved.
+            JSONArray genomeHubs = genomeJson.optJSONArray("hubs");
+            if (genomeHubs != null) {
+                List<String> tableHubs = HubRegistry.getGenomeHubUrls(currentGenome.getId());
+                JSONArray otherHubs = new JSONArray();
+                for (int i = 0; i < genomeHubs.length(); i++) {
+                    if (!tableHubs.contains(genomeHubs.getString(i))) {
+                        otherHubs.put(genomeHubs.getString(i));
+                    }
+                }
+                genomeJson.remove("hubs");
+                if (otherHubs.length() > 0) {
+                    genomeJson.put("hubs", otherHubs);
+                }
+            }
             JSONArray genomeTracks = genomeJson.optJSONArray("tracks");
             genomeJson.remove("tracks");
             if (genomeTracks != null) {

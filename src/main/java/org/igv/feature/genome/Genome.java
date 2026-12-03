@@ -29,6 +29,7 @@ import org.igv.ucsc.bb.BBFeatureSource;
 import org.igv.ucsc.bb.BBFile;
 import org.igv.ucsc.hub.Hub;
 import org.igv.ucsc.hub.HubParser;
+import org.igv.ucsc.hub.HubRegistry;
 import org.igv.ucsc.twobit.TwoBitSequence;
 import org.igv.util.FileUtils;
 import org.igv.util.HttpUtils;
@@ -247,8 +248,11 @@ public class Genome {
             // TODO -- no place to go
         }
 
-        if (config.getHubs() != null) {
-            HubParser.HubLoadResult hubLoadResult = HubParser.loadHubs(config.getHubs());
+        // The genome's hubs are those listed for it in the genome hub table, followed by any others its definition
+        // declares.
+        List<String> hubUrls = HubRegistry.getHubUrls(config);
+        if (!hubUrls.isEmpty()) {
+            HubParser.HubLoadResult hubLoadResult = HubParser.loadHubs(hubUrls);
             trackHubs.addAll(hubLoadResult.hubs());
             failedTrackHubs.addAll(hubLoadResult.failedUrls());
             // Set a "genomeHub", which by convention is the first

@@ -18,6 +18,7 @@ import org.igv.logging.LogManager;
 import org.igv.logging.Logger;
 import org.igv.ucsc.hub.Hub;
 import org.igv.ucsc.hub.HubParser;
+import org.igv.ucsc.hub.HubRegistry;
 import org.igv.ui.util.MessageUtils;
 import org.igv.util.LongRunningTask;
 
@@ -348,7 +349,7 @@ public class GenomeSelectionDialog extends org.igv.ui.IGVDialog {
         config.setName(rec.getAttributeValue("common name"));
 
         // If config has a hub,  allow changing default annotation.
-        if (config.getHubs() != null && config.getHubs().size() > 0) {
+        if (!HubRegistry.getHubUrls(config).isEmpty()) {
             if (selectAnnotations) {
                 List<TrackConfig> selectedTracks = GenomeManager.selectAnnotationTracks(config, GenomeManager.SELECT_ANNOTATIONS_MESSAGE);
                 if (selectedTracks != null && selectedTracks.size() > 0) {

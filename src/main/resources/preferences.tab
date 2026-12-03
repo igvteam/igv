@@ -432,5 +432,5 @@ NORMALIZE_COVERAGE	Normalize coverage data (.tdf files only)	boolean	FALSE
 NO_DATA.COLOR	 No data	color	216,216,216
 NO_CALL.COLOR	 No call	color	150,150,150
 
-AUXILLARY_HUBS_URL	Hub list URL	string	https://raw.githubusercontent.com/igvteam/igv-genomes/refs/heads/main/hubs/hubs.txt
+AUXILLARY_HUBS_URL	Hub list URL	string	https://raw.githubusercontent.com/igvteam/igv-data/refs/heads/main/genomes/hubs/hubs.txt
 IGV.backup.genome.sequence.dir	Backup genome server URL	string	https://raw.githubusercontent.com/igvteam/igv-data/refs/heads/main/genomes/genomes3.tsv

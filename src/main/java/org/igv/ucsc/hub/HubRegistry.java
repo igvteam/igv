@@ -1,9 +1,13 @@
 package org.igv.ucsc.hub;
 
 import org.igv.DirectoryManager;
+import org.igv.feature.genome.load.GenomeConfig;
 import org.igv.logging.LogManager;
 import org.igv.logging.Logger;
+import org.igv.prefs.Constants;
+import org.igv.prefs.PreferencesManager;
 import org.igv.util.HttpUtils;
+import org.igv.util.ParsingUtils;
 
 import java.io.*;
 import java.net.URL;
@@ -26,8 +30,77 @@ public class HubRegistry {
     private static Map<String, List<HubDescriptor>> allHubsMap = null;
     private static Map<String, List<HubDescriptor>> selectedHubsMap = null;
 
+    // Hub urls keyed by genome ID, from the genome hub table
+    private static Map<String, List<String>> genomeHubUrls = null;
+
     private HubRegistry() {
         // Private constructor to prevent instantiation
+    }
+
+    /**
+     * Return the hub urls listed for a genome in the genome hub table, or an empty list if there are none.  The
+     * table is fetched on first use.  A failure is logged and leaves the table empty; it is not retried.
+     *
+     * @param genomeId
+     * @return hub urls, the first is by convention the genome's annotation hub
+     */
+    public static synchronized List<String> getGenomeHubUrls(String genomeId) {
+        if (genomeHubUrls == null) {
+            String path = PreferencesManager.getPreferences().get(Constants.AUXILLARY_HUBS_URL);
+            try {
+                genomeHubUrls = parseGenomeHubTable(path);
+            } catch (Exception e) {
+                log.error("Error loading genome hub table " + path, e);
+                genomeHubUrls = new HashMap<>();
+            }
+        }
+        List<String> urls = genomeId == null ? null : genomeHubUrls.get(genomeId);
+        return urls == null ? Collections.emptyList() : urls;
+    }
+
+    /**
+     * Return the hub urls for a genome definition: those listed for its ID in the genome hub table, followed by any
+     * others the definition declares.
+     *
+     * @return hub urls, the first is by convention the genome's annotation hub
+     */
+    public static List<String> getHubUrls(GenomeConfig config) {
+        List<String> hubUrls = new ArrayList<>(getGenomeHubUrls(config.id));
+        if (config.getHubs() != null) {
+            for (String url : config.getHubs()) {
+                if (!hubUrls.contains(url)) {
+                    hubUrls.add(url);
+                }
+            }
+        }
+        return hubUrls;
+    }
+
+    /**
+     * Parse a genome hub table.  Each block is a genome ID on a line of its own followed by one hub url per line,
+     * and blocks are separated by a blank line.  Lines starting with "#" are comments.
+     */
+    static Map<String, List<String>> parseGenomeHubTable(String path) throws IOException {
+        Map<String, List<String>> table = new HashMap<>();
+        try (BufferedReader br = ParsingUtils.openBufferedReader(path)) {
+            String line;
+            List<String> currentURLList = null;
+            while ((line = br.readLine()) != null) {
+                if (line.startsWith("#")) {
+                    continue;
+                }
+                line = line.trim();
+                if (line.length() == 0) {
+                    currentURLList = null;
+                } else if (currentURLList == null) {
+                    currentURLList = new ArrayList<>();
+                    table.put(line, currentURLList);
+                } else {
+                    currentURLList.add(line);
+                }
+            }
+        }
+        return table;
     }
 
     /**
