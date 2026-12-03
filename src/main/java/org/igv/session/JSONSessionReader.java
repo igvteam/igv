@@ -307,7 +307,7 @@ public class JSONSessionReader implements SessionReader {
                         t.setOrder(descriptor.order);
                         t.unmarshalJSON(descriptor.trackJson);
                         igv.addTrack(t);
-                        trackById.put(getId(t), t);
+                        trackById.put(t.getId(), t);
 
                     } else if (descriptor.isMerged()) {
                         // Assemble merged track from loaded child tracks
@@ -329,9 +329,8 @@ public class JSONSessionReader implements SessionReader {
                         }
 
                         if (!childTracks.isEmpty()) {
-                            String id = descriptor.trackJson.optString("id", UUID.randomUUID().toString());
                             String name = descriptor.trackJson.optString("name", "Merged Track");
-                            MergedTracks mergedTracks = new MergedTracks(id, name, childTracks);
+                            MergedTracks mergedTracks = new MergedTracks(name, childTracks);
                             mergedTracks.setOrder(descriptor.order);
                             mergedTracks.unmarshalJSON(descriptor.trackJson);
                             igv.addTrack(mergedTracks);
@@ -341,7 +340,7 @@ public class JSONSessionReader implements SessionReader {
                         }
 
                     } else {
-                        // Non-merged track(s) - match loaded tracks to trackJson using name, id, or type.
+                        // Non-merged track(s) - match loaded tracks to trackJson using heading, name, or type.
                         // A single URL load can produce multiple tracks that share the same locator path.
                         // For alignment files (BAM) the tracks differ by type (AlignmentTrack, CoverageTrack,
                         // SpliceJunctionTrack).  For multi-column files (IGV, TDF) the tracks all share the
@@ -351,26 +350,27 @@ public class JSONSessionReader implements SessionReader {
                         List<Track> tracks = allTrackFutures.get(futureIndex).get();
 
                         String jsonName = descriptor.trackJson.optString("name", null);
-                        String jsonId = descriptor.trackJson.optString("id", null);
+                        String jsonHeading = descriptor.trackJson.optString("heading", null);
                         String jsonType = descriptor.trackJson.optString("type", null);
                         String jsonFormat = descriptor.trackJson.optString("format", null);
 
                         Track matchedTrack = null;
 
-                        // 1) Match by name (most specific for multi-column files like IGV/TDF)
-                        if (jsonName != null) {
+                        // 1) Match by heading, which identifies a track within a multi-column file (IGV/TDF) and,
+                        // unlike the name, cannot be changed by the user
+                        if (jsonHeading != null) {
                             for (Track t : tracks) {
-                                if (!claimedTracks.contains(t) && jsonName.equals(t.getName())) {
+                                if (!claimedTracks.contains(t) && jsonHeading.equals(t.getHeading())) {
                                     matchedTrack = t;
                                     break;
                                 }
                             }
                         }
 
-                        // 2) Match by id
-                        if (matchedTrack == null && jsonId != null) {
+                        // 2) Match by name
+                        if (matchedTrack == null && jsonHeading == null && jsonName != null) {
                             for (Track t : tracks) {
-                                if (!claimedTracks.contains(t) && jsonId.equals(t.getId())) {
+                                if (!claimedTracks.contains(t) && jsonName.equals(t.getName())) {
                                     matchedTrack = t;
                                     break;
                                 }
@@ -640,10 +640,9 @@ public class JSONSessionReader implements SessionReader {
         CombinedDataSource.Operation operation = CombinedDataSource.Operation.valueOf(opString);
         CombinedDataSource dataSource = new CombinedDataSource((DataTrack) track1, (DataTrack) track2, operation);
 
-        String id = trackJson.optString("id", UUID.randomUUID().toString());
         String name = trackJson.optString("name", "Combined Track");
 
-        return new CombinedDataTrack(dataSource, id, name);
+        return new CombinedDataTrack(dataSource, name);
     }
 
     /**

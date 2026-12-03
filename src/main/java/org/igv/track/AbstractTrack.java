@@ -57,6 +57,7 @@ public abstract class AbstractTrack implements Track {
 
     private ResourceLocator resourceLocator;
     private String id;
+    private String heading;
     private String sampleId;
     private String name;
     private String featureInfoURL;
@@ -136,17 +137,16 @@ public abstract class AbstractTrack implements Track {
     }
 
     public AbstractTrack() {
+        this.id = UUID.randomUUID().toString().substring(0, 8);
         this.darkMode = Globals.isDarkMode();
         defaultColor = darkMode ? Globals.DARK_MODE_BLUE : Color.blue.darker();
     }
 
     public AbstractTrack(
             ResourceLocator resourceLocator,
-            String id,
             String name) {
         this();
         this.resourceLocator = resourceLocator;
-        this.id = id;
         this.name = name;
         if (resourceLocator != null) {
             this.order = resourceLocator.getOrder();
@@ -155,7 +155,16 @@ public abstract class AbstractTrack implements Track {
     }
 
     public AbstractTrack(ResourceLocator locator) {
-        this(locator, locator != null ? locator.getPath() : null, locator != null ? locator.getTrackName() : null);
+        this(locator, locator != null ? locator.getTrackName() : null);
+    }
+
+    /**
+     * Constructor for a track that is not loaded from a file and has an identity assigned by its creator, for
+     * example the gene track of a ".genome" file.  All other tracks get a generated id.
+     */
+    protected AbstractTrack(ResourceLocator locator, String id, String name) {
+        this(locator, name);
+        this.id = id;
     }
 
     private void init() {
@@ -218,6 +227,18 @@ public abstract class AbstractTrack implements Track {
 
     public String getId() {
         return id;
+    }
+
+    /**
+     * The column heading, or equivalent, identifying this track within a file that contains multiple tracks.
+     * Null for a track that is the only one of its type loaded from its file.
+     */
+    public String getHeading() {
+        return heading;
+    }
+
+    public void setHeading(String heading) {
+        this.heading = heading;
     }
 
 
@@ -1226,10 +1247,6 @@ public abstract class AbstractTrack implements Track {
             this.name = element.getAttribute("name");
         }
 
-        if (element.hasAttribute("id")) {
-            this.id = element.getAttribute("id");
-        }
-
         if (element.hasAttribute("displayMode")) {
             try {
                 setDisplayMode(DisplayMode.valueOf(element.getAttribute("displayMode")));
@@ -1394,6 +1411,9 @@ public abstract class AbstractTrack implements Track {
         jsonObject.put("order", order);
         jsonObject.put("type", getType().toString());
         jsonObject.put("id", id);
+        if (heading != null) {
+            jsonObject.put("heading", heading);
+        }
         jsonObject.put("name", name);
         if (fontSize != PreferencesManager.getPreferences().getAsInt(DEFAULT_FONT_SIZE)) {
             jsonObject.put("fontSize", fontSize);

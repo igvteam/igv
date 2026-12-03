@@ -20,8 +20,8 @@ public class CufflinksTrack extends DataTrack {
 
     CufflinksDataSource dataSource;
 
-    public CufflinksTrack(ResourceLocator locator, String id, String name, CufflinksDataSource dataSource) {
-        super(locator, id, name);
+    public CufflinksTrack(ResourceLocator locator, String name, CufflinksDataSource dataSource) {
+        super(locator, name);
         this.dataSource = dataSource;
     }
 

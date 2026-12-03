@@ -116,11 +116,10 @@ public class FeatureTrack extends AbstractTrack implements IGVEventObserver {
      * Constructor used by SpliceJunctionTrack, BlatTrack, and MotifTrack
      *
      * @param locator -- For splice junctions, ResourceLocator for associated alignment track.  Null otherwise
-     * @param id
      * @param name
      */
-    public FeatureTrack(ResourceLocator locator, String id, String name) {
-        super(locator, id, name);
+    public FeatureTrack(ResourceLocator locator, String name) {
+        super(locator, name);
         initRowHeights();
     }
 
@@ -137,7 +136,7 @@ public class FeatureTrack extends AbstractTrack implements IGVEventObserver {
      * Create a new track which is a shallow copy of this one.  Currently used by SashimiPlot.
      */
     public FeatureTrack(FeatureTrack featureTrack) {
-        super(null, featureTrack.getId(), featureTrack.getName());
+        super(null, featureTrack.getName());
         init(null, featureTrack.source);
     }
 

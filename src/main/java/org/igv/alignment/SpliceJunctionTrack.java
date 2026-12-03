@@ -52,7 +52,7 @@ public class SpliceJunctionTrack extends FeatureTrack implements ScalableTrack {
                                AlignmentDataManager dataManager,
                                AlignmentTrack alignmentTrack,
                                StrandOption ignoreStrand) {
-        super(locator, locator.getPath() + "_junctions", name);
+        super(locator, name);
 
         super.setDataRange(new DataRange(0, 0, 60));
         this.renderer = new SpliceJunctionRenderer();
