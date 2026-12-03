@@ -303,7 +303,7 @@ public class JSONSessionReader implements SessionReader {
                         t.setOrder(descriptor.order);
                         t.unmarshalJSON(descriptor.trackJson);
                         igv.addTrack(t);
-                        trackById.put(getId(t), t);
+                        trackById.put(t.getId(), t);
 
                     } else if (descriptor.isMerged()) {
                         // Assemble merged track from loaded child tracks
