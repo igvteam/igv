@@ -100,6 +100,14 @@ public class HostedGenomes {
     }
 
     /**
+     * Return the record for an IGV hosted genome ID, or null if the ID is not in the IGV genome list, or the list
+     * could not be read.  The UCSC GenArk list is not consulted.
+     */
+    public static GenomeListItem getIGVGenomeListItem(String genomeId) {
+        return genomeId == null ? null : igvHostedGenomes().get(genomeId);
+    }
+
+    /**
      * Return the record for a hosted genome ID, or null if there is none.
      * <p>
      * The IGV genome list is consulted first.  Only if the ID is not one of ours is the full record set built, which

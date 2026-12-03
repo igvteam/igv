@@ -2,6 +2,7 @@ package org.igv.ucsc.hub;
 
 import org.igv.DirectoryManager;
 import org.igv.Globals;
+import org.igv.feature.genome.HostedGenomes;
 import org.igv.feature.genome.load.GenomeConfig;
 import org.igv.logging.LogManager;
 import org.igv.logging.Logger;
@@ -14,6 +15,9 @@ import org.igv.util.ParsingUtils;
 import java.io.*;
 import java.net.URL;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 public class HubRegistry {
@@ -38,52 +42,80 @@ public class HubRegistry {
     // A failure to load the table is reported to the user once
     private static boolean genomeHubTableErrorShown = false;
 
+    // Time allowed for fetching the table
+    private static final long GENOME_HUB_TABLE_BUDGET_SECONDS = 20;
+
+    // After a failure the table is not fetched again until this time, ms since the epoch
+    private static long genomeHubTableRetryTime = 0;
+    private static final long GENOME_HUB_TABLE_RETRY_INTERVAL = 5 * 60 * 1000;
+
     private HubRegistry() {
         // Private constructor to prevent instantiation
     }
 
     /**
-     * Load the genome hub table if that has not been done.  Called when a genome is loaded, so a failure is tried
-     * again with the next genome.  The first failure is reported to the user, later ones are only logged.  This is
-     * the only place the table is fetched.  It is not fetched by unit tests or headless tools, and a blank url in
-     * preferences means there is no table.
+     * Load the genome hub table for a genome that is being loaded, if that has not been done.  This is the only
+     * place the table is fetched.
+     * <p>
+     * The table only lists IGV hosted genomes, so it is fetched only for one.  The fetch is given a limited time,
+     * so that an unresponsive server cannot hold up the genome.  A failure is reported to the user once, logged
+     * after that, and not tried again for a while.  The table is not fetched by unit tests or headless tools, and a
+     * blank url in preferences means there is no table.
+     *
+     * @param genomeId the ID of the genome being loaded
      */
-    public static void loadGenomeHubTable() {
+    public static void loadGenomeHubTable(String genomeId) {
         if (Globals.isTesting() || Globals.isHeadless()) {
             return;
         }
         synchronized (HubRegistry.class) {
-            if (genomeHubUrls != null) {
+            if (genomeHubUrls != null || System.currentTimeMillis() < genomeHubTableRetryTime) {
                 return;
             }
         }
         String path = PreferencesManager.getPreferences().get(Constants.AUXILLARY_HUBS_URL);
+        if (path == null || path.isBlank()) {
+            synchronized (HubRegistry.class) {
+                genomeHubUrls = new HashMap<>();
+            }
+            return;
+        }
+        // If the hosted genome list cannot be read, as when offline, the genome is not known to be hosted
+        if (HostedGenomes.getIGVGenomeListItem(genomeId) == null) {
+            return;
+        }
 
         // The fetch is done outside the lock, so that readers of the table are not held up by a slow server
         Map<String, List<String>> table = null;
-        if (path == null || path.isBlank()) {
-            table = new HashMap<>();
-        } else {
+        CompletableFuture<Map<String, List<String>>> future = CompletableFuture.supplyAsync(() -> {
             try {
-                table = parseGenomeHubTable(path);
-            } catch (Exception e) {
-                log.error("Error loading genome hub table " + path, e);
+                return parseGenomeHubTable(path);
+            } catch (IOException e) {
+                throw new CompletionException(e);
             }
+        });
+        try {
+            table = future.get(GENOME_HUB_TABLE_BUDGET_SECONDS, TimeUnit.SECONDS);
+        } catch (Exception e) {
+            future.cancel(true);
+            log.error("Error loading genome hub table " + path, e);
         }
 
         boolean showError = false;
         synchronized (HubRegistry.class) {
             if (table != null) {
                 genomeHubUrls = table;
-            } else if (!genomeHubTableErrorShown) {
-                genomeHubTableErrorShown = true;
-                showError = true;
+            } else {
+                genomeHubTableRetryTime = System.currentTimeMillis() + GENOME_HUB_TABLE_RETRY_INTERVAL;
+                if (!genomeHubTableErrorShown) {
+                    genomeHubTableErrorShown = true;
+                    showError = true;
+                }
             }
         }
         if (showError) {
             MessageUtils.showMessage("The list of track hubs for hosted genomes could not be loaded from " + path +
-                    ".  Some track hubs might be missing from the Tracks menu.  Loading will be tried again when " +
-                    "the next genome is loaded.");
+                    ".  Some track hubs might be missing from the Tracks menu.  Loading will be tried again later.");
         }
     }
 
@@ -164,12 +196,16 @@ public class HubRegistry {
      * convention the blocks are separated by a blank line.  Lines starting with "#" are comments.
      * <p>
      * A hub line is recognised as a url or an absolute path, anything else is a genome ID.  So a blank line within
-     * a block is harmless, and a genome listed twice has its hubs combined.
+     * a block is harmless, and a genome listed twice has its hubs combined.  A line that is neither, such as an ID
+     * with a space in it, is logged and skipped along with the hubs under it.
      *
-     * @throws IOException if the file cannot be read, or is not a genome hub table
+     * @throws IOException if the file cannot be read, or is not a genome hub table: it starts as html, as a page
+     *                     returned by a proxy would, or lists no hubs at all
      */
     static Map<String, List<String>> parseGenomeHubTable(String path) throws IOException {
         Map<String, List<String>> table = new HashMap<>();
+        int hubCount = 0;
+        boolean firstLine = true;
         try (BufferedReader br = ParsingUtils.openBufferedReader(path)) {
             String line;
             List<String> currentURLList = null;
@@ -178,20 +214,27 @@ public class HubRegistry {
                 if (line.length() == 0 || line.startsWith("#")) {
                     continue;
                 }
+                if (firstLine && line.startsWith("<")) {
+                    throw new IOException("Not a genome hub table: " + path);
+                }
+                firstLine = false;
                 if (line.contains("://") || new File(line).isAbsolute()) {
                     if (currentURLList == null) {
-                        throw new IOException("Not a genome hub table, a hub is listed before any genome: " + path);
-                    }
-                    if (!containsHub(currentURLList, line)) {
+                        log.warn("Genome hub table: skipping hub with no genome: " + line);
+                    } else if (!containsHub(currentURLList, line)) {
                         currentURLList.add(line);
+                        hubCount++;
                     }
-                } else if (line.contains(" ") || line.contains("\t") || line.contains("<")) {
-                    // For example an html page returned by a proxy or captive portal
-                    throw new IOException("Not a genome hub table: " + path);
+                } else if (line.contains(" ") || line.contains("\t")) {
+                    log.warn("Genome hub table: skipping line, not a genome ID or a hub url: " + line);
+                    currentURLList = null;
                 } else {
                     currentURLList = table.computeIfAbsent(line, k -> new ArrayList<>());
                 }
             }
+        }
+        if (hubCount == 0) {
+            throw new IOException("Not a genome hub table, no hubs are listed: " + path);
         }
         return table;
     }

@@ -12,3 +12,7 @@ hg38
 hg19
     http://example.org/hg19/hub_1kg.txt
     https://example.org/hg19/hub_tutorials.txt
+
+# A line that is neither an ID nor a url is skipped, with the hubs under it
+mm10  mouse
+    https://example.org/mm10/hub.txt

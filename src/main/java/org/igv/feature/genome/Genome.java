@@ -250,7 +250,7 @@ public class Genome {
 
         // The genome's hubs are its annotation hub, those listed for it in the genome hub table, and any others its
         // definition declares.
-        HubRegistry.loadGenomeHubTable();
+        HubRegistry.loadGenomeHubTable(config.id);
         List<String> hubUrls = HubRegistry.getHubUrls(config);
         if (!hubUrls.isEmpty()) {
             HubParser.HubLoadResult hubLoadResult = HubParser.loadHubs(hubUrls);

@@ -26,6 +26,11 @@ public class HubRegistryTest {
         HubRegistry.parseGenomeHubTable(TestUtils.DATA_DIR + "hubs/notAGenomeHubTable.html");
     }
 
+    @Test(expected = IOException.class)
+    public void testParseNoHubs() throws IOException {
+        HubRegistry.parseGenomeHubTable(TestUtils.DATA_DIR + "hubs/genomeHubsNoHubs.txt");
+    }
+
     @Test
     public void testGetHubUrls() {
         GenomeConfig config = new GenomeConfig();

@@ -263,7 +263,7 @@ public class TrackHubLoader {
      * from.  Such a hub is listed with the genome's hubs and is not also a managed hub.
      */
     private static boolean isGenomeHub(Genome genome, Hub hub) {
-        return genome != null && genome.getTrackHubs().stream().anyMatch(h -> h.getUrl().equals(hub.getUrl()));
+        return genome != null && HubRegistry.containsHub(genome.getTrackHubs().stream().map(Hub::getUrl).toList(), hub.getUrl());
     }
 
     /**

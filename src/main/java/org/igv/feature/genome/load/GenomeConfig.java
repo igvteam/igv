@@ -127,6 +127,9 @@ public class GenomeConfig implements Cloneable {
         config.wholeGenomeView = jsonObj.optBoolean("wholeGenomeView", true);
         config.selectAnnotationsOnLoad = jsonObj.optBoolean("selectAnnotationsOnLoad", false);
         config.annotationHub = jsonObj.optString("annotationHub", null);
+        if (config.annotationHub != null && config.annotationHub.isBlank()) {
+            config.annotationHub = null;
+        }
 
         config.hubs = new ArrayList<>();
         if (jsonObj.has("hubs")) {
