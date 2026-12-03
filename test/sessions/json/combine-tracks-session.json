@@ -57,7 +57,7 @@
       "max": 1.7916217,
       "colorScale": "ContinuousColorScale;0.0;1.161460280418396;255,255,255;0,0,178",
       "mid": 0,
-      "type": "wig",
+      "type": "combined",
       "autoscale": "true",
       "logScale": false,
       "min": 0,

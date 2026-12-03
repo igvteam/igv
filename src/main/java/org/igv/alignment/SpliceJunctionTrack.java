@@ -52,7 +52,7 @@ public class SpliceJunctionTrack extends FeatureTrack implements ScalableTrack {
                                AlignmentDataManager dataManager,
                                AlignmentTrack alignmentTrack,
                                StrandOption ignoreStrand) {
-        super(locator, locator.getPath() + "_junctions", name);
+        super(locator, name);
 
         super.setDataRange(new DataRange(0, 0, 60));
         this.renderer = new SpliceJunctionRenderer();
@@ -315,7 +315,7 @@ public class SpliceJunctionTrack extends FeatureTrack implements ScalableTrack {
         }
 
         // Autoscale is set here, but restored in AbstractTrack
-        json.put("autoScale", String.valueOf(autoScale));
+        json.put("autoscale", autoScale);
 
         json.put("maxdepth", ((SpliceJunctionRenderer) renderer).getMaxDepth());
     }

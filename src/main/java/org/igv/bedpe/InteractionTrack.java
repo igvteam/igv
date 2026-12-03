@@ -559,16 +559,45 @@ public class InteractionTrack extends AbstractTrack implements IGVEventObserver 
         super.marshalJSON(jsonObject);
 
         jsonObject.put("direction", String.valueOf(direction));
-        jsonObject.put("thickness", String.valueOf(thickness));
+        jsonObject.put("thickness", thickness);
         jsonObject.put("graphType", String.valueOf(graphType));
         jsonObject.put("arcOption", String.valueOf(arcOption));
-        jsonObject.put("showBlocks", String.valueOf(showBlocks));
-        jsonObject.put("autoscale", String.valueOf(autoscale));
-        if (transparency != 1.0f) {
-            jsonObject.put("transparency", String.valueOf(transparency));
-        }
+        jsonObject.put("showBlocks", showBlocks);
+        jsonObject.put("autoscale", autoscale);
+        jsonObject.put("transparency", transparency);
         if (!autoscale) {
-            jsonObject.put("maxScore", String.valueOf(maxScore));
+            jsonObject.put("maxScore", maxScore);
+        }
+    }
+
+    @Override
+    public void unmarshalJSON(JSONObject jsonObject) {
+
+        super.unmarshalJSON(jsonObject);
+
+        if (jsonObject.has("arcOption")) {
+            this.arcOption = ArcOption.valueOf(jsonObject.getString("arcOption").toUpperCase());
+        }
+        if (jsonObject.has("direction")) {
+            this.direction = Direction.valueOf(jsonObject.getString("direction"));
+        }
+        if (jsonObject.has("thickness")) {
+            this.thickness = jsonObject.getInt("thickness");
+        }
+        if (jsonObject.has("graphType")) {
+            this.graphType = GraphType.valueOf(jsonObject.getString("graphType").toUpperCase());
+        }
+        if (jsonObject.has("showBlocks")) {
+            this.showBlocks = jsonObject.getBoolean("showBlocks");
+        }
+        if (jsonObject.has("autoscale")) {
+            this.autoscale = jsonObject.getBoolean("autoscale");
+        }
+        if (jsonObject.has("maxScore")) {
+            this.maxScore = jsonObject.getDouble("maxScore");
+        }
+        if (jsonObject.has("transparency")) {
+            this.transparency = jsonObject.getFloat("transparency");
         }
     }
 

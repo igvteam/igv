@@ -62,18 +62,16 @@ public class GWASTrack extends AbstractTrack {
      * Constructor for a new GWAS track
      *
      * @param locator
-     * @param id
      * @param name
      * @param gData
      */
     public GWASTrack(ResourceLocator locator,
-                     String id,
                      String name,
                      GWASData gData,
                      String[] columns,
                      Pattern delimiter,
                      Genome genome) {
-        super(locator, id, name);
+        super(locator, name);
 
         this.delimiter = delimiter;
         this.genome = genome;

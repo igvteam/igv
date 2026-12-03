@@ -253,7 +253,7 @@ Changes after review and manual testing, all on branch `trackhubs` (PR #1887):
   and json are left alone for a later interactive load.  If the annotation hub is unreachable the genome still loads,
   the user is told with the error, and the flag is cleared so they are not asked on every load; annotations can be
   added later from the Genomes menu.  No prompt during session restore, JSON or XML: `GenomeManager` passes a
-  `promptForAnnotations` flag to the loader, false from `loadGenomeById(.., loadAnnotationTracks=false)` (JSON
+  `promptForAnnotations` flag to the loader, false from `loadGenomeById(.., promptForAnnotations=false)` (JSON
   sessions) and from `loadSessionGenome` (XML sessions, which still load default annotations).
 - **Multi-genome dialog flow.**  Cancel in "Add Genomes from Hub" aborts the load entirely.  The dialog is constructed
   and shown on the event thread, and the switch-genome prompt is marshaled there too.

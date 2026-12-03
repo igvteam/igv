@@ -47,8 +47,8 @@ public abstract class DataTrack extends AbstractTrack implements ScalableTrack {
 
     private LoadedIntervalCache<List<LocusScore>> loadedIntervalCache = new LoadedIntervalCache<>();
 
-    public DataTrack(ResourceLocator locator, String id, String name) {
-        super(locator, id, name);
+    public DataTrack(ResourceLocator locator, String name) {
+        super(locator, name);
         setHeight(PreferencesManager.getPreferences().getAsInt(Constants.CHART_TRACK_HEIGHT_KEY));
     }
 

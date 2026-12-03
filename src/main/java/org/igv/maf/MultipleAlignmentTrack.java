@@ -272,7 +272,7 @@ public class MultipleAlignmentTrack extends AbstractTrack {
     public List<Component> getPopupMenuItems(TrackClickEvent te) {
         List<Component> items = new ArrayList<>();
 
-        if (getId().endsWith("hg18.maf.dict") || getId().endsWith("hg19.maf.dict")) {
+        if (isMultiz44()) {
             items.add(new JPopupMenu.Separator());
             JMenuItem configTrack = new JMenuItem("Configure track...");
             configTrack.addActionListener(new ActionListener() {
@@ -302,9 +302,14 @@ public class MultipleAlignmentTrack extends AbstractTrack {
     }
 
 
+    private boolean isMultiz44() {
+        String path = getResourceLocator() == null ? null : getResourceLocator().getPath();
+        return path != null && (path.endsWith("hg18.maf.dict") || path.endsWith("hg19.maf.dict"));
+    }
+
     private void configureTrack() {
         AbstractMultipleAlignmentDialog dialog;
-        if (getId().endsWith("hg18.maf.dict") || getId().endsWith("hg19.maf.dict")) {
+        if (isMultiz44()) {
             dialog = new Multiz44ConfigurationDialog(IGV.getInstance().getMainFrame(), true, this);
         } else {
             dialog = null;

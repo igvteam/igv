@@ -164,6 +164,37 @@ public class TrackLoaderTest extends AbstractHeadlessTest {
 
     }
 
+    /**
+     * Each track from a multi-track file gets its own id, and a heading identifying it within the file that
+     * survives a rename.  The id is restored from a session.
+     */
+    @Test
+    public void testMultiTrackFileIds() throws Exception {
+        String filepath = TestUtils.DATA_DIR + "igv/recombRate.igv.txt.tdf";
+        List<Track> tracks = trackLoader.load(new ResourceLocator(filepath), genome);
+        assertTrue(tracks.size() > 1);
+
+        Set<String> ids = new HashSet<>();
+        for (Track track : tracks) {
+            ids.add(track.getId());
+            assertEquals(track.getName(), track.getHeading());
+        }
+        assertEquals(tracks.size(), ids.size());
+
+        Track track = tracks.get(0);
+        String heading = track.getHeading();
+        track.setName("renamed");
+        org.json.JSONObject json = new org.json.JSONObject();
+        track.marshalJSON(json);
+        assertEquals(heading, json.getString("heading"));
+        assertEquals(track.getId(), json.getString("id"));
+
+        Track restored = trackLoader.load(new ResourceLocator(filepath), genome).get(0);
+        assertFalse(track.getId().equals(restored.getId()));
+        restored.unmarshalJSON(json);
+        assertEquals(track.getId(), restored.getId());
+    }
+
     private List<Track> tstLoadFi(String filepath, Integer expected_tracks, boolean makeIndex) throws Exception {
         return tstLoadFi(filepath, expected_tracks, genome, makeIndex);
     }

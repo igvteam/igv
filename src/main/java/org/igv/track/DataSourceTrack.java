@@ -31,8 +31,8 @@ public class DataSourceTrack extends DataTrack {
     public DataSourceTrack() {
     }
 
-    public DataSourceTrack(ResourceLocator locator, String id, String name, DataSource dataSource) {
-        super(locator, id, name);
+    public DataSourceTrack(ResourceLocator locator, String name, DataSource dataSource) {
+        super(locator, name);
         if(dataSource == null && locator != null) {
             log.warn("Null data source for track: " + locator.getTrackName() + "  " + locator.getPath());
         }

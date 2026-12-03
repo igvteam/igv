@@ -10,15 +10,14 @@ public class CombinedDataTrack extends DataSourceTrack {
 
     /**
      * Special constructor provided for session unmarshalling
-     * @param id
      * @param name
      */
-    public CombinedDataTrack(String id, String name) {
-        super(null, id, name, null);
+    public CombinedDataTrack(String name) {
+        super(null, name, null);
     }
 
-    public CombinedDataTrack(DataSource dataSource, String id, String name) {
-        super(null, id, name, dataSource);
+    public CombinedDataTrack(DataSource dataSource, String name) {
+        super(null, name, dataSource);
     }
 
 
@@ -32,6 +31,7 @@ public class CombinedDataTrack extends DataSourceTrack {
     @Override
     public void marshalJSON(JSONObject jsonObject) {
         super.marshalJSON(jsonObject);
+        jsonObject.put("type", "combined");
         jsonObject.put("track1", ((CombinedDataSource) dataSource).getTrackl().getId());
         jsonObject.put("track2", ((CombinedDataSource) dataSource).getTrack2().getId());
         jsonObject.put("op", ((CombinedDataSource) dataSource).getOperation().toString());

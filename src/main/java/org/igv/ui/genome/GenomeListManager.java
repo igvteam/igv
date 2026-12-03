@@ -32,12 +32,10 @@ public class GenomeListManager {
 
     private static final String REMOTE_GENOMES_FILE = "remote-genomes.txt";
 
-    private static final GenomeListItem DEFAULT_GENOME = new GenomeListItem(
-            "Human (hg38)",
-            "https://raw.githubusercontent.com/igvteam/igv-data/refs/heads/main/genomes/legacy/json/hg38.json",
-            "hg38");
-
     private Map<String, GenomeListItem> genomeItemMap;
+
+    // True once the genome item map has been built.  The map can be empty.
+    private boolean initialized = false;
 
     private Map<String, GenomeListItem> remoteGenomesMap;
 
@@ -57,14 +55,14 @@ public class GenomeListManager {
     }
 
     /**
-     * Return the map of currently selectable genomes (id -> GenomeTableRecord).  If the map is null
-     * initialize it from cached and user-defined genomes.
+     * Return the map of currently selectable genomes (id -> GenomeTableRecord).  On first use the map is built
+     * from cached and user-defined genomes.  It is empty if there are none.
      *
      * @return
      * @throws IOException
      */
     public Map<String, GenomeListItem> getGenomeItemMap() throws IOException {
-        if (genomeItemMap.isEmpty()) {
+        if (!initialized) {
             rebuildGenomeItemMaps();
         }
         return genomeItemMap;
@@ -167,9 +165,7 @@ public class GenomeListManager {
             log.error("Error updating remote genomes map", e);
         }
         genomeItemMap.putAll(getDownloadedGenomeMap());
-        if (genomeItemMap.isEmpty()) {
-            genomeItemMap.put(DEFAULT_GENOME.getId(), DEFAULT_GENOME);
-        }
+        initialized = true;
     }
 
     /**
@@ -306,7 +302,7 @@ public class GenomeListManager {
     }
 
     public void removeRemoteItem(String id) {
-        if (remoteGenomesMap.containsKey(id)) {
+        if (remoteGenomesMap != null && remoteGenomesMap.containsKey(id)) {
             remoteGenomesMap.remove(id);
             exportRemoteGenomesList();
         }

@@ -18,6 +18,7 @@ import org.igv.ui.color.ColorUtilities;
 import org.igv.ui.color.PaletteColorTable;
 import org.igv.ui.util.MessageUtils;
 import org.igv.util.HttpUtils;
+import org.igv.util.LongRunningTask;
 
 import java.awt.*;
 import java.io.File;
@@ -304,11 +305,14 @@ public class IGVPreferences {
     private void checkForGoogleMenuChange(Map<String, String> updatedPreferenceMap) {
 
         if (updatedPreferenceMap.containsKey(ENABLE_GOOGLE_MENU) && IGV.hasInstance()) {
-            try {
-                IGVMenuBar.getInstance().enableGoogleMenu(getAsBoolean(ENABLE_GOOGLE_MENU));
-            } catch (IOException e) {
-                log.error("Error enabling/disabling Google menu", e);
-            }
+            // Enabling loads the oAuth properties, keep that off the event thread
+            LongRunningTask.submit(() -> {
+                try {
+                    IGVMenuBar.getInstance().enableGoogleMenu(getAsBoolean(ENABLE_GOOGLE_MENU));
+                } catch (IOException e) {
+                    log.error("Error enabling/disabling Google menu", e);
+                }
+            });
         }
     }
 

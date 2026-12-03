@@ -91,7 +91,7 @@ public class CoverageTrack extends AbstractTrack implements ScalableTrack {
     }
 
     public CoverageTrack(ResourceLocator locator, String name, AlignmentTrack alignmentTrack, Genome genome) {
-        super(locator, locator.getPath() + "_coverage", name);
+        super(locator, name);
         super.setDataRange(new DataRange(0, 0, 60));
         this.alignmentTrack = alignmentTrack;
         this.genome = genome;
@@ -793,9 +793,6 @@ public class CoverageTrack extends AbstractTrack implements ScalableTrack {
     public void marshalJSON(JSONObject json) {
         super.marshalJSON(json);
         json.put("alleleFreqThreshold", snpThreshold);
-        if (_color != null) {
-            json.put("color", ColorUtilities.colorToString(_color));
-        }
     }
 
     @Override
@@ -803,9 +800,6 @@ public class CoverageTrack extends AbstractTrack implements ScalableTrack {
         super.unmarshalJSON(jsonObject);
         if (jsonObject.has("alleleFreqThreshold")) {
             snpThreshold = jsonObject.getFloat("alleleFreqThreshold");
-        }
-        if (jsonObject.has("color")) {
-            _color = ColorUtilities.stringToColor(jsonObject.getString("_color"));
         }
     }
 }

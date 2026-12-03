@@ -79,6 +79,10 @@ public interface Track {
      */
     String getId();
 
+    default String getHeading() {
+        return null;
+    }
+
     /**
      * Supports the whole genome view.  Default to true, but some tracks and data sources do not provide
      * whole genome features or scores.

@@ -19,10 +19,12 @@ import org.igv.util.FileUtils;
 import org.igv.util.FilterElement;
 import org.igv.util.ParsingUtils;
 import org.igv.util.ResourceLocator;
+import org.igv.util.URLUtils;
 import org.igv.sample.SampleFilter;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -52,19 +54,26 @@ public class JSONSessionReader implements SessionReader {
 
         String jsonString = IOUtils.toString(inputStream, StandardCharsets.UTF_8);
         JSONObject jsonObject = new JSONObject(jsonString);
-        // Sessions written by IGV list every track explicitly, including the genome's default annotation tracks, so
-        // by default those are not loaded again with the genome.  A hand written session that names a genome by ID
-        // can set "loadGenomeTracks" to merge the genome's "tracks" property with the session's.  A "reference"
-        // section carries its tracks inline, and those are always merged.
-        boolean loadGenomeTracks = jsonObject.optBoolean("loadGenomeTracks", false);
-
         if (jsonObject.has("genome")) {
 
-            // Genome referenced by ID.
+            // Genome referenced by ID.  The genome's default annotation tracks are loaded, and merged below with
+            // any session tracks that reference the same url.
             String genomeId = jsonObject.getString("genome");
             Genome currentGenome = GenomeManager.getInstance().getCurrentGenome();
+            // A genome file path might be relative to the session file.  For a session loaded from a URL the file
+            // cannot be checked cheaply, so anything that is not a known genome ID is taken to be a relative path.
+            String genomePath = resolvePath(genomeId);
+            if (FileUtils.isRemote(genomePath)) {
+                if (!FileUtils.isRemote(genomeId) && !(new File(genomeId)).isFile() &&
+                        (currentGenome == null || !genomeId.equals(currentGenome.getId())) &&
+                        GenomeManager.getInstance().getGenomeTableRecord(genomeId) == null) {
+                    genomeId = genomePath;
+                }
+            } else if ((new File(genomePath)).isFile()) {
+                genomeId = genomePath;
+            }
             if (currentGenome == null || !genomeId.equals(currentGenome.getId())) {
-                if (!GenomeManager.getInstance().loadGenomeById(genomeId, false, loadGenomeTracks)) {
+                if (!GenomeManager.getInstance().loadGenomeById(genomeId, false, false)) {
                     // Loading the session tracks against the previous genome would silently plot them on the wrong
                     // assembly.  loadGenomeById has already reported the reason.
                     throw new RuntimeException("Unable to load genome: " + genomeId);
@@ -73,7 +82,7 @@ public class JSONSessionReader implements SessionReader {
                 // The genome is already loaded.  Reset the session and restore the genome's tracks, which loadGenome
                 // would otherwise have done.
                 IGV.getInstance().resetSession(null);
-                GenomeManager.getInstance().restoreGenomeTracks(currentGenome, loadGenomeTracks);
+                GenomeManager.getInstance().restoreGenomeTracks(currentGenome);
             }
 
         } else if (jsonObject.has("reference")) {
@@ -98,6 +107,10 @@ public class JSONSessionReader implements SessionReader {
             genomeTrackMap.put(getId(track), track);
         }
         igv.clearTrackPanels();
+
+        if (jsonObject.has(SessionAttribute.NEXT_AUTOSCALE_GROUP)) {
+            session.setNextAutoscaleGroup(jsonObject.getInt(SessionAttribute.NEXT_AUTOSCALE_GROUP));
+        }
 
         if (jsonObject.has("locus")) {
             Object locusValue = jsonObject.get("locus");
@@ -124,7 +137,7 @@ public class JSONSessionReader implements SessionReader {
             for (int i = 0; i < sampleInfoArray.length(); i++) {
                 JSONObject sampleInfoJson = sampleInfoArray.getJSONObject(i);
                 if (sampleInfoJson.has("url")) {
-                    String url = sampleInfoJson.getString("url");
+                    String url = resolvePath(sampleInfoJson.getString("url"));
                     ResourceLocator locator = new ResourceLocator(url);
                     try {
                         AttributeManager.getInstance().loadSampleInfo(locator);
@@ -135,11 +148,11 @@ public class JSONSessionReader implements SessionReader {
             }
         }
 
+        Map<String, Integer> panelHeights = new LinkedHashMap<>();
         if (jsonObject.has("tracks")) {
 
             // Expand "panel" entries, which group tracks for the optional 2.X panel layout
             Map<JSONObject, String> panelNames = new IdentityHashMap<>();
-            Map<String, Integer> panelHeights = new LinkedHashMap<>();
             JSONArray tracksArray = flattenPanels(jsonObject.getJSONArray("tracks"), panelNames, panelHeights);
 
             // Collect all individual track load futures (both top-level and merged children)
@@ -156,6 +169,9 @@ public class JSONSessionReader implements SessionReader {
                 JSONObject trackJson = tracksArray.getJSONObject(i);
                 String type = trackJson.optString("type", null);
                 String id = getId(trackJson);
+                if (trackJson.has("url") || trackJson.has("path")) {
+                    id = resolvePath(id);
+                }
                 if (id != null && genomeTrackMap.containsKey(id)) {
 
                     // This track is already loaded as a genome track - create descriptor for correct positioning
@@ -172,8 +188,8 @@ public class JSONSessionReader implements SessionReader {
                     JSONArray childTracksArray = trackJson.getJSONArray("tracks");
                     for (int j = 0; j < childTracksArray.length(); j++) {
                         JSONObject childTrackJson = childTracksArray.getJSONObject(j);
-                        if (childTrackJson.has("url")) {
-                            String url = resolvePath(childTrackJson.getString("url"));
+                        if (childTrackJson.has("url") || childTrackJson.has("path")) {
+                            String url = resolvePath(childTrackJson.has("url") ? childTrackJson.getString("url") : childTrackJson.getString("path"));
 
                             int futureIndex;
                             if (urlToFutureIndex.containsKey(url)) {
@@ -294,7 +310,7 @@ public class JSONSessionReader implements SessionReader {
                         t.setOrder(descriptor.order);
                         t.unmarshalJSON(descriptor.trackJson);
                         igv.addTrack(t, panelNames.get(descriptor.trackJson));
-                        trackById.put(getId(t), t);
+                        trackById.put(t.getId(), t);
 
                     } else if (descriptor.isMerged()) {
                         // Assemble merged track from loaded child tracks
@@ -316,9 +332,8 @@ public class JSONSessionReader implements SessionReader {
                         }
 
                         if (!childTracks.isEmpty()) {
-                            String id = descriptor.trackJson.optString("id", UUID.randomUUID().toString());
                             String name = descriptor.trackJson.optString("name", "Merged Track");
-                            MergedTracks mergedTracks = new MergedTracks(id, name, childTracks);
+                            MergedTracks mergedTracks = new MergedTracks(name, childTracks);
                             mergedTracks.setOrder(descriptor.order);
                             mergedTracks.unmarshalJSON(descriptor.trackJson);
                             igv.addTrack(mergedTracks, panelNames.get(descriptor.trackJson));
@@ -328,7 +343,7 @@ public class JSONSessionReader implements SessionReader {
                         }
 
                     } else {
-                        // Non-merged track(s) - match loaded tracks to trackJson using name, id, or type.
+                        // Non-merged track(s) - match loaded tracks to trackJson using heading, name, or type.
                         // A single URL load can produce multiple tracks that share the same locator path.
                         // For alignment files (BAM) the tracks differ by type (AlignmentTrack, CoverageTrack,
                         // SpliceJunctionTrack).  For multi-column files (IGV, TDF) the tracks all share the
@@ -338,26 +353,27 @@ public class JSONSessionReader implements SessionReader {
                         List<Track> tracks = allTrackFutures.get(futureIndex).get();
 
                         String jsonName = descriptor.trackJson.optString("name", null);
-                        String jsonId = descriptor.trackJson.optString("id", null);
+                        String jsonHeading = descriptor.trackJson.optString("heading", null);
                         String jsonType = descriptor.trackJson.optString("type", null);
                         String jsonFormat = descriptor.trackJson.optString("format", null);
 
                         Track matchedTrack = null;
 
-                        // 1) Match by name (most specific for multi-column files like IGV/TDF)
-                        if (jsonName != null) {
+                        // 1) Match by heading, which identifies a track within a multi-column file (IGV/TDF) and,
+                        // unlike the name, cannot be changed by the user
+                        if (jsonHeading != null) {
                             for (Track t : tracks) {
-                                if (!claimedTracks.contains(t) && jsonName.equals(t.getName())) {
+                                if (!claimedTracks.contains(t) && jsonHeading.equals(t.getHeading())) {
                                     matchedTrack = t;
                                     break;
                                 }
                             }
                         }
 
-                        // 2) Match by id
-                        if (matchedTrack == null && jsonId != null) {
+                        // 2) Match by name
+                        if (matchedTrack == null && jsonHeading == null && jsonName != null) {
                             for (Track t : tracks) {
-                                if (!claimedTracks.contains(t) && jsonId.equals(t.getId())) {
+                                if (!claimedTracks.contains(t) && jsonName.equals(t.getName())) {
                                     matchedTrack = t;
                                     break;
                                 }
@@ -432,15 +448,16 @@ public class JSONSessionReader implements SessionReader {
                 }
             }
 
-            // Add any remaining tracks that are explicitly defined in the genome or reference section, but were not
-            // referenced in the tracks section.
-            for (Track track : genomeTrackMap.values()) {
-                igv.addTrack(track);
-            }
+        }
 
-            if (!panelHeights.isEmpty()) {
-                igv.getMainPanel().setPanelHeights(panelHeights);
-            }
+        // Add any remaining tracks that are explicitly defined in the genome or reference section, but were not
+        // referenced in the tracks section.
+        for (Track track : genomeTrackMap.values()) {
+            igv.addTrack(track);
+        }
+
+        if (!panelHeights.isEmpty()) {
+            igv.getMainPanel().setPanelHeights(panelHeights);
         }
 
         if (jsonObject.has("roi")) {
@@ -584,7 +601,11 @@ public class JSONSessionReader implements SessionReader {
      * @return the resolved absolute path
      */
     private String resolvePath(String path) {
-        if (sessionPath == null || ParsingUtils.isDataURL(path)) {
+        if (path.startsWith("~/")) {
+            // Hand written sessions commonly use "~/" for the user home directory.
+            return System.getProperty("user.home") + path.substring(1);
+        }
+        if (sessionPath == null || ParsingUtils.isDataURL(path) || URLUtils.isURL(path)) {
             return path;
         }
         return FileUtils.getAbsolutePath(path, sessionPath);
@@ -626,10 +647,9 @@ public class JSONSessionReader implements SessionReader {
         CombinedDataSource.Operation operation = CombinedDataSource.Operation.valueOf(opString);
         CombinedDataSource dataSource = new CombinedDataSource((DataTrack) track1, (DataTrack) track2, operation);
 
-        String id = trackJson.optString("id", UUID.randomUUID().toString());
         String name = trackJson.optString("name", "Combined Track");
 
-        return new CombinedDataTrack(dataSource, id, name);
+        return new CombinedDataTrack(dataSource, name);
     }
 
     /**

@@ -52,6 +52,10 @@ public class HttpMappingsTest {
         assertEquals("https://s3.amazonaws.com/igv.broadinstitute.org/data/foo.bed",
                 HttpMappings.mapURL("http://igv.broadinstitute.org/data/foo.bed"));
 
+        // UCSC alias, the https certificate does not cover it
+        assertEquals("https://hgdownload.soe.ucsc.edu/goldenPath/foo.bigWig",
+                HttpMappings.mapURL("http://hgdownload.cse.ucsc.edu/goldenPath/foo.bigWig"));
+
         // genepattern bucket, regional form
         assertEquals("https://igv-genepattern-org.s3.us-east-1.amazonaws.com/data/foo.bed",
                 HttpMappings.mapURL("https://igv.genepattern.org/data/foo.bed"));

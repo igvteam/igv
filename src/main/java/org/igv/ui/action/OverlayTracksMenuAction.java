@@ -64,7 +64,7 @@ public class OverlayTracksMenuAction extends MenuAction {
 
     public static void merge(List<DataTrack> dataTrackList, String name) {
         if(dataTrackList.size() < 2) return;
-        MergedTracks mergedTracks = new MergedTracks(UUID.randomUUID().toString(), name, dataTrackList);
+        MergedTracks mergedTracks = new MergedTracks(name, dataTrackList);
         mergedTracks.setOrder(dataTrackList.get(0).getOrder());
         IGV.getInstance().removeTracks(dataTrackList);
         IGV.getInstance().addTracks(List.of(mergedTracks));

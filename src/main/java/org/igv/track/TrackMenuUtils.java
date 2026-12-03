@@ -118,7 +118,7 @@ public class TrackMenuUtils {
                     if (dataTrackList.size() > 1) {
                         final JMenuItem item = new JMenuItem("Overlay Tracks");
                         item.addActionListener(e -> {
-                            MergedTracks mergedTracks = new MergedTracks(UUID.randomUUID().toString(), "Merged Tracks", dataTrackList);
+                            MergedTracks mergedTracks = new MergedTracks("Merged Tracks", dataTrackList);
                             mergedTracks.setOrder(dataTrackList.get(0).getOrder());
                             IGV.getInstance().removeTracks(dataTrackList);
                             IGV.getInstance().addTracks(List.of(mergedTracks));
