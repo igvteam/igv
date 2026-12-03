@@ -51,8 +51,8 @@ public class ApplicationStatusBar extends JPanel implements IGVEventObserver { /
         setLayout(layout);
 
         messageBox = createMessageField(messageBG, messageFont);
-        messageBox.setMinimumSize(new Dimension(135, 10));
-        messageBox.setPreferredSize(new Dimension(135, 20));
+        messageBox.setMinimumSize(new Dimension(230, 10));
+        messageBox.setPreferredSize(new Dimension(230, 20));
         add(messageBox, JideBoxLayout.FIX);
 
         stopButton = new JButton();
