@@ -68,10 +68,10 @@ public class SessionAutosaveManager {
      */
     public static synchronized void saveTimedSessionAutosaveFile(Session session) throws IOException {
         // Create a filename for the new autosave file that includes the current datetime
-        // Note: no colons, they are not legal in Windows filenames.  "_" sorts after ":" so files written with
-        // the earlier colon-separated format still sort as older.
+        // Note: no colons, they are not legal in Windows filenames.  "_" sorts after digits and ":" so files written
+        // with the earlier format (no "_" before the date, colon-separated time) still sort as older.
         String currentDate = new SimpleDateFormat("yyyy-MM-dd'T'HH_mm_ss.SSS").format(new Date());
-        String newAutosaveFilename = "session_autosave" + currentDate + ".json";
+        String newAutosaveFilename = "session_autosave_" + currentDate + ".json";
 
         // Create the file
         File autosavedSessionFile = new File(DirectoryManager.getAutosaveDirectory(), newAutosaveFilename);
