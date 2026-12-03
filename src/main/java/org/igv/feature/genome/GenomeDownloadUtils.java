@@ -54,12 +54,12 @@ public class GenomeDownloadUtils {
 
         GenomeConfig config = genomeConfig.copy();
 
-        // Create a directory for the data files (sequence and annotations)
+        // The directory for the data files (sequence and annotations).  It is created only if something is to be
+        // downloaded, but is always set, as files from an earlier download are looked for there.
         final File genomeDirectory = DirectoryManager.getGenomeCacheDirectory();
-        File dataDirectory = null;
+        File dataDirectory = new File(genomeDirectory, config.id);
 
         if (downloadSequence || downloadAnnotations) {
-            dataDirectory = new File(genomeDirectory, config.id);
             if (dataDirectory.exists()) {
                 if (!dataDirectory.isDirectory()) {
                     throw new RuntimeException("Error downloading genome. " + dataDirectory.getAbsolutePath() + " exists and is not a directory.");

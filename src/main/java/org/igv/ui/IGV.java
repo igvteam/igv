@@ -1642,7 +1642,7 @@ public class IGV implements IGVEventObserver {
                 if (igvArgs.getSessionFile() == null && !loadAutosave && !genomeLoaded) {
                     String genomeId = preferences.getDefaultGenome();
                     try {
-                        genomeLoaded = GenomeManager.getInstance().loadGenomeById(genomeId);
+                        genomeLoaded = GenomeManager.getInstance().loadDefaultGenome(genomeId);
                     } catch (Exception e) {
                         MessageUtils.showErrorMessage("Error loading genome " + genomeId + "<br/>" + e.getMessage(), e);
                         genomeLoaded = false;
@@ -1686,7 +1686,7 @@ public class IGV implements IGVEventObserver {
                             String genomeId = preferences.getDefaultGenome();
                             //contentPane.getCommandBar().selectGenome(genomeId);
                             try {
-                                GenomeManager.getInstance().loadGenomeById(genomeId);
+                                GenomeManager.getInstance().loadDefaultGenome(genomeId);
                             } catch (IOException e) {
                                 throw new RuntimeException(e);
                             }
@@ -1771,7 +1771,7 @@ public class IGV implements IGVEventObserver {
                             String genomeId = preferences.getDefaultGenome();
                             //contentPane.getCommandBar().selectGenome(genomeId);
                             try {
-                                GenomeManager.getInstance().loadGenomeById(genomeId);
+                                GenomeManager.getInstance().loadDefaultGenome(genomeId);
                             } catch (IOException e) {
                                 throw new RuntimeException(e);
                             }

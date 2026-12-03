@@ -33,6 +33,7 @@ import org.igv.ui.IGVMenuBar;
 import org.igv.ui.WaitCursorManager;
 import org.igv.ui.genome.GenomeListItem;
 import org.igv.ui.genome.GenomeListManager;
+import org.igv.ui.genome.GenomeUtils;
 import org.igv.ui.panel.FrameManager;
 import org.igv.ui.util.MessageUtils;
 import org.igv.ui.util.UIUtilities;
@@ -140,6 +141,38 @@ public class GenomeManager {
             }
         }
         return loadGenome(genomePath, promptForAnnotations) != null; // monitor[0]);
+    }
+
+    /**
+     * Load the genome IGV starts with.  A hosted genome that has no local definition is given one first, as "Load
+     * Genome from Host" does, so that it remains in the genome list after another genome is selected.
+     * <p>
+     * Temporary, until the startup sequence is redesigned.
+     *
+     * @param genomeId ID for an IGV hosted genome, or file path or url
+     */
+    public boolean loadDefaultGenome(String genomeId) throws IOException {
+        final Genome currentGenome = getCurrentGenome();
+        if (currentGenome != null && genomeId.equals(currentGenome.getId())) {
+            return false;
+        }
+        if (!org.igv.util.ParsingUtils.fileExists(genomeId) &&
+                GenomeListManager.getInstance().getGenomeTableRecord(genomeId) == null) {
+            GenomeListItem hostedItem = HostedGenomes.getGenomeListItem(genomeId);
+            if (hostedItem != null) {
+                GenomeListItem localItem = null;
+                try {
+                    localItem = GenomeUtils.updateGenome(hostedItem);
+                } catch (Exception e) {
+                    // The genome is loaded from the host instead
+                    log.error("Error saving a local definition for " + genomeId, e);
+                }
+                if (localItem != null) {
+                    return loadGenome(localItem.getPath()) != null;
+                }
+            }
+        }
+        return loadGenomeById(genomeId);
     }
 
     /**
