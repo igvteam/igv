@@ -106,6 +106,22 @@ public class JSONSessionReader implements SessionReader {
         for (Track track : genomeTracks) {
             genomeTrackMap.put(getId(track), track);
         }
+
+        // The genome's annotation tracks are saved in the "tracks" of the reference, as they were displayed
+        JSONArray referenceTracks = jsonObject.has("reference") ? jsonObject.getJSONObject("reference").optJSONArray("tracks") : null;
+        if (referenceTracks != null) {
+            for (int i = 0; i < referenceTracks.length(); i++) {
+                JSONObject trackJson = referenceTracks.getJSONObject(i);
+                Track track = genomeTrackMap.get(trackJson.optString("url", null));
+                if (track != null) {
+                    try {
+                        track.unmarshalJSON(trackJson);
+                    } catch (Exception e) {
+                        log.error("Error restoring genome annotation track " + trackJson.optString("url", null), e);
+                    }
+                }
+            }
+        }
         igv.clearTrackPanels();
 
         if (jsonObject.has(SessionAttribute.NEXT_AUTOSCALE_GROUP)) {
@@ -268,6 +284,11 @@ public class JSONSessionReader implements SessionReader {
 
             // Map to store id -> track for combined track creation
             Map<String, Track> trackById = new HashMap<>();
+
+            // Genome tracks that are not in the session tracks, a combined track might refer to one
+            for (Track track : genomeTrackMap.values()) {
+                trackById.put(track.getId(), track);
+            }
 
             // Identity set to track which Track objects have already been claimed by a descriptor
             Set<Track> claimedTracks = Collections.newSetFromMap(new IdentityHashMap<>());

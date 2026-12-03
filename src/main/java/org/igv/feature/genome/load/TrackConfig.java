@@ -1,5 +1,8 @@
 package org.igv.feature.genome.load;
 
+import org.igv.logging.LogManager;
+import org.igv.logging.Logger;
+
 import java.util.Map;
 
 /**
@@ -7,6 +10,8 @@ import java.util.Map;
  */
 
 public class TrackConfig implements Cloneable {
+
+    private static Logger log = LogManager.getLogger(TrackConfig.class);
 
     public String id;
     public String name;
@@ -84,7 +89,12 @@ public class TrackConfig implements Cloneable {
         config.panelName = jsonObject.optString("panelName", null);
         config.labelField = jsonObject.optString("labelField", null);
         config.autoscaleGroup = jsonObject.optString("autoscaleGroup", null);
-        config.order = jsonObject.has("order") ? jsonObject.getLong("order") : 0l;
+        try {
+            config.order = jsonObject.has("order") ? jsonObject.getLong("order") : 0l;
+        } catch (org.json.JSONException e) {
+            log.error("Invalid order for track " + config.name + ": " + jsonObject.opt("order") + ".  Using 0.");
+            config.order = 0l;
+        }
         if (jsonObject.has("filterTypes")) {
             org.json.JSONArray arr = jsonObject.optJSONArray("filterTypes");
             if (arr != null) {

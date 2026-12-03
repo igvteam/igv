@@ -431,6 +431,9 @@ public class IGV implements IGVEventObserver {
                     if (properties != null) {
                         track.setProperties(properties);
                     }
+                    if (locator.isGenomeAnnotation()) {
+                        track.setGenomeAnnotation(true);
+                    }
                 }
             }
             return newTracks;
