@@ -116,8 +116,14 @@ public class JSONSessionWriter {
             for (Track track : IGV.getInstance().getAllTracks()) {
                 if (track.isGenomeAnnotation()) {
                     // The track's entry in the genome definition, updated with its current state.  The definition
-                    // has the location of a local file as its "url".
+                    // has the location of a local file as its "url".  State that a track writes only when it is
+                    // not the default is removed from the entry first, or a value since returned to the default
+                    // would be left as it was.
                     JSONObject trackJson = track.getResourceLocator().getTrackConfig().toJSON();
+                    for (String key : new String[]{"displayMode", "color", "altColor", "visibilityWindow", "visible",
+                            "height", "autoscale", "autoscaleGroup", "min", "max"}) {
+                        trackJson.remove(key);
+                    }
                     track.marshalJSON(trackJson);
                     trackJson.remove("path");
                     trackJson.remove("indexPath");

@@ -281,6 +281,11 @@ public class JSONSessionReader implements SessionReader {
             // Map to store id -> track for combined track creation
             Map<String, Track> trackById = new HashMap<>();
 
+            // Genome tracks that are not in the session tracks, a combined track might refer to one
+            for (Track track : genomeTrackMap.values()) {
+                trackById.put(track.getId(), track);
+            }
+
             // Identity set to track which Track objects have already been claimed by a descriptor
             Set<Track> claimedTracks = Collections.newSetFromMap(new IdentityHashMap<>());
 
