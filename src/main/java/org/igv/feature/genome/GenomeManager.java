@@ -383,8 +383,26 @@ public class GenomeManager {
                     return;
                 }
 
-                config.setTracks(selectedConfigs);
+                // The genome's tracks are the selected annotations and its hidden tracks, which are not selectable
+                List<TrackConfig> newTrackConfigs = new ArrayList<>(selectedConfigs);
+                if (trackConfigs != null) {
+                    for (TrackConfig trackConfig : trackConfigs) {
+                        if (trackConfig.hidden != null && trackConfig.hidden) {
+                            newTrackConfigs.add(trackConfig);
+                        }
+                    }
+                }
+                config.setTracks(newTrackConfigs);
                 GenomeDownloadUtils.saveLocalGenomeTracks(config);
+
+                // A new session restores the genome's annotations from these
+                List<ResourceLocator> annotationResources = new ArrayList<>();
+                for (TrackConfig trackConfig : selectedConfigs) {
+                    ResourceLocator locator = ResourceLocator.fromTrackConfig(trackConfig);
+                    locator.setGenomeAnnotation(true);
+                    annotationResources.add(locator);
+                }
+                currentGenome.setAnnotationResources(annotationResources);
 
                 Set<String> selectedTrackPaths = selectedConfigs.stream().map(t -> t.url).collect(Collectors.toSet());
 

@@ -194,9 +194,10 @@ public class GenomeDownloadUtils {
 
     /**
      * Save the default annotation tracks of a genome.  If the genome has a definition in the genome directory that
-     * definition is read, given the tracks, and written back, so nothing else in it changes.  The definition in
+     * definition is read, given the tracks, and written back, so nothing else in it changes.  Its hidden tracks,
+     * which are not annotation tracks, are kept.  The definition in
      * memory is not written in its place, it might be a copy from another source such as a session.  If the genome
-     * has no definition in the genome directory the one in memory is saved.
+     * has no definition in the genome directory, or it cannot be read, the one in memory is saved.
      *
      * @param genomeConfig the definition in memory, with the tracks to save
      */
@@ -205,8 +206,29 @@ public class GenomeDownloadUtils {
         if (!localFile.exists()) {
             return saveLocalGenome(genomeConfig);
         }
-        GenomeConfig localConfig = GenomeConfig.fromJson(FileUtils.getContents(localFile.getAbsolutePath()));
-        localConfig.setTracks(genomeConfig.getTrackConfigs());
+        GenomeConfig localConfig;
+        try {
+            localConfig = GenomeConfig.fromJson(FileUtils.getContents(localFile.getAbsolutePath()));
+        } catch (Exception e) {
+            log.error("Error reading " + localFile.getAbsolutePath() + ".  It will be replaced.", e);
+            return saveLocalGenome(genomeConfig);
+        }
+        List<TrackConfig> tracks = new ArrayList<>();
+        if (genomeConfig.getTrackConfigs() != null) {
+            for (TrackConfig trackConfig : genomeConfig.getTrackConfigs()) {
+                if (trackConfig.hidden == null || !trackConfig.hidden) {
+                    tracks.add(trackConfig);
+                }
+            }
+        }
+        if (localConfig.getTrackConfigs() != null) {
+            for (TrackConfig trackConfig : localConfig.getTrackConfigs()) {
+                if (trackConfig.hidden != null && trackConfig.hidden) {
+                    tracks.add(trackConfig);
+                }
+            }
+        }
+        localConfig.setTracks(tracks);
         return saveLocalGenome(localConfig);
     }
 

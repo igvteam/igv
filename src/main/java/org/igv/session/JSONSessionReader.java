@@ -114,7 +114,11 @@ public class JSONSessionReader implements SessionReader {
                 JSONObject trackJson = referenceTracks.getJSONObject(i);
                 Track track = genomeTrackMap.get(trackJson.optString("url", null));
                 if (track != null) {
-                    track.unmarshalJSON(trackJson);
+                    try {
+                        track.unmarshalJSON(trackJson);
+                    } catch (Exception e) {
+                        log.error("Error restoring genome annotation track " + trackJson.optString("url", null), e);
+                    }
                 }
             }
         }
