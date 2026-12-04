@@ -39,7 +39,6 @@ public class TrackConfig implements Cloneable {
     public Boolean indexed;
     public Boolean hidden;
     public String html;
-    public String panelName;
     public String labelField;
     public String autoscaleGroup;
     public String[] filterTypes;
@@ -86,7 +85,6 @@ public class TrackConfig implements Cloneable {
         config.indexed = jsonObject.has("indexed") ? jsonObject.optBoolean("indexed") : null;
         config.hidden = jsonObject.has("hidden") ? jsonObject.optBoolean("hidden") : null;
         config.html = jsonObject.optString("html", null);
-        config.panelName = jsonObject.optString("panelName", null);
         config.labelField = jsonObject.optString("labelField", null);
         config.autoscaleGroup = jsonObject.optString("autoscaleGroup", null);
         try {
@@ -151,7 +149,6 @@ public class TrackConfig implements Cloneable {
         if (indexed != null) jsonObject.put("indexed", indexed);
         if (hidden != null) jsonObject.put("hidden", hidden);
         if (html != null) jsonObject.put("html", html);
-        if (panelName != null) jsonObject.put("panelName", panelName);
         if (labelField != null) jsonObject.put("labelField", labelField);
         if (autoscaleGroup != null) jsonObject.put("autoscaleGroup", autoscaleGroup);
         if (filterTypes != null) {

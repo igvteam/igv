@@ -811,7 +811,6 @@ public class AlignmentTrack extends AbstractTrack implements IGVEventObserver {
 
     public void setBisulfiteContext(BisulfiteContext option) {
         renderOptions.bisulfiteContext = option;
-        getPreferences().put(SAM_BISULFITE_CONTEXT, option.toString());
     }
 
     public void setColorOption(ColorOption option) {

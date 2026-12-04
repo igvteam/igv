@@ -328,30 +328,6 @@ public class PreferencesEditor {
                 }
             }
 
-            if (tabLabel.equalsIgnoreCase("Cram")) {
-                // Add Cram cache directory management at the end.  This is a special case
-
-                String currentDirectory = DirectoryManager.getFastaCacheDirectory().getAbsolutePath();
-                final JLabel currentDirectoryLabel = new JLabel("Cache directory: " + currentDirectory);
-                final JButton moveButton = new JButton("Move...");
-                row++;
-                grid.addLayoutComponent(currentDirectoryLabel, new GridBagConstraints(0, row, 1, 1, 1.0, 0.0, GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, new Insets(3, 5, 2, 5), 2, 2));
-                grid.addLayoutComponent(moveButton, new GridBagConstraints(1, row, 1, 1, 0.0, 0.0, GridBagConstraints.WEST, GridBagConstraints.NONE, new Insets(3, 5, 2, 5), 2, 2));
-                group.add(currentDirectoryLabel);
-                group.add(moveButton);
-
-                moveButton.addActionListener(event -> {
-                    UIUtilities.invokeOnEventThread(() -> {
-                        final File directory = DirectoryManager.getFastaCacheDirectory();
-                        final File newDirectory = FileDialogUtils.chooseDirectory("Select cache directory", DirectoryManager.getUserDefaultDirectory());
-                        if (newDirectory != null && !newDirectory.equals(directory)) {
-                            DirectoryManager.moveDirectoryContents(directory, newDirectory);
-                            UIUtilities.invokeOnEventThread(() -> currentDirectoryLabel.setText(newDirectory.getAbsolutePath()));
-                        }
-                    });
-                });
-            }
-
 
             if (tabLabel.equalsIgnoreCase("Variants")) {
                 // Color schemes for INFO attributes are managed as files, not as individual color preferences --

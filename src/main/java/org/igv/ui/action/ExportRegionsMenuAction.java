@@ -59,6 +59,7 @@ public class ExportRegionsMenuAction extends MenuAction {
             return;
         }
         writeRegionsOfInterestFile(file);
+        PreferencesManager.getPreferences().setLastExportedRegionDirectory(file.getParentFile());
 
     }
 

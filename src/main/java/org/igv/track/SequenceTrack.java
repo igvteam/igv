@@ -319,7 +319,6 @@ public class SequenceTrack extends AbstractTrack {
 
     public void setStrand(Strand strandValue) {
         strand = strandValue;
-        PreferencesManager.getPreferences().put(SEQUENCE_TRANSLATION_STRAND, strand.toString());
         repaint();
     }
 

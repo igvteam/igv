@@ -25,7 +25,6 @@ public class RenderOptions implements Cloneable {
 
     private AlignmentTrack track;
     private Boolean shadeBasesOption;
-    private Boolean shadeCenters;
     private Boolean showCenterline;
     private Boolean flagUnmappedPairs;
     private Boolean showAllBases;
@@ -250,10 +249,6 @@ public class RenderOptions implements Cloneable {
         return showAllBases == null ? getPreferences().getAsBoolean(SAM_SHOW_ALL_BASES) : showAllBases;
     }
 
-    public boolean isShadeCenters() {
-        return shadeCenters == null ? getPreferences().getAsBoolean(SAM_SHADE_CENTER) : shadeCenters;
-    }
-
     public boolean isFlagZeroQualityAlignments() {
         return flagZeroQualityAlignments == null ? getPreferences().getAsBoolean(SAM_FLAG_ZERO_QUALITY) : flagZeroQualityAlignments;
     }
@@ -456,9 +451,6 @@ public class RenderOptions implements Cloneable {
                 shadeBasesOption = v.equalsIgnoreCase("quality") || v.equalsIgnoreCase("true");
             }
         }
-        if (element.hasAttribute("shadeCenters")) {
-            shadeCenters = Boolean.parseBoolean(element.getAttribute("shadeCenters"));
-        }
         if (element.hasAttribute("showAllBases")) {
             showAllBases = Boolean.parseBoolean(element.getAttribute("showAllBases"));
         }
@@ -583,9 +575,6 @@ public class RenderOptions implements Cloneable {
         if (shadeBasesOption != null) {
             jsonObject.put("shadeBasesOption", shadeBasesOption);
         }
-        if (shadeCenters != null) {
-            jsonObject.put("shadeCenters", shadeCenters);
-        }
         if (flagUnmappedPairs != null) {
             jsonObject.put("flagUnmappedPairs", flagUnmappedPairs);
         }
@@ -690,9 +679,6 @@ public class RenderOptions implements Cloneable {
             if (v != null) {
                 shadeBasesOption = v.equalsIgnoreCase("quality") || v.equalsIgnoreCase("true");
             }
-        }
-        if (json.has("shadeCenters")) {
-            shadeCenters = json.getBoolean("shadeCenters");
         }
         if (json.has("showAllBases")) {
             showAllBases = json.getBoolean("showAllBases");
