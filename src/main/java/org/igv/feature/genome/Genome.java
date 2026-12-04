@@ -310,6 +310,7 @@ public class Genome {
                 if (hidden != null && hidden) {
                     hiddenTracks.add(res);
                 } else {
+                    res.setGenomeAnnotation(true);
                     tracks.add(res);
                 }
 

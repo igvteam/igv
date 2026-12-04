@@ -106,6 +106,29 @@ public class JSONSessionReader implements SessionReader {
         for (Track track : genomeTracks) {
             genomeTrackMap.put(getId(track), track);
         }
+
+        // The genome's annotation tracks are saved in the "tracks" of the reference, as they were displayed.  With
+        // the optional 2.X panel layout each has the name of its panel, and its position in the "order" property.
+        Map<Track, String> genomeTrackPanels = new HashMap<>();
+        Set<Long> genomeTrackOrders = new HashSet<>();
+        JSONArray referenceTracks = jsonObject.has("reference") ? jsonObject.getJSONObject("reference").optJSONArray("tracks") : null;
+        if (referenceTracks != null) {
+            for (int i = 0; i < referenceTracks.length(); i++) {
+                JSONObject trackJson = referenceTracks.getJSONObject(i);
+                Track track = genomeTrackMap.get(trackJson.optString("url", null));
+                if (track != null) {
+                    if (trackJson.has("panel")) {
+                        genomeTrackPanels.put(track, trackJson.getString("panel"));
+                        genomeTrackOrders.add(trackJson.optLong("order"));
+                    }
+                    try {
+                        track.unmarshalJSON(trackJson);
+                    } catch (Exception e) {
+                        log.error("Error restoring genome annotation track " + trackJson.optString("url", null), e);
+                    }
+                }
+            }
+        }
         igv.clearTrackPanels();
 
         if (jsonObject.has(SessionAttribute.NEXT_AUTOSCALE_GROUP)) {
@@ -153,7 +176,7 @@ public class JSONSessionReader implements SessionReader {
 
             // Expand "panel" entries, which group tracks for the optional 2.X panel layout
             Map<JSONObject, String> panelNames = new IdentityHashMap<>();
-            JSONArray tracksArray = flattenPanels(jsonObject.getJSONArray("tracks"), panelNames, panelHeights);
+            JSONArray tracksArray = flattenPanels(jsonObject.getJSONArray("tracks"), panelNames, panelHeights, genomeTrackOrders);
 
             // Collect all individual track load futures (both top-level and merged children)
             List<CompletableFuture<List<Track>>> allTrackFutures = new ArrayList<>();
@@ -271,6 +294,11 @@ public class JSONSessionReader implements SessionReader {
 
             // Map to store id -> track for combined track creation
             Map<String, Track> trackById = new HashMap<>();
+
+            // Genome tracks that are not in the session tracks, a combined track might refer to one
+            for (Track track : genomeTrackMap.values()) {
+                trackById.put(track.getId(), track);
+            }
 
             // Identity set to track which Track objects have already been claimed by a descriptor
             Set<Track> claimedTracks = Collections.newSetFromMap(new IdentityHashMap<>());
@@ -453,7 +481,7 @@ public class JSONSessionReader implements SessionReader {
         // Add any remaining tracks that are explicitly defined in the genome or reference section, but were not
         // referenced in the tracks section.
         for (Track track : genomeTrackMap.values()) {
-            igv.addTrack(track);
+            igv.addTrack(track, genomeTrackPanels.get(track));
         }
 
         if (!panelHeights.isEmpty()) {
@@ -658,11 +686,15 @@ public class JSONSessionReader implements SessionReader {
      * explicit order matching their position in the file, so that they are displayed in that order whether or not
      * the panels are used.
      *
-     * @param panelNames   populated with the panel name for each track that is in a panel
-     * @param panelHeights populated with the height of each panel
+     * @param panelNames     populated with the panel name for each track that is in a panel
+     * @param panelHeights   populated with the height of each panel
+     * @param reservedOrders positions of tracks that are in a panel but not in the array, the genome annotation
+     *                       tracks.  These are skipped
      */
-    static JSONArray flattenPanels(JSONArray tracksArray, Map<JSONObject, String> panelNames, Map<String, Integer> panelHeights) {
+    static JSONArray flattenPanels(JSONArray tracksArray, Map<JSONObject, String> panelNames, Map<String, Integer> panelHeights,
+                                   Set<Long> reservedOrders) {
         JSONArray flat = new JSONArray();
+        long skipped = 0;
         for (int i = 0; i < tracksArray.length(); i++) {
             JSONObject trackJson = tracksArray.getJSONObject(i);
             if ("panel".equals(trackJson.optString("type", null))) {
@@ -673,7 +705,10 @@ public class JSONSessionReader implements SessionReader {
                     JSONObject childJson = children.getJSONObject(j);
                     panelNames.put(childJson, panelName);
                     flat.put(childJson);
-                    childJson.put("order", flat.length());
+                    while (reservedOrders.contains(flat.length() + skipped)) {
+                        skipped++;
+                    }
+                    childJson.put("order", flat.length() + skipped);
                 }
             } else {
                 flat.put(trackJson);

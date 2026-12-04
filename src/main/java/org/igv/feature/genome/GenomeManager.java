@@ -383,8 +383,26 @@ public class GenomeManager {
                     return;
                 }
 
-                config.setTracks(selectedConfigs);
-                GenomeDownloadUtils.saveLocalGenome(config);
+                // The genome's tracks are the selected annotations and its hidden tracks, which are not selectable
+                List<TrackConfig> newTrackConfigs = new ArrayList<>(selectedConfigs);
+                if (trackConfigs != null) {
+                    for (TrackConfig trackConfig : trackConfigs) {
+                        if (trackConfig.hidden != null && trackConfig.hidden) {
+                            newTrackConfigs.add(trackConfig);
+                        }
+                    }
+                }
+                config.setTracks(newTrackConfigs);
+                GenomeDownloadUtils.saveLocalGenomeTracks(config);
+
+                // A new session restores the genome's annotations from these
+                List<ResourceLocator> annotationResources = new ArrayList<>();
+                for (TrackConfig trackConfig : selectedConfigs) {
+                    ResourceLocator locator = ResourceLocator.fromTrackConfig(trackConfig);
+                    locator.setGenomeAnnotation(true);
+                    annotationResources.add(locator);
+                }
+                currentGenome.setAnnotationResources(annotationResources);
 
                 Set<String> selectedTrackPaths = selectedConfigs.stream().map(t -> t.url).collect(Collectors.toSet());
 
@@ -397,6 +415,13 @@ public class GenomeManager {
                 }
                 IGV.getInstance().deleteTracksByPath(pathsToRemove);
 
+                // Selected tracks that are already loaded are now genome annotations, however they were loaded
+                for (Track track : IGV.getInstance().getAllTracks()) {
+                    if (track.getResourceLocator() != null && selectedTrackPaths.contains(track.getResourceLocator().getPath())) {
+                        track.setGenomeAnnotation(true);
+                    }
+                }
+
                 // Load selected tracks.Filter out tracks already loaded
                 Set<String> loadedTrackPaths = IGV.getInstance().getAllTracks().stream()
                         .filter(t -> t.getResourceLocator() != null)
@@ -407,6 +432,7 @@ public class GenomeManager {
                         .collect(Collectors.toList());
 
                 List<ResourceLocator> locators = tracksToLoad.stream().map(t -> ResourceLocator.fromTrackConfig(t)).toList();
+                locators.forEach(locator -> locator.setGenomeAnnotation(true));
 
                 IGV.getInstance().loadTracks(locators);
             }

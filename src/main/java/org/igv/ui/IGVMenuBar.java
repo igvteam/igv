@@ -81,7 +81,6 @@ public class IGVMenuBar extends JMenuBar {
     private JMenu viewMenu;
     private IGV igv;
 
-    private JMenuItem reloadSessionItem;
     private JMenuItem recentFilesMenu;
     private JMenuItem editAnnotationsItem;
     private JMenu fileMenu;
@@ -146,7 +145,7 @@ public class IGVMenuBar extends JMenuBar {
         menus.add(createGenomesMenu());
         tracksMenu = new JMenu("Tracks");
         menus.add(tracksMenu);
-        //menus.add(createSessionsMenu("Sessions"));
+        menus.add(createSessionsMenu("Sessions"));
         menus.add(createViewMenu("View"));
         menus.add(createRegionsMenu("Regions"));
         menus.add(createToolsMenu("Tools"));
@@ -237,77 +236,7 @@ public class IGVMenuBar extends JMenuBar {
 
         fileMenu.removeAll();
 
-        // This is called for every genome change.  The recent sessions listener of the menu just cleared would
-        // otherwise stay, and insert its items at the top -- its separator is no longer in the menu.
-        for (MenuListener listener : fileMenu.getMenuListeners()) {
-            fileMenu.removeMenuListener(listener);
-        }
-
         MenuAction menuAction;
-
-        // Session items
-
-        menuAction = new OpenSessionMenuAction("Load Session from File...", KeyEvent.VK_O, igv);
-        menuAction.setToolTipText(OPEN_SESSION_TOOLTIP);
-        fileMenu.add(MenuAndToolbarUtils.createMenuItem(menuAction));
-
-        menuAction = new LoadFromURLMenuAction(LoadFromURLMenuAction.LOAD_SESSION_FROM_URL, KeyEvent.VK_U, igv);
-        menuAction.setToolTipText(UIConstants.OPEN_SESSION_TOOLTIP);
-        fileMenu.add(MenuAndToolbarUtils.createMenuItem(menuAction));
-
-        menuAction = new SaveSessionMenuAction("Save Session...", KeyEvent.VK_V, igv);
-        menuAction.setToolTipText(UIConstants.SAVE_SESSION_TOOLTIP);
-        JMenuItem saveSessionItem = MenuAndToolbarUtils.createMenuItem(menuAction);
-        fileMenu.add(saveSessionItem);
-
-        fileMenu.add(new JSeparator());
-
-        menuAction = new NewSessionMenuAction("New Session", -1, igv);
-        menuAction.setToolTipText(NEW_SESSION_TOOLTIP);
-        JMenuItem newSessionMenuItem = MenuAndToolbarUtils.createMenuItem(menuAction);
-        fileMenu.add(newSessionMenuItem);
-
-
-        reloadSessionItem = new JMenuItem("Reload Session");
-        reloadSessionItem.setToolTipText(RELOAD_SESSION_TOOLTIP);
-        reloadSessionItem.setEnabled(false);
-        reloadSessionItem.addActionListener(e -> {
-            String path = igv.getSession().getPath();
-            if (path == null) {
-                igv.newSessionInBackground();
-            } else {
-                LongRunningTask.submit(() -> igv.loadSession(path, null));
-            }
-        });
-        fileMenu.add(reloadSessionItem);
-
-        fileMenu.add(new JSeparator());
-
-        autosaveMenu = new AutosaveMenu();
-        fileMenu.add(autosaveMenu);
-
-        JSeparator recentSessionsSep = new JSeparator();
-        recentSessionsSep.setVisible(false);
-        fileMenu.add(recentSessionsSep);
-        fileMenu.add(new JSeparator());
-
-        //Add dynamic list of recent sessions
-        fileMenu.addMenuListener(new DynamicMenuItemsAdjustmentListener<>(
-                fileMenu,
-                recentSessionsSep,
-                IGV.getInstance().getRecentSessionList(),
-                session -> MenuAndToolbarUtils.createMenuItem(new OpenSessionMenuAction(session, IGV.getInstance())))
-        );
-
-
-        // Sample info Load menu items
-
-        menuAction = new LoadFilesMenuAction("Load Sample Info from File...", KeyEvent.VK_L, igv, LoadFilesMenuAction.Type.SAMPLE_INFO);
-        fileMenu.add(MenuAndToolbarUtils.createMenuItem(menuAction));
-        menuAction = new LoadFromURLMenuAction(LoadFromURLMenuAction.LOAD_SAMPLEINFO_FROM_URL, KeyEvent.VK_U, igv);
-        fileMenu.add(MenuAndToolbarUtils.createMenuItem(menuAction));
-        fileMenu.addSeparator();
-
 
         // Snapshot Application
         menuAction =
@@ -370,26 +299,10 @@ public class IGVMenuBar extends JMenuBar {
         JMenuItem saveSessionItem = MenuAndToolbarUtils.createMenuItem(menuAction);
         menu.add(saveSessionItem);
 
-        menu.add(new JSeparator());
-
         menuAction = new NewSessionMenuAction("New Session", -1, igv);
         menuAction.setToolTipText(NEW_SESSION_TOOLTIP);
         JMenuItem newSessionMenuItem = MenuAndToolbarUtils.createMenuItem(menuAction);
         menu.add(newSessionMenuItem);
-
-
-        reloadSessionItem = new JMenuItem("Reload Session");
-        reloadSessionItem.setToolTipText(RELOAD_SESSION_TOOLTIP);
-        reloadSessionItem.setEnabled(false);
-        reloadSessionItem.addActionListener(e -> {
-            String path = igv.getSession().getPath();
-            if (path == null) {
-                igv.newSessionInBackground();
-            } else {
-                LongRunningTask.submit(() -> igv.loadSession(path, null));
-            }
-        });
-        menu.add(reloadSessionItem);
 
         menu.add(new JSeparator());
 
@@ -399,7 +312,6 @@ public class IGVMenuBar extends JMenuBar {
         JSeparator recentSessionsSep = new JSeparator();
         recentSessionsSep.setVisible(false);
         menu.add(recentSessionsSep);
-        menu.add(new JSeparator());
 
         //Add dynamic list of recent sessions
         menu.addMenuListener(new DynamicMenuItemsAdjustmentListener<>(
@@ -716,9 +628,16 @@ public class IGVMenuBar extends JMenuBar {
         menuAction.setToolTipText(UIConstants.LOAD_TRACKS_TOOLTIP);
         tracksMenu.add(MenuAndToolbarUtils.createMenuItem(menuAction));
 
+        // Sample info Load menu items
+        tracksMenu.addSeparator();
+        menuAction = new LoadFilesMenuAction("Load Sample Info from File...", KeyEvent.VK_L, igv, LoadFilesMenuAction.Type.SAMPLE_INFO);
+        tracksMenu.add(MenuAndToolbarUtils.createMenuItem(menuAction));
+        menuAction = new LoadFromURLMenuAction(LoadFromURLMenuAction.LOAD_SAMPLEINFO_FROM_URL, KeyEvent.VK_U, igv);
+        tracksMenu.add(MenuAndToolbarUtils.createMenuItem(menuAction));
+        tracksMenu.addSeparator();
+
         // Genome defined hubs -- these are curated, typically a single hub for annotations.
         if (genome.getTrackHubs().size() > 0 || !genome.getFailedTrackHubs().isEmpty()) {
-            tracksMenu.addSeparator();
             for (Hub trackHub : genome.getTrackHubs()) {
                 tracksMenu.add(createTrackHubItem(trackHub.getDescriptor(), genome.getUCSCId()));
             }
@@ -816,7 +735,10 @@ public class IGVMenuBar extends JMenuBar {
 
         // Hub management.  "Select Public Track Hub" chooses from the UCSC registry, "Add Track Hub from URL" adds any hub;
         // both load the hub the same way.  "Remove Hubs" drops hubs from either source.
-        tracksMenu.addSeparator();
+        // No separator if the menu already ends with one, to avoid two in a row.
+        if (!(tracksMenu.getMenuComponent(tracksMenu.getMenuComponentCount() - 1) instanceof JPopupMenu.Separator)) {
+            tracksMenu.addSeparator();
+        }
 
         // Both items are always present; an item that comes and goes is confusing.  An empty list is reported
         // when the item is used.

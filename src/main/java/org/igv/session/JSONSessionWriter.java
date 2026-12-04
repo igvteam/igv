@@ -88,8 +88,10 @@ public class JSONSessionWriter {
 
         JSONObject sessionObject = new JSONObject();
 
-        // The genome is saved as an expanded genome definition, minus its visible tracks (which are included in the
-        // session "tracks" property).  Hidden tracks are kept, they are not session tracks.
+        // The genome is saved as an expanded genome definition.  Its "tracks" are the genome's annotation tracks
+        // that are loaded, saved as they are displayed, and its hidden tracks.  Genome annotation tracks are not
+        // repeated in the session "tracks" property.
+        Map<Track, JSONObject> genomeAnnotations = new HashMap<>();
         Genome currentGenome = GenomeManager.getInstance().getCurrentGenome();
         GenomeConfig genomeConfig = currentGenome.getConfig();
         GenomeListItem genomeItem = GenomeListManager.getInstance().getGenomeTableRecord(currentGenome.getId());
@@ -103,16 +105,34 @@ public class JSONSessionWriter {
             JSONObject genomeJson = currentGenome.getConfig().toJSON();
             JSONArray genomeTracks = genomeJson.optJSONArray("tracks");
             genomeJson.remove("tracks");
+            JSONArray referenceTracks = new JSONArray();
             if (genomeTracks != null) {
-                JSONArray hiddenTracks = new JSONArray();
                 for (int i = 0; i < genomeTracks.length(); i++) {
                     if (genomeTracks.getJSONObject(i).optBoolean("hidden")) {
-                        hiddenTracks.put(genomeTracks.getJSONObject(i));
+                        referenceTracks.put(genomeTracks.getJSONObject(i));
                     }
                 }
-                if (hiddenTracks.length() > 0) {
-                    genomeJson.put("tracks", hiddenTracks);
+            }
+            for (Track track : IGV.getInstance().getAllTracks()) {
+                if (track.isGenomeAnnotation()) {
+                    // The track's entry in the genome definition, updated with its current state.  The definition
+                    // has the location of a local file as its "url".  State that a track writes only when it is
+                    // not the default is removed from the entry first, or a value since returned to the default
+                    // would be left as it was.
+                    JSONObject trackJson = track.getResourceLocator().getTrackConfig().toJSON();
+                    for (String key : new String[]{"displayMode", "color", "altColor", "visibilityWindow", "visible",
+                            "height", "autoscale", "autoscaleGroup", "min", "max"}) {
+                        trackJson.remove(key);
+                    }
+                    track.marshalJSON(trackJson);
+                    trackJson.remove("path");
+                    trackJson.remove("indexPath");
+                    referenceTracks.put(trackJson);
+                    genomeAnnotations.put(track, trackJson);
                 }
+            }
+            if (referenceTracks.length() > 0) {
+                genomeJson.put("tracks", referenceTracks);
             }
             sessionObject.put("reference", genomeJson);
         }
@@ -166,12 +186,23 @@ public class JSONSessionWriter {
         MainPanel mainPanel = IGV.getInstance().getMainPanel();
         if (mainPanel.isLegacyLayout()) {
             // 2.X panel layout, group the tracks in "panel" containers.  These are flattened when the session is
-            // read without that layout.
+            // read without that layout.  Tracks are numbered in display order, the number is the "order" of a
+            // genome annotation track, which is saved with the reference, and is skipped when the session is read.
+            int order = 0;
             for (String panelName : mainPanel.getPanelNames()) {
                 JSONArray panelTracks = new JSONArray();
                 for (Track track : mainPanel.getPanelTracks(panelName)) {
+                    JSONObject referenceTrackJson = genomeAnnotations.get(track);
+                    order++;
+                    if (referenceTrackJson != null) {
+                        // A genome annotation track, saved with the reference.  Record its panel and position.
+                        referenceTrackJson.put("panel", panelName);
+                        referenceTrackJson.put("order", order);
+                        continue;
+                    }
                     JSONObject trackJson = new JSONObject();
                     track.marshalJSON(trackJson);
+                    trackJson.put("order", order);
                     relativizePaths(trackJson);
                     panelTracks.put(trackJson);
                 }
@@ -185,6 +216,9 @@ public class JSONSessionWriter {
         } else {
             for (Track track : IGV.getInstance().getAllTracks()) {
 
+                if (genomeAnnotations.containsKey(track)) {
+                    continue;
+                }
                 JSONObject trackJson = new JSONObject();
                 track.marshalJSON(trackJson);
                 relativizePaths(trackJson);

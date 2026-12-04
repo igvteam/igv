@@ -264,9 +264,11 @@ public class IGV implements IGVEventObserver {
         subscribeToEvents();
 
 
-        // Start running periodic autosaves (unless the user has specified not to retain timed autosaves)
+        // Start running periodic autosaves (unless the user has specified not to retain timed autosaves, or a
+        // frequency the timer can't run at)
 
-        if (PreferencesManager.getPreferences().getAsInt(Constants.AUTOSAVES_TO_KEEP) > 0) {
+        if (PreferencesManager.getPreferences().getAsInt(Constants.AUTOSAVES_TO_KEEP) > 0 &&
+                PreferencesManager.getPreferences().getAsInt(AUTOSAVE_FREQUENCY) > 0) {
             int timerDelay = PreferencesManager.getPreferences().getAsInt(AUTOSAVE_FREQUENCY) * 60000; // Convert timer delay to ms
             sessionAutosaveTimer.scheduleAtFixedRate(new AutosaveTimerTask(this), timerDelay, timerDelay);
         }
@@ -427,6 +429,9 @@ public class IGV implements IGVEventObserver {
                     TrackProperties properties = locator.getTrackProperties();
                     if (properties != null) {
                         track.setProperties(properties);
+                    }
+                    if (locator.isGenomeAnnotation()) {
+                        track.setGenomeAnnotation(true);
                     }
                 }
             }

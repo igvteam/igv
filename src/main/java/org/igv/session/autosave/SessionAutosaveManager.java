@@ -9,8 +9,6 @@ import org.igv.ui.IGV;
 
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.attribute.BasicFileAttributes;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
@@ -70,19 +68,24 @@ public class SessionAutosaveManager {
      */
     public static synchronized void saveTimedSessionAutosaveFile(Session session) throws IOException {
         // Create a filename for the new autosave file that includes the current datetime
-        String currentDate = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").format(new Date());
-        String newAutosaveFilename = "session_autosave" + currentDate + ".json";
+        // Note: no colons, they are not legal in Windows filenames.  "_" sorts after digits and ":" so files written
+        // with the earlier format (no "_" before the date, colon-separated time) still sort as older.
+        String currentDate = new SimpleDateFormat("yyyy-MM-dd'T'HH_mm_ss.SSS").format(new Date());
+        String newAutosaveFilename = "session_autosave_" + currentDate + ".json";
 
         // Create the file
         File autosavedSessionFile = new File(DirectoryManager.getAutosaveDirectory(), newAutosaveFilename);
         autosavedSessionFile.createNewFile();
 
         // If this puts the number of timed autosave files over the maximum, delete the oldest (the first in
-        // alphabetical order that is the one created on exit)
+        // alphabetical order) until we are back at the maximum
         File[] autosaves = getTimedSessionAutosaveFiles();
-        if(autosaves.length > PreferencesManager.getPreferences().getAsInt(Constants.AUTOSAVES_TO_KEEP)) {
+        int excess = autosaves.length - PreferencesManager.getPreferences().getAsInt(Constants.AUTOSAVES_TO_KEEP);
+        if(excess > 0) {
             Arrays.sort(autosaves);
-            autosaves[0].delete();
+            for(int i = 0; i < excess; i++) {
+                autosaves[i].delete();
+            }
         }
 
         // Save the session
@@ -100,14 +103,13 @@ public class SessionAutosaveManager {
         if(autosaveFiles.length < 1) {
             return Optional.empty();
         }
-        // Check the creation dates of the files so we can figure out which is the most recent
+        // Check the modification dates of the files so we can figure out which is the most recent.  Creation dates
+        // can't be used, the exit autosave file is overwritten in place and keeps its original creation date.
         int latestIndex = 0;
-        long latestCreationTime = Files.readAttributes(autosaveFiles[0].toPath(), BasicFileAttributes.class)
-                .creationTime().toMillis();
+        long latestCreationTime = autosaveFiles[0].lastModified();
         for(int i = 1; i < autosaveFiles.length; i++) {
-            // This file is the new latest if its creationTime is later than the current latest
-            long currentCreationTime = Files.readAttributes(autosaveFiles[i].toPath(), BasicFileAttributes.class)
-                    .creationTime().toMillis();
+            // This file is the new latest if it was modified later than the current latest
+            long currentCreationTime = autosaveFiles[i].lastModified();
             if(currentCreationTime > latestCreationTime) {
                 latestCreationTime = currentCreationTime;
                 latestIndex = i;

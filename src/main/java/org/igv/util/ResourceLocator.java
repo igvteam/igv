@@ -35,6 +35,11 @@ public class ResourceLocator {
     private TrackConfig trackConfig;
 
     /**
+     * True if the resource is one of the genome's annotation tracks.  Tracks loaded from it are tagged.
+     */
+    private boolean genomeAnnotation;
+
+    /**
      * URL to a database server
      */
     String dbURL;
@@ -158,6 +163,14 @@ public class ResourceLocator {
             this.htsget = true;
         }
 
+    }
+
+    public boolean isGenomeAnnotation() {
+        return genomeAnnotation;
+    }
+
+    public void setGenomeAnnotation(boolean genomeAnnotation) {
+        this.genomeAnnotation = genomeAnnotation;
     }
 
     public long getOrder() {
