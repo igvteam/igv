@@ -115,12 +115,13 @@ public class JSONSessionReader implements SessionReader {
         if (referenceTracks != null) {
             for (int i = 0; i < referenceTracks.length(); i++) {
                 JSONObject trackJson = referenceTracks.getJSONObject(i);
+                String panelName = trackJson.optString("panel", null);
+                if (panelName != null) {
+                    genomeTrackOrders.add(trackJson.optLong("order"));
+                }
                 Track track = genomeTrackMap.get(trackJson.optString("url", null));
                 if (track != null) {
-                    if (trackJson.has("panel")) {
-                        genomeTrackPanels.put(track, trackJson.getString("panel"));
-                        genomeTrackOrders.add(trackJson.optLong("order"));
-                    }
+                    genomeTrackPanels.put(track, panelName);
                     try {
                         track.unmarshalJSON(trackJson);
                     } catch (Exception e) {
@@ -684,7 +685,7 @@ public class JSONSessionReader implements SessionReader {
      * Expand entries of type "panel", written when the optional 2.X panel layout is in use, into a flat array of
      * tracks.  A panel is a container with a name, a height, and a "tracks" array.  Tracks in a panel are given an
      * explicit order matching their position in the file, so that they are displayed in that order whether or not
-     * the panels are used.
+     * the panels are used.  Positions are counted from 1 and skip the reserved ones.
      *
      * @param panelNames     populated with the panel name for each track that is in a panel
      * @param panelHeights   populated with the height of each panel

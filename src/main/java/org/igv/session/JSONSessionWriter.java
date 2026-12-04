@@ -186,8 +186,8 @@ public class JSONSessionWriter {
         MainPanel mainPanel = IGV.getInstance().getMainPanel();
         if (mainPanel.isLegacyLayout()) {
             // 2.X panel layout, group the tracks in "panel" containers.  These are flattened when the session is
-            // read without that layout.  Tracks are numbered in display order, the number is the "order" of a
-            // genome annotation track, which is saved with the reference, and is skipped when the session is read.
+            // read without that layout.  A genome annotation track is saved with the reference, its "order" there
+            // is its position in the display, counting all tracks.  See JSONSessionReader.flattenPanels.
             int order = 0;
             for (String panelName : mainPanel.getPanelNames()) {
                 JSONArray panelTracks = new JSONArray();
@@ -202,7 +202,6 @@ public class JSONSessionWriter {
                     }
                     JSONObject trackJson = new JSONObject();
                     track.marshalJSON(trackJson);
-                    trackJson.put("order", order);
                     relativizePaths(trackJson);
                     panelTracks.put(trackJson);
                 }
