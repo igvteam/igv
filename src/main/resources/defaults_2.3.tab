@@ -39,7 +39,6 @@ HOMREF.COLOR	235,235,235
 HOMVAR.COLOR	0,245,255
 IGV.chart.track.height	40
 IGV.genome.sequence.dir	http://igv.broadinstitute.org/genomes/genomes.tab
-IGV.single.track.pane	false
 IGV.track.height	20
 IGV.track.show.attribute.views	true
 MASTER_RESOURCE_FILE_KEY	http://data.broadinstitute.org/igvdata/$$_dataServerRegistry.txt

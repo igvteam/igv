@@ -61,6 +61,11 @@ public class EWigTrack extends AbstractTrack {
     }
 
     @Override
+    public int getContentHeight() {
+        return height > 0 ? height : super.getContentHeight();
+    }
+
+    @Override
     public boolean isReadyToPaint(ReferenceFrame frame) {
 
         final String chr = frame.getChrName();

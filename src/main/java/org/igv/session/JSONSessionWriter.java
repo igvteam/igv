@@ -16,7 +16,7 @@ import org.igv.ui.genome.GenomeListItem;
 import org.igv.ui.genome.GenomeListManager;
 import org.igv.ui.panel.FrameManager;
 import org.igv.ui.panel.ReferenceFrame;
-import org.igv.ui.panel.TrackPanel;
+import org.igv.ui.panel.MainPanel;
 import org.igv.util.*;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -91,7 +91,7 @@ public class JSONSessionWriter {
         // The genome is saved as an expanded genome definition.  Its "tracks" are the genome's annotation tracks
         // that are loaded, saved as they are displayed, and its hidden tracks.  Genome annotation tracks are not
         // repeated in the session "tracks" property.
-        Set<Track> genomeAnnotations = new HashSet<>();
+        Map<Track, JSONObject> genomeAnnotations = new HashMap<>();
         Genome currentGenome = GenomeManager.getInstance().getCurrentGenome();
         GenomeConfig genomeConfig = currentGenome.getConfig();
         GenomeListItem genomeItem = GenomeListManager.getInstance().getGenomeTableRecord(currentGenome.getId());
@@ -128,7 +128,7 @@ public class JSONSessionWriter {
                     trackJson.remove("path");
                     trackJson.remove("indexPath");
                     referenceTracks.put(trackJson);
-                    genomeAnnotations.add(track);
+                    genomeAnnotations.put(track, trackJson);
                 }
             }
             if (referenceTracks.length() > 0) {
@@ -183,15 +183,46 @@ public class JSONSessionWriter {
         }
 
         JSONArray tracks = new JSONArray();
-        for (Track track : IGV.getInstance().getAllTracks()) {
-
-            if (genomeAnnotations.contains(track)) {
-                continue;
+        MainPanel mainPanel = IGV.getInstance().getMainPanel();
+        if (mainPanel.isLegacyLayout()) {
+            // 2.X panel layout, group the tracks in "panel" containers.  These are flattened when the session is
+            // read without that layout.  A genome annotation track is saved with the reference, its "order" there
+            // is its position in the display, counting all tracks.  See JSONSessionReader.flattenPanels.
+            int order = 0;
+            for (String panelName : mainPanel.getPanelNames()) {
+                JSONArray panelTracks = new JSONArray();
+                for (Track track : mainPanel.getPanelTracks(panelName)) {
+                    JSONObject referenceTrackJson = genomeAnnotations.get(track);
+                    order++;
+                    if (referenceTrackJson != null) {
+                        // A genome annotation track, saved with the reference.  Record its panel and position.
+                        referenceTrackJson.put("panel", panelName);
+                        referenceTrackJson.put("order", order);
+                        continue;
+                    }
+                    JSONObject trackJson = new JSONObject();
+                    track.marshalJSON(trackJson);
+                    relativizePaths(trackJson);
+                    panelTracks.put(trackJson);
+                }
+                JSONObject panelJson = new JSONObject();
+                panelJson.put("type", "panel");
+                panelJson.put("name", panelName);
+                panelJson.put("height", mainPanel.getPanelHeight(panelName));
+                panelJson.put("tracks", panelTracks);
+                tracks.put(panelJson);
             }
-            JSONObject trackJson = new JSONObject();
-            track.marshalJSON(trackJson);
-            relativizePaths(trackJson);
-            tracks.put(trackJson);
+        } else {
+            for (Track track : IGV.getInstance().getAllTracks()) {
+
+                if (genomeAnnotations.containsKey(track)) {
+                    continue;
+                }
+                JSONObject trackJson = new JSONObject();
+                track.marshalJSON(trackJson);
+                relativizePaths(trackJson);
+                tracks.put(trackJson);
+            }
         }
         sessionObject.put("tracks", tracks);
 

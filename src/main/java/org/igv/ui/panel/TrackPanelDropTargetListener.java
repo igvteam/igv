@@ -95,6 +95,7 @@ class TrackPanelDropTargetListener implements DropTargetListener {
 
         // Reorder the panels using direct scroll pane references
         MainPanel mainPanel = IGV.getInstance().getMainPanel();
+        mainPanel.moveToPanelOf(droppedPanel, targetPanel);
         List<TrackPanel> panels = mainPanel.getTrackPanels();
         List<TrackPanelScrollPane> orderedPanes = new ArrayList<>(panels.size());
 

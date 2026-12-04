@@ -67,7 +67,7 @@ public class AttributePanel extends TrackPanelComponent implements Paintable {
 
     @Override
     public void paintOffscreen(Graphics2D g, Rectangle rect, boolean batch) {
-        paintImpl(g, rect);
+        paintImpl(g, MainPanel.getOffscreenTrackRectangle(this, rect));
     }
 
     public void paintImpl(Graphics2D g, Rectangle rect) {

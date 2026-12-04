@@ -67,6 +67,11 @@ public class GisticTrack extends AbstractTrack {
     }
 
     @Override
+    public int getContentHeight() {
+        return height > 0 ? height : super.getContentHeight();
+    }
+
+    @Override
     public boolean isReadyToPaint(ReferenceFrame frame) {
         return hasScores;
     }

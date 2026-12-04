@@ -15,7 +15,6 @@ import org.igv.prefs.Constants;
 import org.igv.prefs.PreferencesManager;
 import org.igv.track.Track;
 import org.igv.track.TrackClickEvent;
-import org.igv.track.TrackGroup;
 import org.igv.ui.IGV;
 import org.igv.ui.util.IGVMouseInputAdapter;
 import org.jdesktop.layout.GroupLayout;
@@ -23,7 +22,6 @@ import org.jdesktop.layout.GroupLayout;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.MouseEvent;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
@@ -40,8 +38,6 @@ public class TrackNamePanel extends TrackPanelComponent implements Paintable {
      * track selection when the user is aiming for the drag handle.
      */
     private static final int LEFT_CLICK_MARGIN = 6;
-
-    List<GroupExtent> groupExtents = new ArrayList();
 
     public TrackNamePanel(TrackPanel trackPanel) {
         super(trackPanel);
@@ -93,7 +89,7 @@ public class TrackNamePanel extends TrackPanelComponent implements Paintable {
 
 
     public void paintOffscreen(Graphics2D g, Rectangle rect, boolean batch) {
-        paintImpl(g, rect, rect, true);
+        paintImpl(g, MainPanel.getOffscreenTrackRectangle(this, rect), rect, true);
     }
 
     @Override
@@ -144,15 +140,6 @@ public class TrackNamePanel extends TrackPanelComponent implements Paintable {
         return text;
     }
 
-
-    private TrackGroup getGroup(int y) {
-        for (GroupExtent ge : groupExtents) {
-            if (ge.contains(y)) {
-                return ge.group;
-            }
-        }
-        return null;
-    }
 
     /**
      * Mouse adapter for the track name panel.  Supports multiple selection,
@@ -230,26 +217,6 @@ public class TrackNamePanel extends TrackPanelComponent implements Paintable {
         TrackSelectionPanel selectionPanel = scrollPane.getSelectionPanel();
         if (selectionPanel != null) {
             selectionPanel.toggleTrackSelection(extendRange);
-        }
-    }
-
-    class GroupExtent {
-        TrackGroup group;
-        int minY;
-        int maxY;
-
-        GroupExtent(TrackGroup group, int minY, int maxY) {
-            this.group = group;
-            this.maxY = maxY;
-            this.minY = minY;
-        }
-
-        boolean contains(int y) {
-            return y > minY && y <= maxY;
-        }
-
-        boolean isAfter(int y) {
-            return minY > y;
         }
     }
 

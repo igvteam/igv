@@ -356,8 +356,6 @@ public class IGV implements IGVEventObserver {
             NamedRunnable runnable = new NamedRunnable() {
 
                 public void run() {
-                    //Collect size statistics before loading
-                    List<Map<TrackPanelScrollPane, Integer>> trackPanelAttrs = getTrackPanelAttrs();
                     List<Track> loadedTracks = new ArrayList<>();
 
                     final MessageCollection messages = new MessageCollection();
@@ -393,7 +391,6 @@ public class IGV implements IGVEventObserver {
                         }
                     }
 
-                    //resetPanelHeights(trackPanelAttrs.get(0), trackPanelAttrs.get(1));
                     showLoadedTrackCount();
                     revalidateTrackPanels();
                     scrollToTracks(loadedTracks);
@@ -562,6 +559,16 @@ public class IGV implements IGVEventObserver {
 
     public void addTrack(Track track) {
         addTrackPanel(track);
+    }
+
+    /**
+     * Add a track to the named panel.  The name is only used with the optional 2.X panel layout.
+     */
+    public void addTrack(Track track, String panelName) {
+        if (squishTracks && track.hasRows()) {
+            track.setDisplayMode(Track.DisplayMode.SQUISHED);
+        }
+        contentPane.getMainPanel().addTrackPanel(track, panelName);
     }
 
     /**
@@ -899,25 +906,6 @@ public class IGV implements IGVEventObserver {
         // No errors so save last location
         PreferencesManager.getPreferences().setLastTrackDirectory(targetFile.getParentFile());
 
-    }
-
-
-    /**
-     * Cet current track count per panel.  Needed to detect which panels
-     * changed.  Also record panel sizes
-     *
-     * @return A 2 element list: 0th element is a map from scrollpane -> number of tracks,
-     * 1st element is a map from scrollpane -> track height (in pixels)
-     */
-    public List<Map<TrackPanelScrollPane, Integer>> getTrackPanelAttrs() {
-        Map<TrackPanelScrollPane, Integer> trackCountMap = new HashMap();
-        Map<TrackPanelScrollPane, Integer> panelSizeMap = new HashMap();
-        for (TrackPanel tp : getTrackPanels()) {
-            TrackPanelScrollPane sp = tp.getScrollPane();
-            trackCountMap.put(sp, sp.getDataPanel().getAllTracks().size());
-            panelSizeMap.put(sp, sp.getDataPanel().getHeight());
-        }
-        return Arrays.asList(trackCountMap, panelSizeMap);
     }
 
 
@@ -1311,7 +1299,7 @@ public class IGV implements IGVEventObserver {
                     if (scrollPane != null) {
                         // Scroll so this TrackPanelScrollPane aligns with the top of the viewport
                         Rectangle bounds = scrollPane.getBounds();
-                        getMainPanel().getTrackPanelContainer().scrollRectToVisible(
+                        ((JComponent) scrollPane.getParent()).scrollRectToVisible(
                                 new Rectangle(bounds.x, bounds.y, bounds.width, 1));
                         found = true;
                     }
@@ -1328,7 +1316,7 @@ public class IGV implements IGVEventObserver {
      * @return
      */
     public void scrollToTop() {
-        getMainPanel().getTrackPanelContainer().scrollRectToVisible(new Rectangle(0, 0, 1, 1));
+        getMainPanel().scrollToTop();
     }
 
     /**
@@ -1449,13 +1437,6 @@ public class IGV implements IGVEventObserver {
         final RegionOfInterest r = region == null ? new RegionOfInterest(frame.getChrName(), (int) frame.getOrigin(),
                 (int) frame.getEnd() + 1, frame.getName()) : region;
 
-        // Create a rank order of samples.  This is done globally so sorting is consistent across groups and panels.
-        final List<String> sortedSamples = sortSamplesByRegionScore(r, type, frame);
-        for (TrackPanel trackPanel : getTrackPanels()) {
-            trackPanel.sortByRegionsScore(r, type, frame, sortedSamples);
-        }
-
-
         // Sort samples within each track
         for (Track t : getAllTracks()) {
             t.sortSamplesByValue(r.getChr(), r.getStart(), r.getEnd(), type);
@@ -1466,7 +1447,8 @@ public class IGV implements IGVEventObserver {
 
 
     /**
-     * Sort a collection of tracks by a score over a region.
+     * Currently unused.  Before the panel redesign (#1825) this ranked samples by region score, and the
+     * ranking was used to order the tracks within each panel.
      *
      * @param region
      * @param type
@@ -1501,6 +1483,10 @@ public class IGV implements IGVEventObserver {
         return sortedSamples;
     }
 
+    /**
+     * Currently unused except by {@link #sortSamplesByRegionScore}.  Sorts tracks in descending order of
+     * their score over a region.
+     */
     static void sortByRegionScore(List<Track> tracks,
                                   final RegionOfInterest region,
                                   final RegionScoreType type,

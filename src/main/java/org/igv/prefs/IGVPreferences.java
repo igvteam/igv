@@ -286,6 +286,7 @@ public class IGVPreferences {
         checkForAlignmentChanges(updatedPrefs);
         checkForCommandListenerChanges(updatedPrefs);
         checkForAttributePanelChanges(updatedPrefs);
+        checkForLayoutChanges(updatedPrefs);
         checkForTrackBorderChanges(updatedPrefs);
         checkForGoogleMenuChange(updatedPrefs);
         checkForRestartChanges(updatedPrefs);
@@ -399,6 +400,15 @@ public class IGVPreferences {
     private void checkForTrackBorderChange(String key) {
         if (TRACK_BORDER_KEYS.contains(key) && IGV.hasInstance()) {
             IGV.getInstance().revalidateTrackPanels();
+        }
+    }
+
+    private void checkForLayoutChanges(Map<String, String> updatedPreferenceMap) {
+        if (updatedPreferenceMap.containsKey(LEGACY_PANEL_LAYOUT_KEY)) {
+            if (IGV.hasInstance()) {
+                IGV.getInstance().getMainPanel().updateLayout();
+                IGVMenuBar.getInstance().updateReorderMenuItem();
+            }
         }
     }
 
