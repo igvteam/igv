@@ -25,9 +25,9 @@ public class JsonGenomeLoaderTest {
         List<ResourceLocator> annotationResources = genome.getAnnotationResources();
         assertEquals(1, annotationResources.size());
         ResourceLocator loc = annotationResources.get(0);
-        assertEquals("Refseq Genes", loc.getName());
-        assertEquals("https://s3.amazonaws.com/igv.org.genomes/hg38/ncbiRefSeq.sorted.txt.gz", loc.getPath());
-        assertTrue( -1 ==  loc.getVisibilityWindow());
+        assertEquals("Refseq All", loc.getName());
+        assertEquals("https://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/ncbiRefSeq.txt.gz", loc.getPath());
+        assertNull(loc.getVisibilityWindow());
     }
 
     @Test
