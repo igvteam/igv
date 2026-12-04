@@ -104,6 +104,10 @@ public class PreferencesEditor {
 
             String currentGroup = null;
 
+            // "radio" preferences, mutually exclusive booleans, by group
+            Map<String, ButtonGroup> radioButtons = new HashMap<>();
+            Map<String, List<String>> radioKeys = new HashMap<>();
+
             // Add an empty spacer component to fill any remaining horizontal group space
             JLabel groupSpacer = new JLabel("    ");
             groupSpacer.setPreferredSize(new Dimension(1, 1));
@@ -160,7 +164,35 @@ public class PreferencesEditor {
                         content.add(group);
                     }
 
-                    if (pref.getType().equals("boolean")) {
+                    if (pref.getType().equals(PreferencesManager.RADIO_KEY)) {
+                        // One of a set of mutually exclusive boolean preferences.  Selecting it sets the others
+                        // in the group to false.  The button with key RADIO_KEY stands for none of them set.
+                        String groupKey = String.valueOf(pref.group);
+                        ButtonGroup buttons = radioButtons.computeIfAbsent(groupKey, k -> new ButtonGroup());
+                        List<String> keys = radioKeys.computeIfAbsent(groupKey, k -> new ArrayList<>());
+                        boolean isPreference = !pref.getKey().equals(PreferencesManager.RADIO_KEY);
+                        boolean noneSet = keys.stream().noneMatch(preferences::getAsBoolean);
+                        if (isPreference) {
+                            keys.add(pref.getKey());
+                        }
+
+                        JRadioButton rb = new JRadioButton(pref.getLabel());
+                        buttons.add(rb);
+                        rb.setSelected(noneSet && (!isPreference || preferences.getAsBoolean(pref.getKey())));
+                        rb.addActionListener(event -> {
+                            for (String key : keys) {
+                                updatedPrefs.put(key, Boolean.toString(key.equals(pref.getKey())));
+                            }
+                        });
+
+                        grid.addLayoutComponent(rb, new GridBagConstraints(0, row, 2, 1, 1.0, 0.0, GridBagConstraints.EAST, GridBagConstraints.HORIZONTAL, new Insets(3, 5, 2, 5), 2, 2));
+                        group.add(rb);
+
+                        if (pref.getComment() != null) {
+                            rb.setToolTipText(pref.getComment());
+                        }
+
+                    } else if (pref.getType().equals("boolean")) {
                         JCheckBox cb = new JCheckBox(pref.getLabel());
                         cb.setSelected(preferences.getAsBoolean(pref.getKey()));
                         cb.addActionListener(event -> {

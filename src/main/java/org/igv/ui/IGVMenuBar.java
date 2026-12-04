@@ -71,6 +71,8 @@ public class IGVMenuBar extends JMenuBar {
 
 
     private static IGVMenuBar instance;
+    private JMenuItem reorderMenuItem;
+    private JMenuItem newPanelItem;
 
     private JMenu extrasMenu;
     private JMenu googleMenu;
@@ -93,6 +95,18 @@ public class IGVMenuBar extends JMenuBar {
         }
         UIUtilities.invokeAndWaitOnEventThread(() -> instance = new IGVMenuBar(igv));
         return instance;
+    }
+
+    /**
+     * The reorder item acts on panels with the 2.X panel layout, otherwise on tracks.
+     */
+    public void updateReorderMenuItem() {
+        if (reorderMenuItem != null) {
+            reorderMenuItem.setText(MainPanel.isLegacyLayoutEnabled() ? "Reorder Panels..." : "Reorder Tracks...");
+        }
+        if (newPanelItem != null) {
+            newPanelItem.setVisible(MainPanel.isLegacyLayoutEnabled());
+        }
     }
 
     public static IGVMenuBar getInstance() {
@@ -414,7 +428,6 @@ public class IGVMenuBar extends JMenuBar {
         });
         menuItems.add(selectTracksItem);
 
-        menuItems.add(new JSeparator());
         menuAction = new MenuAction("Show Name Panel", null, KeyEvent.VK_A) {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -498,8 +511,9 @@ public class IGVMenuBar extends JMenuBar {
         };
         menuItems.add(MenuAndToolbarUtils.createMenuItem(menuAction, true));
 
+        menuItems.add(new JSeparator());
         menuAction =
-                new MenuAction("Reorder Tracks...", null, KeyEvent.VK_S) {
+                new MenuAction(MainPanel.isLegacyLayoutEnabled() ? "Reorder Panels..." : "Reorder Tracks...", null, KeyEvent.VK_S) {
 
                     @Override
                     public void actionPerformed(ActionEvent e) {
@@ -507,10 +521,16 @@ public class IGVMenuBar extends JMenuBar {
                         dlg.setVisible(true);
                     }
                 };
-        menuItems.add(MenuAndToolbarUtils.createMenuItem(menuAction));
+        reorderMenuItem = MenuAndToolbarUtils.createMenuItem(menuAction);
+        menuItems.add(reorderMenuItem);
+
+        newPanelItem = new JMenuItem("Add New Panel");
+        newPanelItem.addActionListener(e -> igv.getMainPanel().addNewPanel());
+        newPanelItem.setVisible(MainPanel.isLegacyLayoutEnabled());
+        menuItems.add(newPanelItem);
 
         menuItems.add(new JSeparator());
-        JMenuItem circViewItem = new JMenuItem("Show circular view");
+        JMenuItem circViewItem = new JMenuItem("Open Circular View...");
         circViewItem.addActionListener(e -> {
                     UIUtilities.invokeOnEventThread(() -> {
                         CircularViewUtilities.open();

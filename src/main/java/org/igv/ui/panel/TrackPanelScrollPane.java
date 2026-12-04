@@ -160,7 +160,8 @@ public class TrackPanelScrollPane extends JPanel implements Paintable {
     /** The outer scroll pane that scrolls the whole track stack, or null if not yet attached. */
     private JScrollPane getOuterScrollPane() {
         if (trackPanel != null && trackPanel.mainPanel != null) {
-            return trackPanel.mainPanel.getTrackPanelScrollPane();
+            // The enclosing stack.  There is more than one with the 2.X panel layout.
+            return (JScrollPane) SwingUtilities.getAncestorOfClass(JScrollPane.class, this);
         }
         return null;
     }
@@ -260,8 +261,8 @@ public class TrackPanelScrollPane extends JPanel implements Paintable {
         if (trackPanel == null || trackPanel.getTrack() == null) {
             return new Dimension(0, 0);
         }
-        int height = PreferencesManager.getPreferences().getAsBoolean(Constants.SHOW_SINGLE_TRACK_PANE_KEY) ?
-                trackPanel.getTrack().getContentHeight() : trackPanel.getTrack().getHeight();
+        int height = trackPanel.mainPanel != null && trackPanel.mainPanel.isLegacyLayout() ?
+                trackPanel.getContentHeight() : trackPanel.getTrack().getHeight();
         return new Dimension(super.getPreferredSize().width, height);
     }
 
@@ -340,11 +341,17 @@ public class TrackPanelScrollPane extends JPanel implements Paintable {
 
     @Override
     public void paintOffscreen(Graphics2D g, Rectangle tspRect, boolean batch) {
+        paintOffscreen(g, tspRect, batch, getViewport().getViewPosition().y);
+    }
+
+    /**
+     * @param yOffset the track panel y position painted at the top of tspRect
+     */
+    void paintOffscreen(Graphics2D g, Rectangle tspRect, boolean batch, int yOffset) {
         Graphics2D panelGraphics = (Graphics2D) g.create();
         // Shift right to account for the fixed left strip
         int leftW = getLeftStripWidth();
         panelGraphics.translate(leftW, 0);
-        int yOffset = getViewport().getViewPosition().y;
         panelGraphics.translate(0, -yOffset);
         Rectangle panelRect = getViewportBorderBounds();
         panelRect.y = yOffset;

@@ -1,6 +1,5 @@
 #General
 SESSION.RELATIVE_PATH	Use relative paths when writing sessions	boolean	FALSE
-IGV.single.track.pane	Display all tracks at full height in a single panel	boolean	FALSE
 IGV.track.show.attribute.views	Show attribute panel	boolean	FALSE
 SHOW_DEFAULT_TRACK_ATTRIBUTES	Show default track attributes	boolean	FALSE
 SHOW_REGION_BARS	Show region-of-interest boundaries	boolean	FALSE
@@ -44,6 +43,10 @@ CHART.SHOW_DATA_RANGE	Show data range	boolean	TRUE
 
 ##Feature Tracks
 EXPAND_FEATURE_TRACKS	Expand feature tracks	boolean	FALSE
+
+##Track Layout
+radio	Individual tracks display scrollbar when needed. The IGV window also scrolls. (Default layout)
+IGV.legacy.panel.layout	<html>Individual tracks cannot scroll. Tracks are grouped by type into panels that can scroll if needed.<br>The IGV window does not scroll; all panels stay on screen. (IGV 2.x layout)</html>	radio	FALSE
 
 ##Color Scales
 COLOR_SCALE_COPY_NUMBER	Segmented copy number	colorscale	ContinuousColorScale;-0.1;-1.5;0.1;1.5;0,0,255;255,255,255;255,0,0

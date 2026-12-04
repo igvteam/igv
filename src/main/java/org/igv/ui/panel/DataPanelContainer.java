@@ -7,7 +7,6 @@ import org.igv.logging.LogManager;
 import org.igv.logging.Logger;
 import org.igv.session.SessionReader;
 import org.igv.track.Track;
-import org.igv.track.TrackGroup;
 import org.igv.ui.FontManager;
 import org.igv.ui.IGV;
 import org.igv.ui.UIConstants;

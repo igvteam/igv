@@ -60,7 +60,6 @@ HOMVAR.COLOR	0,245,255
 IGV.chart.track.height	40
 IGV.genome.sequence.dir	http://igv.broadinstitute.org/genomes/genomes.tab
 IGV.join.adjacent.segments	false
-IGV.single.track.pane	false
 IGV.track.height	20
 IGV.track.show.attribute.views	true
 IGV.track.show.missing.data	false

@@ -23,6 +23,7 @@ public class PreferencesManager implements IGVEventObserver {
 
     public static final String SEPARATOR_KEY = "---";
     public static final String INFO_KEY = "info";
+    public static final String RADIO_KEY = "radio";   // Radio button with no preference of its own
 
     private static List<PreferenceGroup> preferenceGroupList;
     private static Logger log = LogManager.getLogger(PreferencesManager.class);
@@ -266,6 +267,11 @@ public class PreferencesManager implements IGVEventObserver {
                 } else if (nextLine.startsWith(INFO_KEY)) {
                     Preference preference = new Preference(INFO_KEY, nextLine.substring(INFO_KEY.length()).trim(), group);
                     prefList.add(preference);   // "Blank" preference
+                    continue;
+                } else if (nextLine.startsWith(RADIO_KEY + "\t")) {
+                    // The choice in a group of "radio" preferences for which none of them is set
+                    String label = nextLine.substring(RADIO_KEY.length()).trim();
+                    prefList.add(new Preference(new String[]{RADIO_KEY, label, RADIO_KEY, null}, group));
                     continue;
                 } else if (nextLine.startsWith("##")) {
 

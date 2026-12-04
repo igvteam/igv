@@ -204,7 +204,7 @@ public class DataPanel extends JComponent implements Paintable, IGVEventObserver
 
 
         try {
-            context = new RenderContext(null, g, frame, rect, rect, rect);
+            context = new RenderContext(null, g, frame, MainPanel.getOffscreenTrackRectangle(this, rect), rect, rect);
             Insets insets = getInsets();
             Rectangle contentRect = new Rectangle(
                     rect.x + insets.left,
