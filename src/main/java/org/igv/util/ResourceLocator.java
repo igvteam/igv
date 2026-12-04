@@ -657,14 +657,6 @@ public class ResourceLocator {
         this.metadata = metadata;
     }
 
-    public String getPanelName() {
-        return trackConfig.panelName;
-    }
-
-    public void setPanelName(String panelName) {
-        trackConfig.panelName = panelName;
-    }
-
     public void setDataURL(boolean dataURL) {
         this.dataURL = dataURL;
     }
