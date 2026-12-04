@@ -69,7 +69,6 @@ public class SessionAttribute {
     //TODO Add the following into the Attributes
     /*
     ShadeBasesOption shadeBases;
-    boolean shadeCenters;
     boolean flagUnmappedPairs;
     boolean showAllBases;
     int insertSizeThreshold;

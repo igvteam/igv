@@ -61,7 +61,6 @@ final public class Constants {
     // AWS settings
     public static final String AWS_S3_BUCKETS = "AWS_S3_BUCKETS";
 
-
     // Search ("go to") and next feature ("F" and "B") options
     public static final String FLANKING_REGION = "FLANKING_REGION";
 
@@ -303,8 +302,6 @@ final public class Constants {
     // Port settings
     public static final String PORT_ENABLED = "PORT_ENABLED";
     public static final String PORT_NUMBER = "PORT_NUMBER";
-
-    // Database support -- never deployed
 
     // OAuth and AWS
     public static final String PROVISIONING_URL = "PROVISIONING.URL";

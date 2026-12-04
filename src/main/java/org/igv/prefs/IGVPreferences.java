@@ -869,7 +869,7 @@ public class IGVPreferences {
                 return MUTATION_SPLICE_SITE_COLOR_KEY;
             case "Synonymous":
                 return MUTATION_SYNONYMOUS_COLOR_KEY;
-            case "Targeted_region":
+            case "Targeted_Region":
                 return MUTATION_TARGETED_REGION_COLOR_KEY;
             case "Unknown":
                 return MUTATION_UNKNOWN_COLOR_KEY;

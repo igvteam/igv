@@ -1409,11 +1409,6 @@ public class AlignmentRenderer {
 
 
             default:
-//                if (renderOptions.shadeCenters && center >= alignment.getStart() && center <= alignment.getEnd()) {
-//                    if (locScale < 1) {
-//                        c = grey2;
-//                    }
-//                }
 
         }
         if (c == null) c = defaultColor;
