@@ -42,7 +42,8 @@ public class ChromTreeTest {
 
     @Test
     public void testGenomeSizeEstimate() throws IOException {
-        String bbFile = "https://hgdownload.soe.ucsc.edu/gbdb/hs1/ncbiRefSeq/ncbiRefSeqCurated.bb";
+        // Slice of https://hgdownload.soe.ucsc.edu/gbdb/hs1/ncbiRefSeq/ncbiRefSeqCurated.bb with the original chromosome tree
+        String bbFile = TestUtils.DATA_DIR + "bb/ncbiRefSeqCurated.hs1.bb";
         ChromTree chromTree = new ChromTree(bbFile, 1752);
         assertNotNull(chromTree);
         long estSize = chromTree.estimateGenomeSize();

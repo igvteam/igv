@@ -20,11 +20,12 @@ import static org.junit.Assert.assertTrue;
 public class BBFileTest {
 
     /**
-     * Test a BW file with an unusual layout (chromTree after full data).
+     * Test a BW file with an unusual layout (chromTree after full data).  The test file is a slice of
+     * https://data.broadinstitute.org/igvdata/test/data/bb/chromTreeTest.bigwig with the original layout.
      */
     @Test
     public void testChromTree() throws IOException {
-        String bbFile = "https://data.broadinstitute.org/igvdata/test/data/bb/chromTreeTest.bigwig";
+        String bbFile = TestUtils.DATA_DIR + "bb/chromTreeTest.bigwig";
         BBFile reader = new BBFile(bbFile, null);
         reader.readHeader();
         assertEquals(6, reader.getChromosomeCount());

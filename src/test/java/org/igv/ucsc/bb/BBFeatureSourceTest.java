@@ -5,7 +5,6 @@ import org.igv.feature.IGVFeature;
 import org.igv.feature.PSLRecord;
 import org.igv.feature.genome.Genome;
 import org.igv.util.TestUtils;
-import org.junit.Ignore;
 import org.junit.Test;
 
 import java.io.IOException;
@@ -178,12 +177,15 @@ public class BBFeatureSourceTest {
     }
 
 
+    /**
+     * The test file is the chr21:26490012-42182827 slice of
+     * https://hgdownload.soe.ucsc.edu/hubs/GCA/009/914/755/GCA_009914755.4/bbi/GCA_009914755.4_T2T-CHM13v2.0.catLiftOffGenesV1/catLiftOffGenesV1.bb
+     * with the original header, autoSql and data blocks.
+     */
     @Test
-    @Ignore
-    // Ignored as data file has moved or been deleted
     public void testBigGenePred() throws IOException {
 
-        String path = "https://hgdownload.soe.ucsc.edu/hubs/GCA/009/914/755/GCA_009914755.4/bbi/GCA_009914755.4_T2T-CHM13v2.0.catLiftOffGenesV1/catLiftOffGenesV1.bb";
+        String path = TestUtils.DATA_DIR + "bb/bigGenePred.bb";
 
         BBFile bbReader = new BBFile(path, null);
         BBFeatureSource bbSource = new BBFeatureSource(bbReader, null);
@@ -201,17 +203,21 @@ public class BBFeatureSourceTest {
             assertTrue(f.getStart() <= end && f.getEnd() >= start);
             count++;
         }
-        assertTrue(count > 0);
+        assertEquals(1473, count);
     }
 
     /**
      * File written by an early version of bedToBigBed, definedFieldCount == 0 in the header.  See
      * https://github.com/igvteam/igv/issues/1903
+     * <p>
+     * The test file is the chr21 slice of
+     * https://ftp.ebi.ac.uk/pub/databases/ensembl/encode/integration_data_jan2011/byDataType/openchrom/jan2011/fdrPeaks/wgEncodeDukeDnase8988T.fdr01peaks.hg19.bb
+     * with the original header, autoSql and data blocks.
      */
     @Test
     public void testNoDefinedFieldCount() throws IOException {
 
-        String path = "https://ftp.ebi.ac.uk/pub/databases/ensembl/encode/integration_data_jan2011/byDataType/openchrom/jan2011/fdrPeaks/wgEncodeDukeDnase8988T.fdr01peaks.hg19.bb";
+        String path = TestUtils.DATA_DIR + "bb/noDefinedFieldCount.bb";
 
         BBFile bbReader = new BBFile(path, null);
         BBFeatureSource bbSource = new BBFeatureSource(bbReader, null);
@@ -226,13 +232,17 @@ public class BBFeatureSourceTest {
             assertNotNull(f.getAttribute("signalValue"));
             count++;
         }
-        assertTrue(count > 0);
+        assertEquals(2202, count);
     }
 
+    /**
+     * The test file is the chr21 slice of https://www.encodeproject.org/files/ENCFF154CVA/@@download/ENCFF154CVA.bigBed
+     * with the original header, autoSql and data blocks.
+     */
     @Test
     public void testBigNarrowpeak() throws IOException {
 
-        String path = "https://www.encodeproject.org/files/ENCFF154CVA/@@download/ENCFF154CVA.bigBed";
+        String path = TestUtils.DATA_DIR + "bb/bigNarrowPeak.bb";
 
         BBFile bbReader = new BBFile(path, null);
         BBFeatureSource bbSource = new BBFeatureSource(bbReader, null);
@@ -249,13 +259,18 @@ public class BBFeatureSourceTest {
             assertEquals(chr, f.getChr());
             count++;
         }
-        assertTrue(count > 0);
+        assertEquals(457, count);
     }
 
+    /**
+     * The test file is the NW_006532014.1 slice of
+     * https://hgdownload.soe.ucsc.edu/hubs/GCF/000/186/305/GCF_000186305.1/bbi/GCF_000186305.1_Python_molurus_bivittatus-5.0.2.bigPsl.bb
+     * with the original header, autoSql and data blocks.
+     */
     @Test
     public void testBigPsl() throws IOException {
 
-        String path = "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/186/305/GCF_000186305.1/bbi/GCF_000186305.1_Python_molurus_bivittatus-5.0.2.bigPsl.bb";
+        String path = TestUtils.DATA_DIR + "bb/bigPsl.bb";
 
         BBFile bbReader = new BBFile(path, null);
         BBFeatureSource bbSource = new BBFeatureSource(bbReader, null);
@@ -273,15 +288,14 @@ public class BBFeatureSourceTest {
             assertTrue(record.getMatch() <= record.getqSize());
             count++;
         }
-        assertTrue(count > 0);
+        assertEquals(63, count);
     }
 
     // NOTE:  bigInteract is not yet supported in IGV desktop, bigInteract is treated as a plain bed file.
     @Test
-    @Ignore
     public void testBigInteract() throws IOException {
 
-        String path = "https://s3.amazonaws.com/igv.org.demo/interactExample3.inter.bb";
+        String path = TestUtils.DATA_DIR + "bb/interactExample3.inter.bb";
 
         BBFile bbReader = new BBFile(path, null);
         BBFeatureSource bbSource = new BBFeatureSource(bbReader, null);
@@ -326,12 +340,15 @@ public class BBFeatureSourceTest {
 //    })
 
     // NOTE:  bigInteract is not yet supported in IGV desktop, bigInteract is treated as a plain bed file.
+    /**
+     * The test file is the chr9:145481787-145482000 slice of
+     * https://hgdownload.soe.ucsc.edu/hubs/GCA/009/914/755/GCA_009914755.4/bbi/GCA_009914755.4_T2T-CHM13v2.0.t2tRepeatMasker/chm13v2.0_rmsk.bb
+     * with the original header, autoSql and data blocks.
+     */
     @Test
-    @Ignore
-    // Ignored as data file has moved or been deleted
     public void testBigRmsk() throws IOException {
 
-        String path = "https://hgdownload.soe.ucsc.edu/hubs/GCA/009/914/755/GCA_009914755.4/bbi/GCA_009914755.4_T2T-CHM13v2.0.t2tRepeatMasker/chm13v2.0_rmsk.bb";
+        String path = TestUtils.DATA_DIR + "bb/bigRmsk.bb";
 
         BBFile bbReader = new BBFile(path, null);
         BBFeatureSource bbSource = new BBFeatureSource(bbReader, null);
@@ -348,7 +365,7 @@ public class BBFeatureSourceTest {
             assertEquals(chr, f.getChr());
             count++;
         }
-        assertTrue(count > 0);
+        assertEquals(1, count);
     }
 
 

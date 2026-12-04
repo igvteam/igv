@@ -17,8 +17,8 @@ public class BBDataSourceTest {
     @Test
     public void testBigWigZoom() throws IOException {
 
-        //chr21:19,146,376-19,193,466
-        String url = "https://www.encodeproject.org/files/ENCFF000ARZ/@@download/ENCFF000ARZ.bigWig";
+        // Slice of https://www.encodeproject.org/files/ENCFF000ARZ/@@download/ENCFF000ARZ.bigWig at chr1:72464570-72464687
+        String url = TestUtils.DATA_DIR + "bb/ENCFF000ARZ.chr1.bw";
 
         //String url = TestUtils.DATA_DIR + "bb/fixedStep.bw";
         String chr = "1";
@@ -43,8 +43,8 @@ public class BBDataSourceTest {
     @Test
     public void testBigWigWig() throws IOException {
 
-        //chr21:19,146,376-19,193,466
-        String url = "https://www.encodeproject.org/files/ENCFF000ARZ/@@download/ENCFF000ARZ.bigWig";
+        // Slice of https://www.encodeproject.org/files/ENCFF000ARZ/@@download/ENCFF000ARZ.bigWig at chr1:72464570-72464687
+        String url = TestUtils.DATA_DIR + "bb/ENCFF000ARZ.chr1.bw";
 
         //String url = TestUtils.DATA_DIR + "bb/fixedStep.bw";
         String chr = "1";
