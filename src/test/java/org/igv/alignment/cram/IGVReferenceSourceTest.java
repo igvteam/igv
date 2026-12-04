@@ -2,6 +2,7 @@ package org.igv.alignment.cram;
 
 import htsjdk.samtools.*;
 import org.igv.feature.genome.GenomeManager;
+import org.igv.util.TestUtils;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -18,7 +19,8 @@ public class IGVReferenceSourceTest {
 
     public static final String FASTA_URL = "https://igv.org/genomes/data/hg38/hg38.fa";
     public static final String EXPECTED_REFERENCE_BASES = "AAACCCAGGGCAAAGAATCTGGCCCTA"; //bases at 22:27198875-271988902
-    public static final String GBK_URL = "https://s3.amazonaws.com/igv.broadinstitute.org/genomes/NC_012920.1.gbk";
+    // Copy of https://s3.amazonaws.com/igv.broadinstitute.org/genomes/NC_012920.1.gbk
+    public static final String GBK_URL = TestUtils.DATA_DIR + "gbk/NC_012920.1.gbk";
     public static final String GBK_EXPECTED_BASES = "tcatttctctaacagcagtaatattaataattttcatgat";
 
     @Before

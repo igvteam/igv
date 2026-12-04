@@ -1,8 +1,8 @@
 package org.igv.feature.genome.fasta;
 
 import org.igv.feature.genome.InMemorySequence;
+import org.igv.util.TestUtils;
 import org.junit.BeforeClass;
-import org.junit.Ignore;
 import org.junit.Test;
 
 import java.io.IOException;
@@ -14,14 +14,13 @@ import static org.junit.Assert.assertEquals;
  * @author Jim Robinson
  * @date 3/26/12
  */
-@Ignore
 public class FastaSequenceParserTest {
 
     static InMemorySequence fastaSequence;
 
     @BeforeClass
     public static void setup() throws IOException {
-        String path = "https://igv.genepattern.org/test/fasta/chr22.fa";
+        String path = TestUtils.DATA_DIR + "fasta/ecoli_out.padded.fasta";
         Map<String, byte[]> sequenceMap = FastaSequenceParser.parseFasta(path);
         fastaSequence = new InMemorySequence(sequenceMap);
     }
@@ -30,11 +29,12 @@ public class FastaSequenceParserTest {
     public void testReadSequence() throws Exception {
 
 
-        String chr = "chr22";
-        int start = 31084127;
-        int end = 31084167;
+        String chr = "NC_000913_bb";
+        int start = 2000;
+        int end = 2040;
 
-        String expectedSequence = "gccaccatgcctggctagttttttgtatttttagtagaga";
+        // samtools faidx ecoli_out.padded.fasta NC_000913_bb:2001-2040
+        String expectedSequence = "gaacccggtcattgttgactgcacttccagccaggcagtg";
 
 
         byte[] seq = fastaSequence.getSequence(chr, start, end);
@@ -47,14 +47,14 @@ public class FastaSequenceParserTest {
     @Test
     public void testReadEnd() throws Exception {
 
-        String chr = "chr22";
-        int chrLen = 51304566;
+        String chr = "NC_000913_bb";
+        int chrLen = 5081;
         int start = chrLen - 10;
         int end = chrLen + 10;
         byte[] bytes = fastaSequence.getSequence(chr, start, end);
         assertEquals(10, bytes.length);
 
-        byte[] expectedSequence = "NNNNNNNNNN".getBytes();
+        byte[] expectedSequence = "cattctgact".getBytes();
 
         for (int i = 0; i < 10; i++) {
             assertEquals(expectedSequence[i], bytes[i]);

@@ -74,7 +74,8 @@ public class HubTest {
     @Test
     public void testNCBIHostedHub() throws IOException {
 
-        String hubFile = "https://ftp.ncbi.nlm.nih.gov/snp/population_frequency/TrackHub/latest/hub.txt";
+        // Copy of https://ftp.ncbi.nlm.nih.gov/snp/population_frequency/TrackHub/latest/hub.txt  (hg38 trackDb only)
+        String hubFile = TestUtils.DATA_DIR + "hubs/ncbi_alfa/hub.txt";
         Hub hub = HubParser.loadHub(hubFile);
         List<TrackConfigContainer> groupedTrackConfigurations = hub.getGroupedTrackConfigurations("hg38");
         assertEquals(1, groupedTrackConfigurations.size());
