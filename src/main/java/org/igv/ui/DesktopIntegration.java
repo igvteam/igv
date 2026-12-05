@@ -17,6 +17,10 @@ public class DesktopIntegration {
         Desktop.getDesktop().setAboutHandler(e -> igvMenuBar.showAboutDialog());
     }
 
+    public static void setPreferencesHandler(IGV igv) {
+        Desktop.getDesktop().setPreferencesHandler(e -> igv.doViewPreferences());
+    }
+
     public static void setQuitHandler() {
         Desktop.getDesktop().setQuitHandler((e, response) -> {
             response.performQuit();

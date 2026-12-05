@@ -4,8 +4,6 @@ IGV.track.show.attribute.views	Show attribute panel	boolean	FALSE
 SHOW_REGION_BARS	Show region-of-interest boundaries	boolean	FALSE
 SAM.SHOW_INSERTION_MARKERS	Show insertion markers	boolean	TRUE
 ENABLE_GOOGLE_MENU	Enable Google access	boolean	FALSE	Enable loading from Google apis.
-FLANKING_REGION	"Search for feature" padding region in bp, < 0 is interpreted as a percentage.	integer	2000	
-DEFAULT_VISIBILITY_WINDOW	Default visibility window (kilobases), < 0 disables visibility window.	float	-1
 
 ## Session Autosave
 AUTOSAVE_ON_EXIT	Automatically save session on exit	boolean	TRUE
@@ -41,6 +39,8 @@ CHART.SHOW_DATA_RANGE	Show data range	boolean	TRUE
 
 ##Feature Tracks
 EXPAND_FEATURE_TRACKS	Expand feature tracks	boolean	FALSE
+DEFAULT_VISIBILITY_WINDOW	Default visibility window (kilobases), < 0 disables visibility window.	float	-1
+FLANKING_REGION	"Search for feature" padding region in bp, < 0 is interpreted as a percentage.	integer	2000
 
 ##Track Layout
 radio	Individual tracks display scrollbar when needed. The IGV window also scrolls. (Default layout)

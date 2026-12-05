@@ -4,7 +4,7 @@
 # Colors for the values of the VCF INFO attribute CLNSIG.  Tab delimited: INFO key, value, color.
 # A value of "*" is the color for values not listed.
 #
-# Copy this file, edit it, and import it from View > Preferences > Variants.  IGV reads an imported
+# Copy this file, edit it, and import it from File > Preferences > Variants.  IGV reads an imported
 # file once and keeps its own copy, one file per INFO attribute, so later edits to the original
 # have no effect until it is imported again.
 #

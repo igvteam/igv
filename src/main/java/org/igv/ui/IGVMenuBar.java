@@ -126,6 +126,7 @@ public class IGVMenuBar extends JMenuBar {
         //from the command bar does what we want.
         if (Globals.IS_MAC) {
             DesktopIntegration.setAboutHandler(this);
+            DesktopIntegration.setPreferencesHandler(igv);
             DesktopIntegration.setQuitHandler();
         }
 
@@ -261,6 +262,22 @@ public class IGVMenuBar extends JMenuBar {
                 };
 
         menuAction.setToolTipText(SAVE_SVG_IMAGE_TOOLTIP);
+        fileMenu.add(MenuAndToolbarUtils.createMenuItem(menuAction));
+
+        // Preferences
+        fileMenu.add(new JSeparator());
+        menuAction =
+                new MenuAction("Preferences...", null, KeyEvent.VK_P) {
+                    @Override
+                    public void actionPerformed(ActionEvent e) {
+                        UIUtilities.invokeOnEventThread(new Runnable() {
+                            public void run() {
+                                igv.doViewPreferences();
+                            }
+                        });
+                    }
+                };
+        menuAction.setToolTipText(PREFERENCE_TOOLTIP);
         fileMenu.add(MenuAndToolbarUtils.createMenuItem(menuAction));
 
         // TODO -- change "Exit" to "Close" for BioClipse
@@ -404,23 +421,7 @@ public class IGVMenuBar extends JMenuBar {
         List<JComponent> menuItems = new ArrayList<JComponent>();
         MenuAction menuAction = null;
 
-        // Preferences
-        menuAction =
-                new MenuAction("Preferences...", null, KeyEvent.VK_P) {
-                    @Override
-                    public void actionPerformed(ActionEvent e) {
-                        UIUtilities.invokeOnEventThread(new Runnable() {
-                            public void run() {
-                                igv.doViewPreferences();
-                            }
-                        });
-                    }
-                };
-        menuAction.setToolTipText(PREFERENCE_TOOLTIP);
-        menuItems.add(MenuAndToolbarUtils.createMenuItem(menuAction));
-
         // Show/hide track selection checkboxes
-        menuItems.add(new JSeparator());
         JCheckBoxMenuItem selectTracksItem = new JCheckBoxMenuItem("Show Selection Checkboxes");
         selectTracksItem.setSelected(PreferencesManager.getPreferences().getAsBoolean(SHOW_SELECTION_PANEL));
         selectTracksItem.addActionListener(e -> {
