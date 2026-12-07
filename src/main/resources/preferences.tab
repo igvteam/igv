@@ -44,7 +44,7 @@ FLANKING_REGION	"Search for feature" padding region in bp, < 0 is interpreted as
 
 ##Track Layout
 radio	Individual tracks display scrollbar when needed. The IGV window also scrolls. (Default layout)
-IGV.legacy.panel.layout	<html>Individual tracks cannot scroll. Tracks are grouped by type into panels that can scroll if needed.<br>The IGV window does not scroll; all panels stay on screen. (IGV 2.x layout)</html>	radio	FALSE
+IGV.legacy.panel.layout	<html>Individual tracks cannot scroll. Tracks are grouped by type into panels that can scroll if needed.<br>The IGV window does not scroll; all panels stay on screen. (IGV 2.x panel layout)</html>	radio	FALSE
 
 ##Color Scales
 COLOR_SCALE_COPY_NUMBER	Segmented copy number	colorscale	ContinuousColorScale;-0.1;-1.5;0.1;1.5;0,0,255;255,255,255;255,0,0
