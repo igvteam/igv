@@ -321,14 +321,15 @@ public class IGVMenuBar extends JMenuBar {
         JMenuItem newSessionMenuItem = MenuAndToolbarUtils.createMenuItem(menuAction);
         menu.add(newSessionMenuItem);
 
+        JSeparator recentSessionsSep = new JSeparator();
+        recentSessionsSep.setVisible(false);
+        menu.add(recentSessionsSep);
+
+        // The recent sessions are inserted below recentSessionsSep, above the separator that follows
         menu.add(new JSeparator());
 
         autosaveMenu = new AutosaveMenu();
         menu.add(autosaveMenu);
-
-        JSeparator recentSessionsSep = new JSeparator();
-        recentSessionsSep.setVisible(false);
-        menu.add(recentSessionsSep);
 
         //Add dynamic list of recent sessions
         menu.addMenuListener(new DynamicMenuItemsAdjustmentListener<>(
