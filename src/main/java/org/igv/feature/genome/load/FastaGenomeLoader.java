@@ -2,6 +2,7 @@ package org.igv.feature.genome.load;
 
 import org.igv.feature.genome.Genome;
 import org.igv.feature.genome.fasta.FastaUtils;
+import org.igv.ui.IGV;
 import org.igv.util.FileUtils;
 import org.igv.util.HttpUtils;
 import org.igv.util.Utilities;
@@ -57,6 +58,9 @@ public class FastaGenomeLoader extends GenomeLoader {
 
             // If fasta is a local file create index, if needed
             if (!FileUtils.isRemote(fastaPath) && !FileUtils.resourceExists(fastaIndexPath)) {
+                if (IGV.hasInstance()) {
+                    IGV.getInstance().setLoadingMessage("Indexing FASTA " + name + "...");
+                }
                 FastaUtils.createIndexFile(fastaPath, fastaIndexPath);
             }
 
