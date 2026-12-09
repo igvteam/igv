@@ -213,13 +213,7 @@ public class IGVPreferences {
     }
 
     public boolean getAntiAliasing() {
-
-        if (userPreferences.containsKey(Constants.ENABLE_ANTIALISING) || !Globals.IS_LINUX) {
-            return getAsBoolean(Constants.ENABLE_ANTIALISING);
-        } else {
-            // Linux with no explicit setting
-            return false;
-        }
+        return getAsBoolean(Constants.ENABLE_ANTIALISING);
     }
 
     /**

@@ -82,7 +82,7 @@ public class VersionUpdateDialog extends org.igv.ui.IGVDialog  {
                 contentPanel.add(skipCB, BorderLayout.SOUTH);
 
                 //---- messagePane ----
-                messagePane.setFont(new Font("Lucida Grande", Font.BOLD, 14));
+                messagePane.setFont(FontManager.getFont(Font.BOLD, 14));
                 messagePane.addHyperlinkListener(new HyperlinkListener() {
                     @Override
                     public void hyperlinkUpdate(HyperlinkEvent e) {

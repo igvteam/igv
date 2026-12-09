@@ -31,7 +31,6 @@ public class Globals {
     public static final Color DARK_MODE_BLUE = new Color(0, 150, 255);
     private static Logger log = LogManager.getLogger(Globals.class);
 
-    public static final int DESIGN_DPI = 96;
     public static final DecimalFormat DECIMAL_FORMAT = new DecimalFormat();
     final static public String HISTORY_DELIMITER = ";";
 

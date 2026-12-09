@@ -181,11 +181,7 @@ public abstract class AbstractTrack implements Track {
 
     private void init() {
 
-        try {
-            fontSize = PreferencesManager.getPreferences().getAsInt(DEFAULT_FONT_SIZE);
-        } catch (Exception e) {
-            log.error("Error initializing font size. ", e);
-        }
+        fontSize = FontManager.DEFAULT_SIZE;
 
         showDataRange = PreferencesManager.getPreferences().getAsBoolean(CHART_SHOW_DATA_RANGE);
         if (PreferencesManager.getPreferences().getAsBoolean(EXPAND_FEAUTRE_TRACKS)) {
@@ -1427,7 +1423,7 @@ public abstract class AbstractTrack implements Track {
             jsonObject.put("heading", heading);
         }
         jsonObject.put("name", name);
-        if (fontSize != PreferencesManager.getPreferences().getAsInt(DEFAULT_FONT_SIZE)) {
+        if (fontSize != FontManager.DEFAULT_SIZE) {
             jsonObject.put("fontSize", fontSize);
         }
         if (!visible) {

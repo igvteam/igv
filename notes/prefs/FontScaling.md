@@ -1,3 +1,66 @@
+**Font scaling replaced by `UI_SCALE` (2026-12-08)**
+
+`SCALE_FONTS`, `FONT_SCALE_FACTOR` and `DEFAULT_FONT_SIZE` are dropped.  They are no longer read, and there is no
+conversion or notice; any values left in a user's preferences file are ignored (and still work if the user rolls
+back to IGV 2.X).  A single preference, `UI_SCALE` (integer, default 1), is read once in `Main.main` and, on Linux
+only, applied as the `sun.java2d.uiScale` system property, so the whole UI scales rather than just fonts.
+
+- Linux only.  On Windows and macOS Java follows the system display scaling, which is the way to enlarge the UI
+  there.
+- The property is read in the static initializer of `SunGraphicsEnvironment`, so it has to be set before any AWT
+  graphics class loads.  Preferences are therefore loaded without touching AWT (the old DPI-derived default for
+  `FONT_SCALE_FACTOR` in `PreferencesManager.init` is gone).
+- A value of 1 means "leave Java alone"; the property is only set for other values.
+- The scale is absolute: it replaces the scale Java detects from the desktop rather than multiplying it.  Java on
+  Linux normally detects 1, so this only matters with `GDK_SCALE` or GNOME integer scaling.  Accepted.
+- A `-Dsun.java2d.uiScale` on the command line or in `java_arguments` takes precedence (on any platform).
+- Integer, because the stock JDK 21 on Linux truncates the property to an integer
+  (`X11GraphicsDevice.initScaleFactor`).
+- The default font size is now the constant `FontManager.DEFAULT_SIZE` (10).  Sessions saved by a user with a
+  non-default `DEFAULT_FONT_SIZE` omitted `fontSize` for tracks at that size; those tracks now open at 10.
+
+- `DEFAULT_FONT_FAMILY` is hidden (no row in the Preferences window).  `FontManager` uses it only when the user
+  has set it explicitly; otherwise IGV-drawn text is derived from the look and feel font (`Label.font`), so it
+  matches the rest of the UI.
+
+- `DEFAULT_FONT_ATTRIBUTE` (hidden, font style for fonts requested by size only) is removed.  Nothing in the
+  application set it; `FontManager.getFont(size)` is now always plain.  `FontChooser2`, apparently its intended
+  editor and not referenced anywhere, is deleted.
+- Hardcoded `new Font(...)` calls now go through `FontManager`, at their original size and style: section labels
+  in `PreferencesEditor`, `VersionUpdateDialog`, `SimpleFormDialog`, `LoginDialog`, the remove button in
+  `SampleFilterDialog`, the band labels in `CytobandRenderer`, and the initial font in `SVGGraphics`.
+- SVG export: `SVGGraphics` writes the font name as `font-family`.  That used to be Arial, available nearly
+  everywhere; it is now the theme font, which another platform may lack.  The name is therefore quoted and
+  followed by a generic fallback, `font-family: '<name>', sans-serif`.
+
+***Anti-aliasing (`ENABLE_ANTIALIASING`)***
+
+The preference ("Enable anti-aliasing", General tab, default on) now applies the same way on every platform.
+Previously `IGVPreferences.getAntiAliasing()` returned false on Linux unless the user had set the preference
+explicitly, so Linux was effectively off by default while the Preferences window showed the box ticked.
+
+- The Linux special case came from commit `0ffbbf57a` (January 2019, issue #621): a CentOS 7 user found 2.4.16
+  slower than 2.3, and turning anti-aliasing off sped up their script by 70%.  The same commit restricted
+  anti-aliasing to text only; before it, graphics were anti-aliased too, the more likely cause of the slowdown.
+  The Linux default was never re-examined against text-only smoothing.  Nothing in the issue mentions remote X.
+- No detection of remote X displays was added.  It would be a heuristic (`DISPLAY`, `SSH_CONNECTION`) against a
+  performance problem that has not been confirmed with the current code, and running IGV over remote X is rare.
+  If a slowdown resurfaces on some Linux installs, the user can untick the preference.
+- The preference affects only text IGV draws itself (`RenderContext`, track names, ruler, cytoband and attribute
+  header panels, legend, color panel, heatmap scale dialog).  Several places turn anti-aliasing on unconditionally
+  (`SnapshotUtilities`, feature labels in `IGVFeatureRenderer`, `BaseRenderer`, `LoadingGlassPane`, the circular
+  view).
+- Java's default for custom-drawn text is not anti-aliased on Windows and Linux (from knowledge of Java 2D, not
+  run), while Swing components are smoothed using the desktop font settings.  On, therefore, is what matches the
+  rest of the UI.  On macOS text is always smoothed regardless of the hint (measured: identical output with the
+  hint unset, off and on), so the preference has no effect there.
+- Possible refinement, not done: apply the desktop's own text hints (`awt.font.desktophints`, for example LCD
+  sub-pixel smoothing) instead of the generic "on", so track text renders exactly like menu text.
+
+The remainder of this note is the survey of the old behavior, kept for reference.
+
+---
+
 **Font scaling (`SCALE_FONTS`): current state, for a future redesign**
 
 ***Background***

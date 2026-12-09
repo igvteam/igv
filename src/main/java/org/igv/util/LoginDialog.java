@@ -4,6 +4,8 @@
 
 package org.igv.util;
 
+import org.igv.ui.FontManager;
+
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
@@ -90,7 +92,7 @@ public class LoginDialog extends org.igv.ui.IGVDialog  {
 
                 //---- promptLabel ----
                 promptLabel.setText("Enter username and password to access this resource");
-                promptLabel.setFont(new Font("Arial", Font.PLAIN, 14));
+                promptLabel.setFont(FontManager.getFont(14));
                 contentPanel.add(promptLabel);
                 promptLabel.setBounds(5, 0, 395, 65);
                 contentPanel.add(passwordField);
@@ -98,7 +100,7 @@ public class LoginDialog extends org.igv.ui.IGVDialog  {
 
                 //---- label2 ----
                 label2.setText("Password:");
-                label2.setFont(new Font("Arial", Font.PLAIN, 14));
+                label2.setFont(FontManager.getFont(14));
                 contentPanel.add(label2);
                 label2.setBounds(new Rectangle(new Point(25, 123), label2.getPreferredSize()));
                 contentPanel.add(usernameField);
@@ -106,7 +108,7 @@ public class LoginDialog extends org.igv.ui.IGVDialog  {
 
                 //---- label1 ----
                 label1.setText("Username:");
-                label1.setFont(new Font("Arial", Font.PLAIN, 14));
+                label1.setFont(FontManager.getFont(14));
                 contentPanel.add(label1);
                 label1.setBounds(25, 72, 90, 28);
 

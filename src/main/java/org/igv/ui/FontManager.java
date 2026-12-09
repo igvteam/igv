@@ -7,7 +7,6 @@ import org.igv.prefs.PreferencesManager;
 import javax.swing.*;
 import java.awt.*;
 import java.util.Hashtable;
-import java.util.Set;
 
 import static org.igv.prefs.Constants.*;
 
@@ -17,9 +16,10 @@ import static org.igv.prefs.Constants.*;
 public class FontManager {
 
 
+    public static final int DEFAULT_SIZE = 10;
+
     private static Font defaultFont;
     static Hashtable<String, Font> fontCache = new Hashtable();
-    private static double scaleFactor = 1.0;
 
 
     public static Font getDefaultFont() {
@@ -29,33 +29,18 @@ public class FontManager {
         return defaultFont;
     }
 
-    static public Font getFont(int sz) {
-
-        final IGVPreferences prefManager = PreferencesManager.getPreferences();
-
-        int size = (int) (scaleFactor * sz);
-
-        String fontFamily = prefManager.get(DEFAULT_FONT_FAMILY);
-        int attribute = prefManager.getAsInt(DEFAULT_FONT_ATTRIBUTE);
-        String key = fontFamily + "_" + attribute + "_" + size;
-        Font font = fontCache.get(key);
-        if (font == null) {
-            font = new Font(fontFamily, attribute, size);
-            fontCache.put(key, font);
-        }
-        return font;
+    static public Font getFont(int size) {
+        return getFont(Font.PLAIN, size);
     }
 
-    static public Font getFont(int attribute, int sz) {
-
-        int size = (int) (scaleFactor * sz);
+    static public Font getFont(int attribute, int size) {
 
         final IGVPreferences prefManager = PreferencesManager.getPreferences();
-        String fontFamily = prefManager.get(DEFAULT_FONT_FAMILY);
+        String fontFamily = getFontFamily(prefManager);
         String key = fontFamily + "_" + attribute + "_" + size;
         Font font = fontCache.get(key);
         if (font == null) {
-            font = new Font(fontFamily, attribute, size);
+            font = createFont(fontFamily, attribute, size);
             fontCache.put(key, font);
         }
         return font;
@@ -63,45 +48,23 @@ public class FontManager {
 
     public static void updateDefaultFont() {
         final IGVPreferences prefManager = PreferencesManager.getPreferences();
-        String fontFamily = prefManager.get(DEFAULT_FONT_FAMILY);
-        int fontSize = prefManager.getAsInt(DEFAULT_FONT_SIZE);
-        int attribute = prefManager.getAsInt(DEFAULT_FONT_ATTRIBUTE);
-        defaultFont = new Font(fontFamily, attribute, fontSize);
+        String fontFamily = getFontFamily(prefManager);
+        defaultFont = createFont(fontFamily, Font.PLAIN, DEFAULT_SIZE);
     }
 
+    /**
+     * @return the DEFAULT_FONT_FAMILY preference if the user has set it, otherwise null => use the look and feel font
+     */
+    private static String getFontFamily(IGVPreferences prefManager) {
+        return prefManager.hasExplicitValue(DEFAULT_FONT_FAMILY) ? prefManager.get(DEFAULT_FONT_FAMILY) : null;
+    }
 
-    public static void updateSystemFontSize(int size) {
-
-        Set<Object> keySet = UIManager.getLookAndFeelDefaults().keySet();
-        Object[] keys = keySet.toArray(new Object[keySet.size()]);
-
-        for (Object key : keys) {
-            if (key != null && key.toString().toLowerCase().contains("font")) {
-                Font font = UIManager.getDefaults().getFont(key);
-                if (font != null) {
-                    font = font.deriveFont((float) size);
-                    UIManager.put(key, font);
-                }
-            }
+    private static Font createFont(String fontFamily, int attribute, int size) {
+        Font uiFont = fontFamily == null ? UIManager.getFont("Label.font") : null;
+        if (uiFont != null) {
+            return uiFont.deriveFont(attribute, (float) size);
         }
+        return new Font(fontFamily == null ? Font.SANS_SERIF : fontFamily, attribute, size);
     }
 
-    public static void scaleFontSize(double sf) {
-
-        scaleFactor = sf;
-
-        Set<Object> keySet = UIManager.getLookAndFeelDefaults().keySet();
-        Object[] keys = keySet.toArray(new Object[keySet.size()]);
-        for (Object key : keys) {
-            if (key != null && key.toString().toLowerCase().contains("font")) {
-                Font font = UIManager.getDefaults().getFont(key);
-                if (font != null) {
-                    int newSize = (int) (scaleFactor * font.getSize());
-                    font = font.deriveFont((float) newSize);
-                    UIManager.put(key, font);
-                }
-            }
-        }
-
-    }
 }

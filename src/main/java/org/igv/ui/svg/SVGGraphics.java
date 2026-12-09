@@ -1,5 +1,6 @@
 package org.igv.ui.svg;
 
+import org.igv.ui.FontManager;
 import org.igv.ui.color.ColorUtilities;
 
 import javax.swing.*;
@@ -69,7 +70,7 @@ public class SVGGraphics extends Graphics2D {
         component = new JPanel();
         stroke = new BasicStroke();
         color = Color.black;
-        font = new Font("Arial", Font.PLAIN, 12);
+        font = FontManager.getFont(12);
         fontMetrics = component.getFontMetrics(font);
         fontRenderContext = new FontRenderContext(null, true, false);
         translateX = 0;
@@ -87,7 +88,7 @@ public class SVGGraphics extends Graphics2D {
         outputStream.print("\" y=\"");
         outputStream.print(ty);
         outputStream.println("\"");
-        outputStream.print(" style=\"font-family: " + font.getName() + ";");
+        outputStream.print(" style=\"font-family: '" + font.getName() + "', sans-serif;");
         outputStream.print(" font-size:" + font.getSize() + ";");
 
         if (font.isBold()) {

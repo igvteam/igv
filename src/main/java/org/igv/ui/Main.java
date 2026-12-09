@@ -74,6 +74,8 @@ public class Main {
         }
         checkDotIgvDirectory();
 
+        initUIScale();
+
         HttpUtils.getInstance().updateProxySettings();
 
         htsjdk.tribble.util.ParsingUtils.setURLHelperFactory(IGVUrlHelperFactory.getInstance());
@@ -94,6 +96,17 @@ public class Main {
 
         UIUtilities.invokeOnEventThread(runnable);
 
+    }
+
+    /**
+     * Apply the UI_SCALE preference (Linux only, Windows and macOS use the system display scaling).  This must be
+     * done before any AWT graphics classes are loaded.  A value set on the command line takes precedence.
+     */
+    private static void initUIScale() {
+        final IGVPreferences prefs = PreferencesManager.getPreferences();
+        if (Globals.IS_LINUX && System.getProperty("sun.java2d.uiScale") == null && prefs.getAsInt(UI_SCALE) != 1) {
+            System.setProperty("sun.java2d.uiScale", prefs.get(UI_SCALE));
+        }
     }
 
     private static void setIgvDirectory(IGVArgs igvArgs) {
@@ -336,21 +349,6 @@ public class Main {
         } catch (Exception e) {
             log.error("Error setting look and feel", e);
         }
-
-        double resolutionScale = Toolkit.getDefaultToolkit().getScreenResolution() / Globals.DESIGN_DPI;
-        if (resolutionScale != 1.0) {
-            log.info("Resoluction scale = " + resolutionScale);
-        }
-
-        final IGVPreferences prefMgr = PreferencesManager.getPreferences();
-        if (prefMgr.getAsBoolean(SCALE_FONTS)) {
-            float scaleFactor = prefMgr.getAsFloat(FONT_SCALE_FACTOR);
-            FontManager.scaleFontSize(scaleFactor);
-        } else if (prefMgr.hasExplicitValue(DEFAULT_FONT_SIZE)) {
-            int fs = prefMgr.getAsInt(DEFAULT_FONT_SIZE);
-            FontManager.updateSystemFontSize(fs);
-        }
-
 
         if (Globals.IS_LINUX) {
             try {
