@@ -4,6 +4,8 @@
 
 package org.igv.ui.util;
 
+import org.igv.ui.FontManager;
+
 import java.awt.*;
 import java.awt.event.*;
 import java.util.Arrays;
@@ -172,7 +174,7 @@ public class SimpleFormDialog extends org.igv.ui.IGVDialog  {
                 panel1.setLayout(new BorderLayout());
 
                 //---- promptLabel ----
-                promptLabel.setFont(new Font("Lucida Grande", Font.BOLD, 13));
+                promptLabel.setFont(FontManager.getFont(Font.BOLD, 13));
                 panel1.add(promptLabel, BorderLayout.CENTER);
             }
             dialogPane.add(panel1, BorderLayout.NORTH);

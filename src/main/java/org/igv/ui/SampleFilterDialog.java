@@ -314,7 +314,7 @@ public class SampleFilterDialog extends JDialog {
          add(valueTextField);
 
          removeButton = new JButton("-");
-         removeButton.setFont(new Font("Arial", 0, 14));
+         removeButton.setFont(FontManager.getFont(14));
          removeButton.setContentAreaFilled(false);
          removeButton.setHorizontalTextPosition(SwingConstants.CENTER);
          removeButton.setPreferredSize(new Dimension(45, 27));

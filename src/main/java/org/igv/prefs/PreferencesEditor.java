@@ -4,6 +4,7 @@ import org.igv.logging.*;
 import org.igv.DirectoryManager;
 import org.igv.Globals;
 import org.igv.oauth.OAuthUtils;
+import org.igv.ui.FontManager;
 import org.igv.ui.IGV;
 import org.igv.ui.color.ColorSwatch;
 import org.igv.ui.color.ColorUtilities;
@@ -31,7 +32,7 @@ public class PreferencesEditor {
 
     private static Logger log = LogManager.getLogger(PreferencesEditor.class);
 
-    private static final Font labelFont = new Font("Lucida Grande", Font.BOLD, 14);
+    private static final Font labelFont = FontManager.getFont(Font.BOLD, 14);
 
     public static void main(String[] args) throws IOException {
         open(null);

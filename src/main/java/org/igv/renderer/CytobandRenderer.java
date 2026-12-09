@@ -32,7 +32,6 @@ public class CytobandRenderer {
     static final public int LABEL_OFFSET = 25;
     private int fontHeight = 10;
     private int bandHeight = 10;
-    private String fontFamilyName = "Lucida Sans";
 
     private static Map<Integer, Color> stainColors = new HashMap<Integer, Color>();
 
@@ -55,8 +54,7 @@ public class CytobandRenderer {
             Graphics g = g2D.create();
             try {
 
-                FontManager.getFont(fontHeight);
-                g.setFont(new Font(fontFamilyName, Font.BOLD, fontHeight));
+                g.setFont(FontManager.getFont(Font.BOLD, fontHeight));
 
                 // If we are in the process of exporting to an image file
                 // we need to write out the cytoband locus on the image
@@ -92,8 +90,7 @@ public class CytobandRenderer {
             Graphics g = g2D.create();
             try {
 
-                FontManager.getFont(fontHeight);
-                g.setFont(new Font(fontFamilyName, Font.BOLD, fontHeight));
+                g.setFont(FontManager.getFont(Font.BOLD, fontHeight));
                 Rectangle cytoRect = new Rectangle(0, 0, graphicRect.width, 10);
 
                 double start = frame.getOrigin();

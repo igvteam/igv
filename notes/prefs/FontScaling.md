@@ -19,6 +19,10 @@ only, applied as the `sun.java2d.uiScale` system property, so the whole UI scale
 - The default font size is now the constant `FontManager.DEFAULT_SIZE` (10).  Sessions saved by a user with a
   non-default `DEFAULT_FONT_SIZE` omitted `fontSize` for tracks at that size; those tracks now open at 10.
 
+- `DEFAULT_FONT_FAMILY` is hidden (no row in the Preferences window).  `FontManager` uses it only when the user
+  has set it explicitly; otherwise IGV-drawn text is derived from the look and feel font (`Label.font`), so it
+  matches the rest of the UI.
+
 The remainder of this note is the survey of the old behavior, kept for reference.
 
 ---
