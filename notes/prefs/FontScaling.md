@@ -23,6 +23,40 @@ only, applied as the `sun.java2d.uiScale` system property, so the whole UI scale
   has set it explicitly; otherwise IGV-drawn text is derived from the look and feel font (`Label.font`), so it
   matches the rest of the UI.
 
+- `DEFAULT_FONT_ATTRIBUTE` (hidden, font style for fonts requested by size only) is removed.  Nothing in the
+  application set it; `FontManager.getFont(size)` is now always plain.  `FontChooser2`, apparently its intended
+  editor and not referenced anywhere, is deleted.
+- Hardcoded `new Font(...)` calls now go through `FontManager`, at their original size and style: section labels
+  in `PreferencesEditor`, `VersionUpdateDialog`, `SimpleFormDialog`, `LoginDialog`, the remove button in
+  `SampleFilterDialog`, the band labels in `CytobandRenderer`, and the initial font in `SVGGraphics`.
+- SVG export: `SVGGraphics` writes the font name as `font-family`.  That used to be Arial, available nearly
+  everywhere; it is now the theme font, which another platform may lack.  The name is therefore quoted and
+  followed by a generic fallback, `font-family: '<name>', sans-serif`.
+
+***Anti-aliasing (`ENABLE_ANTIALIASING`)***
+
+The preference ("Enable anti-aliasing", General tab, default on) now applies the same way on every platform.
+Previously `IGVPreferences.getAntiAliasing()` returned false on Linux unless the user had set the preference
+explicitly, so Linux was effectively off by default while the Preferences window showed the box ticked.
+
+- The Linux special case came from commit `0ffbbf57a` (January 2019, issue #621): a CentOS 7 user found 2.4.16
+  slower than 2.3, and turning anti-aliasing off sped up their script by 70%.  The same commit restricted
+  anti-aliasing to text only; before it, graphics were anti-aliased too, the more likely cause of the slowdown.
+  The Linux default was never re-examined against text-only smoothing.  Nothing in the issue mentions remote X.
+- No detection of remote X displays was added.  It would be a heuristic (`DISPLAY`, `SSH_CONNECTION`) against a
+  performance problem that has not been confirmed with the current code, and running IGV over remote X is rare.
+  If a slowdown resurfaces on some Linux installs, the user can untick the preference.
+- The preference affects only text IGV draws itself (`RenderContext`, track names, ruler, cytoband and attribute
+  header panels, legend, color panel, heatmap scale dialog).  Several places turn anti-aliasing on unconditionally
+  (`SnapshotUtilities`, feature labels in `IGVFeatureRenderer`, `BaseRenderer`, `LoadingGlassPane`, the circular
+  view).
+- Java's default for custom-drawn text is not anti-aliased on Windows and Linux (from knowledge of Java 2D, not
+  run), while Swing components are smoothed using the desktop font settings.  On, therefore, is what matches the
+  rest of the UI.  On macOS text is always smoothed regardless of the hint (measured: identical output with the
+  hint unset, off and on), so the preference has no effect there.
+- Possible refinement, not done: apply the desktop's own text hints (`awt.font.desktophints`, for example LCD
+  sub-pixel smoothing) instead of the generic "on", so track text renders exactly like menu text.
+
 The remainder of this note is the survey of the old behavior, kept for reference.
 
 ---
