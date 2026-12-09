@@ -41,6 +41,7 @@ public class AlignmentDataManager implements IGVEventObserver {
     private ChromAliasManager chromAliasManager;
     private final AlignmentReader reader;
     private AlignmentTrack alignmentTrack;
+    private int visibilityWindow = -1;
     private CoverageTrack coverageTrack;
     private Set<Track> subscribedTracks;
     private List<AlignmentInterval> intervalCache;
@@ -147,7 +148,17 @@ public class AlignmentDataManager implements IGVEventObserver {
     }
 
     public double getVisibilityWindow() {
+        if (visibilityWindow > 0) {
+            return visibilityWindow;
+        }
         return getPreferences().getAsFloat(SAM_MAX_VISIBLE_RANGE) * 1000;
+    }
+
+    /**
+     * Set a track specific visibility window in base pairs.  Values <= 0 indicate the preference should be used.
+     */
+    public void setVisibilityWindow(int visibilityWindow) {
+        this.visibilityWindow = visibilityWindow;
     }
 
 

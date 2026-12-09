@@ -534,6 +534,12 @@ public class AlignmentTrack extends AbstractTrack implements IGVEventObserver {
         return (int) dataManager.getVisibilityWindow();
     }
 
+    @Override
+    public void setVisibilityWindow(int i) {
+        super.setVisibilityWindow(i);
+        dataManager.setVisibilityWindow(i);
+    }
+
 
     /**
      * Draw that portion of the alignments track overlapping visibleRect.  This is the subset of the track visible
@@ -1135,6 +1141,7 @@ public class AlignmentTrack extends AbstractTrack implements IGVEventObserver {
     @Override
     public void unmarshalJSON(JSONObject jsonObject) {
         super.unmarshalJSON(jsonObject);
+        dataManager.setVisibilityWindow(visibilityWindow);
 
         if (jsonObject.has("experimentType")) {
             experimentType = ExperimentType.valueOf(jsonObject.getString("experimentType"));

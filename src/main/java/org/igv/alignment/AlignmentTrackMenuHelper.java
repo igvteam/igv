@@ -99,6 +99,17 @@ class AlignmentTrackMenuHelper {
         });
         items.add(displayAllItem);
 
+        JMenuItem visibilityWindowItem = new JMenuItem("Set Visibility Window...");
+        visibilityWindowItem.addActionListener(ae -> {
+            Double value = TrackMenuUtils.getDoubleInput("Enter visibility window in kilo-bases.  To use the preference value enter zero.",
+                    alignmentTrack.getVisibilityWindow() / 1000.0);
+            if (value != null) {
+                alignmentTrack.setVisibilityWindow(value > 0 ? (int) (value * 1000) : -1);
+                IGV.getInstance().repaint();
+            }
+        });
+        items.add(visibilityWindowItem);
+
         items.add(new JSeparator());
 
         // Experiment type  (RNA, THIRD GEN, OTHER)
