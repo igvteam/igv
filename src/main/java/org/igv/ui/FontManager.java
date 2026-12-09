@@ -4,10 +4,8 @@ package org.igv.ui;
 import org.igv.prefs.IGVPreferences;
 import org.igv.prefs.PreferencesManager;
 
-import javax.swing.*;
 import java.awt.*;
 import java.util.Hashtable;
-import java.util.Set;
 
 import static org.igv.prefs.Constants.*;
 
@@ -17,9 +15,10 @@ import static org.igv.prefs.Constants.*;
 public class FontManager {
 
 
+    public static final int DEFAULT_SIZE = 10;
+
     private static Font defaultFont;
     static Hashtable<String, Font> fontCache = new Hashtable();
-    private static double scaleFactor = 1.0;
 
 
     public static Font getDefaultFont() {
@@ -29,11 +28,9 @@ public class FontManager {
         return defaultFont;
     }
 
-    static public Font getFont(int sz) {
+    static public Font getFont(int size) {
 
         final IGVPreferences prefManager = PreferencesManager.getPreferences();
-
-        int size = (int) (scaleFactor * sz);
 
         String fontFamily = prefManager.get(DEFAULT_FONT_FAMILY);
         int attribute = prefManager.getAsInt(DEFAULT_FONT_ATTRIBUTE);
@@ -46,9 +43,7 @@ public class FontManager {
         return font;
     }
 
-    static public Font getFont(int attribute, int sz) {
-
-        int size = (int) (scaleFactor * sz);
+    static public Font getFont(int attribute, int size) {
 
         final IGVPreferences prefManager = PreferencesManager.getPreferences();
         String fontFamily = prefManager.get(DEFAULT_FONT_FAMILY);
@@ -64,44 +59,8 @@ public class FontManager {
     public static void updateDefaultFont() {
         final IGVPreferences prefManager = PreferencesManager.getPreferences();
         String fontFamily = prefManager.get(DEFAULT_FONT_FAMILY);
-        int fontSize = prefManager.getAsInt(DEFAULT_FONT_SIZE);
         int attribute = prefManager.getAsInt(DEFAULT_FONT_ATTRIBUTE);
-        defaultFont = new Font(fontFamily, attribute, fontSize);
+        defaultFont = new Font(fontFamily, attribute, DEFAULT_SIZE);
     }
 
-
-    public static void updateSystemFontSize(int size) {
-
-        Set<Object> keySet = UIManager.getLookAndFeelDefaults().keySet();
-        Object[] keys = keySet.toArray(new Object[keySet.size()]);
-
-        for (Object key : keys) {
-            if (key != null && key.toString().toLowerCase().contains("font")) {
-                Font font = UIManager.getDefaults().getFont(key);
-                if (font != null) {
-                    font = font.deriveFont((float) size);
-                    UIManager.put(key, font);
-                }
-            }
-        }
-    }
-
-    public static void scaleFontSize(double sf) {
-
-        scaleFactor = sf;
-
-        Set<Object> keySet = UIManager.getLookAndFeelDefaults().keySet();
-        Object[] keys = keySet.toArray(new Object[keySet.size()]);
-        for (Object key : keys) {
-            if (key != null && key.toString().toLowerCase().contains("font")) {
-                Font font = UIManager.getDefaults().getFont(key);
-                if (font != null) {
-                    int newSize = (int) (scaleFactor * font.getSize());
-                    font = font.deriveFont((float) newSize);
-                    UIManager.put(key, font);
-                }
-            }
-        }
-
-    }
 }

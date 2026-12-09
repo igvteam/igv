@@ -7,7 +7,7 @@
 #file.  For more info, see the README at 
 #https://raw.githubusercontent.com/igvteam/igv/master/scripts/readme.txt 
 #Add the flag -Ddevelopment = true to use features still in development
-#Add the flag -Dsun.java2d.uiScale=2 for HiDPI displays
+#Add the flag -Dsun.java2d.uiScale=2 for HiDPI displays, or set the UI scale factor preference
 prefix="$(cd "$(dirname "$0")" && pwd)"
 
 # Check whether or not to use the bundled JDK

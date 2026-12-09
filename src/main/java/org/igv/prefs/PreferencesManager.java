@@ -9,7 +9,6 @@ import org.igv.logging.LogManager;
 import org.igv.logging.Logger;
 import org.igv.util.ParsingUtils;
 
-import java.awt.*;
 import java.io.*;
 import java.util.*;
 import java.util.List;
@@ -67,18 +66,6 @@ public class PreferencesManager implements IGVEventObserver {
             Map<String, Map<String, String>> defaultPreferences = new HashMap<>();
 
             Map<String, String> nullCategory = loadDefaults23();
-
-            // Special override -- maintains backward compatibility
-            if (!nullCategory.containsKey("FONT_SCALE_FACTOR") || nullCategory.get("FONT_SCALE_FACTOR").equals("1")) {
-                try {
-                    double resolutionScale = Math.max(1, Toolkit.getDefaultToolkit().getScreenResolution() / ((double) Globals.DESIGN_DPI));
-                    nullCategory.put(FONT_SCALE_FACTOR, String.valueOf((float) resolutionScale));
-                } catch (HeadlessException e) {
-                    // Ignore -- this is expected
-                } catch (Exception e) {
-                    log.error("Error overriding font scale factor", e);
-                }
-            }
 
             defaultPreferences.put(NULL_CATEGORY, nullCategory);
             defaultPreferences.put(RNA, new HashMap<>());

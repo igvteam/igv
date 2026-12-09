@@ -1,3 +1,28 @@
+**Font scaling replaced by `UI_SCALE` (2026-12-08)**
+
+`SCALE_FONTS`, `FONT_SCALE_FACTOR` and `DEFAULT_FONT_SIZE` are dropped.  They are no longer read, and there is no
+conversion or notice; any values left in a user's preferences file are ignored (and still work if the user rolls
+back to IGV 2.X).  A single preference, `UI_SCALE` (integer, default 1), is read once in `Main.main` and, on Linux
+only, applied as the `sun.java2d.uiScale` system property, so the whole UI scales rather than just fonts.
+
+- Linux only.  On Windows and macOS Java follows the system display scaling, which is the way to enlarge the UI
+  there.
+- The property is read in the static initializer of `SunGraphicsEnvironment`, so it has to be set before any AWT
+  graphics class loads.  Preferences are therefore loaded without touching AWT (the old DPI-derived default for
+  `FONT_SCALE_FACTOR` in `PreferencesManager.init` is gone).
+- A value of 1 means "leave Java alone"; the property is only set for other values.
+- The scale is absolute: it replaces the scale Java detects from the desktop rather than multiplying it.  Java on
+  Linux normally detects 1, so this only matters with `GDK_SCALE` or GNOME integer scaling.  Accepted.
+- A `-Dsun.java2d.uiScale` on the command line or in `java_arguments` takes precedence (on any platform).
+- Integer, because the stock JDK 21 on Linux truncates the property to an integer
+  (`X11GraphicsDevice.initScaleFactor`).
+- The default font size is now the constant `FontManager.DEFAULT_SIZE` (10).  Sessions saved by a user with a
+  non-default `DEFAULT_FONT_SIZE` omitted `fontSize` for tracks at that size; those tracks now open at 10.
+
+The remainder of this note is the survey of the old behavior, kept for reference.
+
+---
+
 **Font scaling (`SCALE_FONTS`): current state, for a future redesign**
 
 ***Background***
