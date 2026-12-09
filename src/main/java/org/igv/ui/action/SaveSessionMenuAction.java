@@ -66,7 +66,7 @@ public class SaveSessionMenuAction extends MenuAction {
         // Convert xml session paths to json. IGV does not export XML sessions post release 3.0
         String filePath = sessionFile.getAbsolutePath();
         if (filePath.endsWith(".xml")) {
-            filePath = filePath.substring(0, filePath.length() - 4) + ".json";
+            sessionFile = new File(filePath.substring(0, filePath.length() - 4) + ".json");
         } else if (!filePath.toLowerCase().endsWith(".json")) {
             sessionFile = new File(filePath + ".json");
         }
