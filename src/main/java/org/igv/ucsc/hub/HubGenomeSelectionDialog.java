@@ -138,11 +138,11 @@ public class HubGenomeSelectionDialog extends JDialog {
      */
     public static GenomeListItem selectGenomeToSwitchTo(Frame owner, List<GenomeListItem> hubGenomes, GenomeListItem current) {
         String message = current == null ?
-                "The current genome is not referenced by this hub.  Select one of the genomes below to " +
+                "The current genome is not referenced by this hub.\n" + "Select one of the genomes below to " +
                         "switch genomes, or click cancel to remain on the current genome.\n" +
                         "Switching genomes will clear the currently loaded tracks." :
-                "This hub references multiple genomes.  Select the genome to load tracks for, or click cancel to " +
-                        "remain on the current genome.\n" +
+                "This hub references multiple genomes.\n" +
+                        "Select the genome to load tracks for, or click cancel to remain on the current genome.\n" +
                         "Selecting a genome other than the current one will switch genomes and clear the " +
                         "currently loaded tracks.";
         // Options carry their genome, so genomes with the same name remain distinct choices
