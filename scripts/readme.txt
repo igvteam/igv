@@ -49,9 +49,7 @@ for more information on the Java 21 command line, and
 in particular for specifics of the "java_arguments" file format.
 
 HiDPI displays are supported natively by Java on Mac and Windows.  On Linux, if IGV is not scaled
-correctly, set the "UI scale factor" preference (General tab of the Preferences window) and restart,
-or add a scaling factor to the java_arguments file.  A value in the java_arguments file takes
-precedence over the preference.  For example, for 2x scaling add
+correctly, add a scaling factor to the java_arguments file.  For example, for 2x scaling add
 
    -Dsun.java2d.uiScale=2
 

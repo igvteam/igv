@@ -30,18 +30,7 @@ public class FontManager {
     }
 
     static public Font getFont(int size) {
-
-        final IGVPreferences prefManager = PreferencesManager.getPreferences();
-
-        String fontFamily = getFontFamily(prefManager);
-        int attribute = prefManager.getAsInt(DEFAULT_FONT_ATTRIBUTE);
-        String key = fontFamily + "_" + attribute + "_" + size;
-        Font font = fontCache.get(key);
-        if (font == null) {
-            font = createFont(fontFamily, attribute, size);
-            fontCache.put(key, font);
-        }
-        return font;
+        return getFont(Font.PLAIN, size);
     }
 
     static public Font getFont(int attribute, int size) {
@@ -60,8 +49,7 @@ public class FontManager {
     public static void updateDefaultFont() {
         final IGVPreferences prefManager = PreferencesManager.getPreferences();
         String fontFamily = getFontFamily(prefManager);
-        int attribute = prefManager.getAsInt(DEFAULT_FONT_ATTRIBUTE);
-        defaultFont = createFont(fontFamily, attribute, DEFAULT_SIZE);
+        defaultFont = createFont(fontFamily, Font.PLAIN, DEFAULT_SIZE);
     }
 
     /**

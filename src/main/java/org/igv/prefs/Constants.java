@@ -20,7 +20,6 @@ final public class Constants {
     public static final String TOOLTIP_RESHOW_DELAY = "TOOLTIP.RESHOW_DELAY";
     public static final String TOOLTIP_DISMISS_DELAY = "TOOLTIP.DISMISS_DELAY";
     public static final String DEFAULT_FONT_FAMILY = "DEFAULT_FONT_FAMILY";
-    public static final String DEFAULT_FONT_ATTRIBUTE = "DEFAULT_FONT_ATTRIBUTE";
     public static final String ENABLE_ANTIALISING = "ENABLE_ANTIALIASING";
     public static final String UI_SCALE = "UI_SCALE";
     public static final String NAME_PANEL_WIDTH = "NAME_PANEL_WIDTH";
