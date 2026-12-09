@@ -52,8 +52,16 @@ public class SaveSessionMenuAction extends MenuAction {
         // If the filepath is null or the file is in the autosave dir, use the default session file name
         String initFile = currentSessionFilePath == null || parentDir.equals(DirectoryManager.getAutosaveDirectory()) ?
                 UIConstants.DEFAULT_SESSION_FILE : currentSessionFilePath;
+        // Default to the directory of the current session, if any, otherwise the last directory used
+        File initDir = initFile == currentSessionFilePath && parentDir.isDirectory() ? parentDir :
+                PreferencesManager.getPreferences().getLastTrackDirectory();
+
+        // IGV does not export XML sessions post release 3.0, suggest a json file name
+        if (initFile.endsWith(".xml")) {
+            initFile = initFile.substring(0, initFile.length() - 4) + ".json";
+        }
         sessionFile = FileDialogUtils.chooseFile("Save Session",
-                PreferencesManager.getPreferences().getLastTrackDirectory(),
+                initDir,
                 new File(initFile),
                 FileDialogUtils.SAVE);
 
