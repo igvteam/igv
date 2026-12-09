@@ -49,7 +49,17 @@ public class SearchCommandTest extends AbstractHeadlessTest {
     }
 
     @Test
-    public void testChromoWithColon() throws Exception {
+    public void testLocusWithEnDash() throws Exception {
+        SearchCommand cmd = new SearchCommand(null, "chr1:10,465–390,835", genome);
+        SearchCommand.SearchResult result = cmd.runSearch(cmd.searchString).get(0);
+        assertEquals(SearchCommand.ResultType.LOCUS, result.type);
+        assertEquals("chr1", result.chr);
+        assertEquals(10464, result.getStart());
+        assertEquals(390835, result.getEnd());
+    }
+
+    @Test
+    public void testChromoWithColon()throws Exception {
 
 
         String [] chrNames = {"chr10", "chr1", "chr20"};
