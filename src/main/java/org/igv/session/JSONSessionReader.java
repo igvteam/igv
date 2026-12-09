@@ -87,6 +87,14 @@ public class JSONSessionReader implements SessionReader {
 
         } else if (jsonObject.has("reference")) {
             JSONObject genomeJson = jsonObject.getJSONObject("reference");
+            // Paths in the reference, and in its tracks, might be relative to the session file
+            resolvePaths(genomeJson);
+            JSONArray genomeJsonTracks = genomeJson.optJSONArray("tracks");
+            if (genomeJsonTracks != null) {
+                for (int i = 0; i < genomeJsonTracks.length(); i++) {
+                    resolvePaths(genomeJsonTracks.getJSONObject(i));
+                }
+            }
             GenomeConfig genomeConfig = GenomeConfig.getGenomeConfig(genomeJson);
             Genome newGenome = new Genome(genomeConfig);
             if (IGV.hasInstance()) {
@@ -620,6 +628,17 @@ public class JSONSessionReader implements SessionReader {
             locator.setLinkURL(resolvePath(linkURL));
         }
         return locator;
+    }
+
+    /**
+     * Resolve the "url" and "...URL" properties of the reference, or of one of its tracks, in place.
+     */
+    private void resolvePaths(JSONObject json) {
+        for (String key : new ArrayList<>(json.keySet())) {
+            if ((key.equals("url") || key.endsWith("URL")) && json.get(key) instanceof String) {
+                json.put(key, resolvePath(json.getString(key)));
+            }
+        }
     }
 
     /**

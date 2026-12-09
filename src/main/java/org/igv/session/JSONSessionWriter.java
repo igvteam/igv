@@ -131,6 +131,10 @@ public class JSONSessionWriter {
                     genomeAnnotations.put(track, trackJson);
                 }
             }
+            relativizeURLs(genomeJson);
+            for (int i = 0; i < referenceTracks.length(); i++) {
+                relativizeURLs(referenceTracks.getJSONObject(i));
+            }
             if (referenceTracks.length() > 0) {
                 genomeJson.put("tracks", referenceTracks);
             }
@@ -291,6 +295,18 @@ public class JSONSessionWriter {
         if (memberTracks != null) {
             for (int i = 0; i < memberTracks.length(); i++) {
                 relativizePaths(memberTracks.getJSONObject(i));
+            }
+        }
+    }
+
+    /**
+     * Convert the local file paths in the "url" and "...URL" properties of the reference, or of one of its tracks,
+     * to paths relative to the session file.
+     */
+    private void relativizeURLs(JSONObject json) {
+        for (String key : new ArrayList<>(json.keySet())) {
+            if ((key.equals("url") || key.endsWith("URL")) && json.get(key) instanceof String) {
+                json.put(key, relativePath(json.getString(key)));
             }
         }
     }
