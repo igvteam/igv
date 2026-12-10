@@ -137,6 +137,18 @@ public class JsonGenomeLoader extends GenomeLoader {
         if (config.infoURL != null) {
             config.infoURL = FileUtils.getAbsolutePath(config.infoURL, genomePath);
         }
+        if (config.compressedIndexURL != null) {
+            config.compressedIndexURL = FileUtils.getAbsolutePath(config.compressedIndexURL, genomePath);
+        }
+        if (config.maneBbURL != null) {
+            config.maneBbURL = FileUtils.getAbsolutePath(config.maneBbURL, genomePath);
+        }
+        if (config.maneTrixURL != null) {
+            config.maneTrixURL = FileUtils.getAbsolutePath(config.maneTrixURL, genomePath);
+        }
+        if (config.rsdbURL != null) {
+            config.rsdbURL = FileUtils.getAbsolutePath(config.rsdbURL, genomePath);
+        }
 
         List<TrackConfig> trackConfigs = config.getTrackConfigs();
         if (trackConfigs != null) {
