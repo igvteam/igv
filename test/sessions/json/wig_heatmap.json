@@ -48,7 +48,7 @@
       "https://raw.githubusercontent.com/igvteam/igv-data/refs/heads/main/genomes/hubs/hg19/hub_tutorials.txt"
     ],
     "twoBitURL": "https://igv.org/genomes/data/hg19/hg19.2bit",
-    "aliasURL": "https://igv.org/genomes/data/hg19/hg19_alias.tab",
+    "aliasURL": "https://raw.githubusercontent.com/igvteam/igv-data/refs/heads/main/data/hg19/hg19_alias.tab",
     "name": "Human (GRCh37/hg19)",
     "cytobandURL": "https://igv.org/genomes/data/hg19/cytoBand.txt.gz",
     "id": "hg19"

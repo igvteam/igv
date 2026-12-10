@@ -5,7 +5,7 @@
         <Resource name="ENCFF767XLF.bigWig" path="https://www.encodeproject.org/files/ENCFF767XLF/@@download/ENCFF767XLF.bigWig" type="bigwig"/>
     </Resources>
     <Panel height="104" name="DataPanel" width="1133">
-        <Track attributeKey="Refseq Genes" clazz="org.igv.track.FeatureTrack" colorScale="ContinuousColorScale;0.0;1037.0;255,255,255;0,0,178" fontSize="10" groupByStrand="false" id="https://s3.amazonaws.com/igv.org.genomes/hg38/ncbiRefSeq.txt.gz" name="Refseq Genes" visible="true"/>
+        <Track attributeKey="Refseq Genes" clazz="org.igv.track.FeatureTrack" colorScale="ContinuousColorScale;0.0;1037.0;255,255,255;0,0,178" fontSize="10" groupByStrand="false" id="https://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/ncbiRefSeq.txt.gz" name="Refseq Genes" visible="true"/>
         <Track attributeKey="ENCFF767XLF.bigWig" autoScale="true" clazz="org.igv.track.DataSourceTrack" color="0,150,0" fontSize="10" id="https://www.encodeproject.org/files/ENCFF767XLF/@@download/ENCFF767XLF.bigWig" name="ChIP H3k4ME3" renderer="BAR_CHART" visible="true" windowFunction="mean">
             <DataRange baseline="0.0" drawBaseline="true" flipAxis="false" maximum="289.4818" minimum="0.0" type="LINEAR"/>
         </Track>

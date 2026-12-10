@@ -14,7 +14,7 @@
     </Panel>
     <Panel height="192" name="FeaturePanel" width="1460">
         <Track attributeKey="Reference sequence" clazz="org.igv.track.SequenceTrack" fontSize="10" id="Reference sequence" name="Reference sequence" sequenceTranslationStrandValue="POSITIVE" shouldShowTranslation="false" visible="true"/>
-        <Track attributeKey="Refseq Genes" clazz="org.igv.track.FeatureTrack" fontSize="10" groupByStrand="false" id="https://s3.amazonaws.com/igv.org.genomes/hg19/ncbiRefSeq.sorted.txt.gz" name="Refseq Genes" visible="true"/>
+        <Track attributeKey="Refseq Genes" clazz="org.igv.track.FeatureTrack" fontSize="10" groupByStrand="false" id="https://igv.org/genomes/data/hg19/ncbiRefSeq.txt.gz" name="Refseq Genes" visible="true"/>
     </Panel>
     <PanelLayout dividerFractions="0.008670520231213872,0.7153179190751445"/>
     <HiddenAttributes>

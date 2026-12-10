@@ -1,0 +1,377 @@
+{
+  "reference": {
+    "chromSizesURL": "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/bigZips/hg19.chrom.sizes",
+    "maneBbURL": "https://igv.org/genomes/data/hg19/ncbiRefSeqSelect.bb",
+    "indexURL": "https://igv.org/genomes/data/hg19/hg19.fasta.fai",
+    "fastaURL": "https://igv.org/genomes/data/hg19/hg19.fasta",
+    "wholeGenomeView": true,
+    "chromosomeOrder": [
+      "chr1",
+      "chr2",
+      "chr3",
+      "chr4",
+      "chr5",
+      "chr6",
+      "chr7",
+      "chr8",
+      "chr9",
+      "chr10",
+      "chr11",
+      "chr12",
+      "chr13",
+      "chr14",
+      "chr15",
+      "chr16",
+      "chr17",
+      "chr18",
+      "chr19",
+      "chr20",
+      "chr21",
+      "chr22",
+      "chrX",
+      "chrY"
+    ],
+    "tracks": [{
+      "indexed": false,
+      "name": "Refseq All",
+      "format": "refgene",
+      "html": "https://www.ncbi.nlm.nih.gov/refseq/",
+      "id": "91a06840",
+      "type": "annotation",
+      "panel": "FeaturePanel",
+      "url": "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/database/ncbiRefSeq.txt.gz",
+      "order": 20,
+      "rowHeight": 35
+    }],
+    "hubs": [
+      "https://raw.githubusercontent.com/igvteam/igv-data/refs/heads/main/genomes/hubs/hg19/hub.txt",
+      "https://raw.githubusercontent.com/igvteam/igv-data/refs/heads/main/genomes/hubs/hg19/hub_1kg.txt",
+      "https://raw.githubusercontent.com/igvteam/igv-data/refs/heads/main/genomes/hubs/hg19/hub_tutorials.txt"
+    ],
+    "twoBitURL": "https://igv.org/genomes/data/hg19/hg19.2bit",
+    "aliasURL": "https://raw.githubusercontent.com/igvteam/igv-data/refs/heads/main/data/hg19/hg19_alias.tab",
+    "name": "Human (GRCh37/hg19)",
+    "cytobandURL": "https://igv.org/genomes/data/hg19/cytoBand.txt.gz",
+    "id": "hg19"
+  },
+  "urlsRelativeToSession": true,
+  "locus": "chr8:128748298-128749361",
+  "tracks": [
+    {
+      "name": "DataPanel",
+      "type": "panel",
+      "tracks": [],
+      "height": 0
+    },
+    {
+      "name": "Panel1",
+      "type": "panel",
+      "tracks": [
+        {
+          "flipAxis": false,
+          "drawBaseline": true,
+          "max": 231,
+          "format": "bam",
+          "mid": 0,
+          "type": "coverage",
+          "autoscale": true,
+          "url": "http://1000genomes.s3.amazonaws.com/phase3/data/HG01882/exome_alignment/HG01882.mapped.ILLUMINA.bwa.ACB.exome.20121211.bam",
+          "logScale": false,
+          "min": 0,
+          "name": "HG01882 exome Coverage",
+          "id": "5700a451",
+          "alleleFreqThreshold": 0.2,
+          "order": 2
+        },
+        {
+          "visible": false,
+          "format": "bam",
+          "name": "HG01882 exome Junctions",
+          "id": "4b788a24",
+          "type": "junction",
+          "autoscale": true,
+          "maxdepth": 50,
+          "url": "http://1000genomes.s3.amazonaws.com/phase3/data/HG01882/exome_alignment/HG01882.mapped.ILLUMINA.bwa.ACB.exome.20121211.bam",
+          "order": 3,
+          "height": 60,
+          "rowHeight": 35
+        },
+        {
+          "color": "185,185,185",
+          "duplicatesOption": "FILTER",
+          "format": "bam",
+          "name": "HG01882 exome",
+          "id": "77181d9d",
+          "type": "alignment",
+          "url": "http://1000genomes.s3.amazonaws.com/phase3/data/HG01882/exome_alignment/HG01882.mapped.ILLUMINA.bwa.ACB.exome.20121211.bam",
+          "displayMode": "EXPANDED",
+          "experimentType": "OTHER",
+          "order": 4,
+          "height": 300,
+          "rowHeight": 14
+        }
+      ],
+      "height": 35
+    },
+    {
+      "name": "Panel2",
+      "type": "panel",
+      "tracks": [
+        {
+          "flipAxis": false,
+          "drawBaseline": true,
+          "max": 86,
+          "format": "bam",
+          "mid": 0,
+          "type": "coverage",
+          "autoscale": true,
+          "url": "http://1000genomes.s3.amazonaws.com/phase3/data/HG01885/exome_alignment/HG01885.mapped.ILLUMINA.bwa.ACB.exome.20120522.bam",
+          "logScale": false,
+          "min": 0,
+          "name": "HG01885 exome Coverage",
+          "id": "aae3fbc7",
+          "alleleFreqThreshold": 0.2,
+          "order": 5
+        },
+        {
+          "visible": false,
+          "format": "bam",
+          "name": "HG01885 exome Junctions",
+          "id": "94263e4c",
+          "type": "junction",
+          "autoscale": true,
+          "maxdepth": 50,
+          "url": "http://1000genomes.s3.amazonaws.com/phase3/data/HG01885/exome_alignment/HG01885.mapped.ILLUMINA.bwa.ACB.exome.20120522.bam",
+          "order": 6,
+          "height": 60,
+          "rowHeight": 35
+        },
+        {
+          "color": "185,185,185",
+          "duplicatesOption": "FILTER",
+          "format": "bam",
+          "name": "HG01885 exome",
+          "id": "fe6ec5d6",
+          "type": "alignment",
+          "url": "http://1000genomes.s3.amazonaws.com/phase3/data/HG01885/exome_alignment/HG01885.mapped.ILLUMINA.bwa.ACB.exome.20120522.bam",
+          "displayMode": "EXPANDED",
+          "experimentType": "OTHER",
+          "order": 7,
+          "height": 300,
+          "rowHeight": 14
+        }
+      ],
+      "height": 36
+    },
+    {
+      "name": "Panel3",
+      "type": "panel",
+      "tracks": [
+        {
+          "flipAxis": false,
+          "drawBaseline": true,
+          "max": 238,
+          "format": "bam",
+          "mid": 0,
+          "type": "coverage",
+          "autoscale": true,
+          "url": "http://1000genomes.s3.amazonaws.com/phase3/data/HG01883/exome_alignment/HG01883.mapped.ILLUMINA.bwa.ACB.exome.20121211.bam",
+          "logScale": false,
+          "min": 0,
+          "name": "HG01883 exome Coverage",
+          "id": "4a1cc422",
+          "alleleFreqThreshold": 0.2,
+          "order": 8
+        },
+        {
+          "visible": false,
+          "format": "bam",
+          "name": "HG01883 exome Junctions",
+          "id": "584bb389",
+          "type": "junction",
+          "autoscale": true,
+          "maxdepth": 50,
+          "url": "http://1000genomes.s3.amazonaws.com/phase3/data/HG01883/exome_alignment/HG01883.mapped.ILLUMINA.bwa.ACB.exome.20121211.bam",
+          "order": 9,
+          "height": 60,
+          "rowHeight": 35
+        },
+        {
+          "color": "185,185,185",
+          "duplicatesOption": "FILTER",
+          "format": "bam",
+          "name": "HG01883 exome",
+          "id": "4bfcb3f0",
+          "type": "alignment",
+          "url": "http://1000genomes.s3.amazonaws.com/phase3/data/HG01883/exome_alignment/HG01883.mapped.ILLUMINA.bwa.ACB.exome.20121211.bam",
+          "displayMode": "EXPANDED",
+          "experimentType": "OTHER",
+          "order": 10,
+          "height": 300,
+          "rowHeight": 14
+        }
+      ],
+      "height": 36
+    },
+    {
+      "name": "Panel4",
+      "type": "panel",
+      "tracks": [
+        {
+          "flipAxis": false,
+          "drawBaseline": true,
+          "max": 218,
+          "format": "bam",
+          "mid": 0,
+          "type": "coverage",
+          "autoscale": true,
+          "url": "http://1000genomes.s3.amazonaws.com/phase3/data/HG01880/exome_alignment/HG01880.mapped.ILLUMINA.bwa.ACB.exome.20120522.bam",
+          "logScale": false,
+          "min": 0,
+          "name": "HG01880 exome Coverage",
+          "id": "a8ce80a6",
+          "alleleFreqThreshold": 0.2,
+          "order": 11
+        },
+        {
+          "visible": false,
+          "format": "bam",
+          "name": "HG01880 exome Junctions",
+          "id": "f39b3161",
+          "type": "junction",
+          "autoscale": true,
+          "maxdepth": 50,
+          "url": "http://1000genomes.s3.amazonaws.com/phase3/data/HG01880/exome_alignment/HG01880.mapped.ILLUMINA.bwa.ACB.exome.20120522.bam",
+          "order": 12,
+          "height": 60,
+          "rowHeight": 35
+        },
+        {
+          "color": "185,185,185",
+          "duplicatesOption": "FILTER",
+          "format": "bam",
+          "name": "HG01880 exome",
+          "id": "f1e58dae",
+          "type": "alignment",
+          "url": "http://1000genomes.s3.amazonaws.com/phase3/data/HG01880/exome_alignment/HG01880.mapped.ILLUMINA.bwa.ACB.exome.20120522.bam",
+          "displayMode": "EXPANDED",
+          "experimentType": "OTHER",
+          "order": 13,
+          "height": 300,
+          "rowHeight": 14
+        }
+      ],
+      "height": 35
+    },
+    {
+      "name": "Panel5",
+      "type": "panel",
+      "tracks": [
+        {
+          "flipAxis": false,
+          "drawBaseline": true,
+          "max": 217,
+          "format": "bam",
+          "mid": 0,
+          "type": "coverage",
+          "autoscale": true,
+          "url": "http://1000genomes.s3.amazonaws.com/phase3/data/HG01879/exome_alignment/HG01879.mapped.ILLUMINA.bwa.ACB.exome.20120522.bam",
+          "logScale": false,
+          "min": 0,
+          "name": "HG01879 exome Coverage",
+          "id": "369d0abb",
+          "alleleFreqThreshold": 0.2,
+          "order": 14
+        },
+        {
+          "visible": false,
+          "format": "bam",
+          "name": "HG01879 exome Junctions",
+          "id": "b0b7b3ec",
+          "type": "junction",
+          "autoscale": true,
+          "maxdepth": 50,
+          "url": "http://1000genomes.s3.amazonaws.com/phase3/data/HG01879/exome_alignment/HG01879.mapped.ILLUMINA.bwa.ACB.exome.20120522.bam",
+          "order": 15,
+          "height": 60,
+          "rowHeight": 35
+        },
+        {
+          "color": "185,185,185",
+          "duplicatesOption": "FILTER",
+          "format": "bam",
+          "name": "HG01879 exome",
+          "id": "09cf243c",
+          "type": "alignment",
+          "url": "http://1000genomes.s3.amazonaws.com/phase3/data/HG01879/exome_alignment/HG01879.mapped.ILLUMINA.bwa.ACB.exome.20120522.bam",
+          "displayMode": "EXPANDED",
+          "experimentType": "OTHER",
+          "order": 16,
+          "height": 300,
+          "rowHeight": 14
+        }
+      ],
+      "height": 36
+    },
+    {
+      "name": "Panel6",
+      "type": "panel",
+      "tracks": [{
+        "colorBy": "AF",
+        "visibilityWindow": 10000,
+        "format": "vcf.list",
+        "name": "Phase 3 genotypes",
+        "id": "0b79db32",
+        "type": "variant",
+        "url": "https://raw.githubusercontent.com/igvteam/igv-data/refs/heads/main/data/hg19/ALL.phase3_shapeit2_mvncall_integrated_v1b.20130502.genotypes.vcf.list",
+        "displayMode": "EXPANDED",
+        "order": 17,
+        "rowHeight": 15
+      }],
+      "height": 152
+    },
+    {
+      "name": "Panel7",
+      "type": "panel",
+      "tracks": [
+        {
+          "ampThreshold": 0.1,
+          "altColor": "0,0,255",
+          "color": "255,0,0",
+          "format": "seg",
+          "name": "CNV Summary",
+          "id": "ac3fcdd2",
+          "type": "cnfreq",
+          "url": "https://data.broadinstitute.org/igvdata/tcga/gdac_stddata__2016_01_28/Sample_Set/ACC-TP/jobs/merge/snp__genome_wide_snp_6__broad_mit_edu__Level_3__segmented_scna_hg19__seg/latest/ACC-TP.snp__genome_wide_snp_6__broad_mit_edu__Level_3__segmented_scna_hg19__seg.seg.txt",
+          "delThreshold": -0.1,
+          "order": 18,
+          "height": 50
+        },
+        {
+          "renderer": "org.igv.renderer.HeatmapRenderer",
+          "format": "seg",
+          "name": "CopyNumber: [genome_wide_snp_6__broad]",
+          "id": "de7cce5b",
+          "type": "seg",
+          "url": "https://data.broadinstitute.org/igvdata/tcga/gdac_stddata__2016_01_28/Sample_Set/ACC-TP/jobs/merge/snp__genome_wide_snp_6__broad_mit_edu__Level_3__segmented_scna_hg19__seg/latest/ACC-TP.snp__genome_wide_snp_6__broad_mit_edu__Level_3__segmented_scna_hg19__seg.seg.txt",
+          "order": 19,
+          "rowHeight": 15
+        }
+      ],
+      "height": 146
+    },
+    {
+      "name": "FeaturePanel",
+      "type": "panel",
+      "tracks": [{
+        "sequenceTranslationStrandValue": "+",
+        "name": "Reference sequence",
+        "shouldShowTranslation": false,
+        "id": "1cfe6812",
+        "type": "sequence",
+        "order": -9007199254740991
+      }],
+      "height": 33
+    }
+  ]
+}
