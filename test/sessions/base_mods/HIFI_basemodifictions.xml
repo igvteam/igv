@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <Session genome="hg38" locus="chr19:45725099-45803604" nextAutoscaleGroup="2" version="8">
     <Resources>
-        <Resource path="https://downloads.pacbcloud.com/public/dataset/HG002-CpG-methylation-202202/HG002.GRCh38.haplotagged.bam" type="bam"/>
+        <Resource path="https://downloads.pacbcloud.com/public/revio/2022Q4/WGS-variant-pipeline-analysis/alignments/HG002.GRCh38.haplotagged.bam" type="bam"/>
         <Resource name="ENCFF767XLF.bigWig" path="https://www.encodeproject.org/files/ENCFF767XLF/@@download/ENCFF767XLF.bigWig" type="bigwig"/>
     </Resources>
     <Panel height="104" name="DataPanel" width="1133">
@@ -11,11 +11,11 @@
         </Track>
     </Panel>
     <Panel height="812" name="Panel1654055368817" width="1133">
-        <Track attributeKey="HG002.GRCh38.haplotagged.bam Coverage" autoScale="true" clazz="org.igv.sam.CoverageTrack" fontSize="10" id="https://downloads.pacbcloud.com/public/dataset/HG002-CpG-methylation-202202/HG002.GRCh38.haplotagged.bam_coverage" name="HG002.GRCh38.haplotagged.bam Coverage" snpThreshold="0.2" visible="true">
+        <Track attributeKey="HG002.GRCh38.haplotagged.bam Coverage" autoScale="true" clazz="org.igv.sam.CoverageTrack" fontSize="10" id="https://downloads.pacbcloud.com/public/revio/2022Q4/WGS-variant-pipeline-analysis/alignments/HG002.GRCh38.haplotagged.bam_coverage" name="HG002.GRCh38.haplotagged.bam Coverage" snpThreshold="0.2" visible="true">
             <DataRange baseline="0.0" drawBaseline="true" flipAxis="false" maximum="53.0" minimum="0.0" type="LINEAR"/>
         </Track>
-        <Track attributeKey="HG002.GRCh38.haplotagged.bam Junctions" autoScale="false" clazz="org.igv.sam.SpliceJunctionTrack" fontSize="10" groupByStrand="false" height="60" id="https://downloads.pacbcloud.com/public/dataset/HG002-CpG-methylation-202202/HG002.GRCh38.haplotagged.bam_junctions" maxdepth="50" name="HG002.GRCh38.haplotagged.bam Junctions" visible="false"/>
-        <Track attributeKey="HG002.GRCh38.haplotagged.bam" clazz="org.igv.sam.AlignmentTrack" color="185,185,185" displayMode="EXPANDED" experimentType="THIRD_GEN" fontSize="10" id="https://downloads.pacbcloud.com/public/dataset/HG002-CpG-methylation-202202/HG002.GRCh38.haplotagged.bam" name="HG002.GRCh38.haplotagged.bam" visible="true">
+        <Track attributeKey="HG002.GRCh38.haplotagged.bam Junctions" autoScale="false" clazz="org.igv.sam.SpliceJunctionTrack" fontSize="10" groupByStrand="false" height="60" id="https://downloads.pacbcloud.com/public/revio/2022Q4/WGS-variant-pipeline-analysis/alignments/HG002.GRCh38.haplotagged.bam_junctions" maxdepth="50" name="HG002.GRCh38.haplotagged.bam Junctions" visible="false"/>
+        <Track attributeKey="HG002.GRCh38.haplotagged.bam" clazz="org.igv.sam.AlignmentTrack" color="185,185,185" displayMode="EXPANDED" experimentType="THIRD_GEN" fontSize="10" id="https://downloads.pacbcloud.com/public/revio/2022Q4/WGS-variant-pipeline-analysis/alignments/HG002.GRCh38.haplotagged.bam" name="HG002.GRCh38.haplotagged.bam" visible="true">
             <RenderOptions basemodFilter="m," colorOption="BASE_MODIFICATION_2COLOR" duplicatesOption="FILTER"/>
         </Track>
     </Panel>
