@@ -4,7 +4,7 @@
         <Resource name="ENCFF000ASJ.bigWig" path="https://www.encodeproject.org/files/ENCFF000ASJ/@@download/ENCFF000ASJ.bigWig" type="bigwig"/>
         <Resource name="ENCFF258KTL.bigWig" path="https://www.encodeproject.org/files/ENCFF258KTL/@@download/ENCFF258KTL.bigWig" type="bigwig"/>
         <Resource name="ENCFF544IWP.bigWig" path="https://www.encodeproject.org/files/ENCFF544IWP/@@download/ENCFF544IWP.bigWig" type="bigwig"/>
-        <Resource name="Phase 3 genotypes" path="https://raw.githubusercontent.com/igvteam/igv-data/refs/heads/main/data/hg19/ALL.phase3_shapeit2_mvncall_integrated_v1b.20130502.genotypes.vcf.list" type="vcf.list"/>
+        <Resource name="Phase 3 genotypes" path="https://igv.org/data/hg19/ALL.phase3_shapeit2_mvncall_integrated_v1b.20130502.genotypes.vcf.list" type="vcf.list"/>
         <Resource name="Heart" path="http://www.broadinstitute.org/igvdata/tutorials/SL2C5A3/heart.bodyMap.bam" type="bam"/>
         <Resource name="ENCFF638EJE.bigWig" path="https://www.encodeproject.org/files/ENCFF638EJE/@@download/ENCFF638EJE.bigWig" type="bigwig"/>
         <Resource name="CopyNumber: [genome_wide_snp_6__broad]" path="https://data.broadinstitute.org/igvdata/tcga/gdac_stddata__2016_01_28/Sample_Set/ACC-TP/jobs/merge/snp__genome_wide_snp_6__broad_mit_edu__Level_3__segmented_scna_hg19__seg/latest/ACC-TP.snp__genome_wide_snp_6__broad_mit_edu__Level_3__segmented_scna_hg19__seg.seg.txt" type="seg"/>
@@ -302,7 +302,7 @@
         </Track>
     </Panel>
     <Panel height="18520" name="Panel1773764780470" width="1246">
-        <Track attributeKey="Phase 3 genotypes" clazz="org.broad.igv.variant.VariantTrack" displayMode="EXPANDED" featureVisibilityWindow="10000" fontSize="10" groupByStrand="false" id="https://raw.githubusercontent.com/igvteam/igv-data/refs/heads/main/data/hg19/ALL.phase3_shapeit2_mvncall_integrated_v1b.20130502.genotypes.vcf.list" name="Phase 3 genotypes" siteColorMode="ALLELE_FREQUENCY" visible="true"/>
+        <Track attributeKey="Phase 3 genotypes" clazz="org.broad.igv.variant.VariantTrack" displayMode="EXPANDED" featureVisibilityWindow="10000" fontSize="10" groupByStrand="false" id="https://igv.org/data/hg19/ALL.phase3_shapeit2_mvncall_integrated_v1b.20130502.genotypes.vcf.list" name="Phase 3 genotypes" siteColorMode="ALLELE_FREQUENCY" visible="true"/>
     </Panel>
     <Panel height="7732" name="Panel1773764900011" width="1246">
         <Track attributeKey="Heart Coverage" autoScale="true" clazz="org.broad.igv.sam.CoverageTrack" fontSize="10" id="http://www.broadinstitute.org/igvdata/tutorials/SL2C5A3/heart.bodyMap.bam_coverage" name="Heart Coverage" snpThreshold="0.2" visible="true">

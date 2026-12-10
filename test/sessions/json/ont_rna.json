@@ -51,7 +51,7 @@
     "hubs": ["https://raw.githubusercontent.com/igvteam/igv-data/refs/heads/main/genomes/hubs/hg38/hub.txt"],
     "twoBitURL": "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.2bit",
     "maneTrixURL": "https://igv.org/genomes/data/hg38/mane.1.0.ix",
-    "aliasURL": "https://raw.githubusercontent.com/igvteam/igv-data/refs/heads/main/data/hg38/hg38_alias.tab",
+    "aliasURL": "https://igv.org/data/hg38/hg38_alias.tab",
     "name": "Human (GRCh38/hg38)",
     "cytobandURL": "https://igv.org/genomes/data/hg38/cytoBandIdeo.txt.gz",
     "id": "hg38"
