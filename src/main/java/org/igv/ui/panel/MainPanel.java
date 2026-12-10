@@ -898,7 +898,7 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
      * Make the order values of the tracks, which are in display order, strictly ascending.  Tracks that are
      * already in order are not changed.
      */
-    static void makeOrderAscending(List<? extends Track> tracks) {
+    public static void makeOrderAscending(List<? extends Track> tracks) {
         for (int i = 1; i < tracks.size(); i++) {
             long prevOrder = tracks.get(i - 1).getOrder();
             if (tracks.get(i).getOrder() <= prevOrder) {

@@ -92,6 +92,13 @@ public class JSONSessionWriter {
         // always reads them that way, the flag is for igv.js which otherwise takes them as relative to the web page.
         sessionObject.put("urlsRelativeToSession", true);
 
+        // Tracks are restored by their "order", which must be distinct to reproduce the display order.  Ties
+        // arise, for example, between the tracks of an XML session and the genome annotations.  With the 2.X
+        // panel layout the position is recorded by panel, see below.
+        if (!IGV.getInstance().getMainPanel().isLegacyLayout()) {
+            MainPanel.makeOrderAscending(IGV.getInstance().getAllTracks());
+        }
+
         // The genome is saved as an expanded genome definition.  Its "tracks" are the genome's annotation tracks
         // that are loaded, saved as they are displayed, and its hidden tracks.  Genome annotation tracks are not
         // repeated in the session "tracks" property.
