@@ -417,7 +417,7 @@ public class InteractionTrack extends AbstractTrack implements IGVEventObserver 
 
             // Circular view
             items.add(new JPopupMenu.Separator());
-            JMenuItem circViewItem = new JMenuItem("Add Features to Circular View");
+            JMenuItem circViewItem = new JMenuItem(CircularViewUtilities.isOpen() ? "Add Features to Circular View" : "Open Circular View");
             circViewItem.addActionListener(e -> {
                 List<ReferenceFrame> frames = te.getFrame() != null ?
                         Collections.singletonList(te.getFrame()) :

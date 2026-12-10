@@ -1,5 +1,6 @@
 package org.igv.variant;
 
+import org.igv.circview.CircularViewUtilities;
 import org.igv.logging.LogManager;
 import org.igv.logging.Logger;
 import org.igv.prefs.Constants;
@@ -119,7 +120,7 @@ public class VariantTrackMenuHelper {
         }
 
         items.add(new JPopupMenu.Separator());
-        JMenuItem circItem = new JMenuItem("Add SVs to Circular View");
+        JMenuItem circItem = new JMenuItem(CircularViewUtilities.isOpen() ? "Add SVs to Circular View" : "Open Circular View");
         circItem.addActionListener(e1 -> variantTrack.sendToCircularView(e));
         items.add(circItem);
         items.add(new JPopupMenu.Separator());

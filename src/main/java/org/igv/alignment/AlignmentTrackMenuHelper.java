@@ -2,6 +2,7 @@ package org.igv.alignment;
 
 import htsjdk.samtools.SAMTag;
 import org.igv.Globals;
+import org.igv.circview.CircularViewUtilities;
 import org.igv.event.AlignmentTrackEvent;
 import org.igv.event.IGVEventBus;
 import org.igv.feature.Range;
@@ -189,7 +190,7 @@ class AlignmentTrackMenuHelper {
             addInsertSizeMenuItem();
 
             // Circular view items
-            JMenuItem item = new JMenuItem("Add Discordant Pairs to Circular View");
+            JMenuItem item = new JMenuItem(CircularViewUtilities.isOpen() ? "Add Discordant Pairs to Circular View" : "Open Circular View on Discordant Pairs");
             add(item);
             item.addActionListener(ae -> alignmentTrack.sendPairsToCircularView(e));
         }
@@ -1403,7 +1404,7 @@ class AlignmentTrackMenuHelper {
         addShowChimericRegions(alignmentTrack, tce, clickedAlignment);
         addShowDiagram(tce, clickedAlignment);
 
-        JMenuItem item2 = new JMenuItem("Add split reads to circular view");
+        JMenuItem item2 = new JMenuItem(CircularViewUtilities.isOpen() ? "Add Split Reads to Circular View" : "Open Circular View on Split Reads");
         add(item2);
         item2.addActionListener(ae -> alignmentTrack.sendSplitToCircularView(tce));
 
