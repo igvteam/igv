@@ -1,4 +1,5 @@
 {
+  "urlsRelativeToSession": true,
   "genome": "hg19",
   "locus": "chr1:1-575",
   "hiddenAttributes": [

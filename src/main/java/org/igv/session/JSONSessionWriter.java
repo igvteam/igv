@@ -88,6 +88,10 @@ public class JSONSessionWriter {
 
         JSONObject sessionObject = new JSONObject();
 
+        // Relative paths and urls in a session written by IGV desktop are relative to the session file.  Desktop
+        // always reads them that way, the flag is for igv.js which otherwise takes them as relative to the web page.
+        sessionObject.put("urlsRelativeToSession", true);
+
         // The genome is saved as an expanded genome definition.  Its "tracks" are the genome's annotation tracks
         // that are loaded, saved as they are displayed, and its hidden tracks.  Genome annotation tracks are not
         // repeated in the session "tracks" property.
