@@ -9,6 +9,8 @@ import org.igv.hic.ContactRecord;
 import org.igv.hic.HicFile;
 import org.igv.hic.Region;
 import org.igv.renderer.ContinuousColorScale;
+import org.igv.ui.IGV;
+import org.igv.ui.panel.Paintable;
 import org.igv.ui.panel.ReferenceFrame;
 import org.igv.ui.panel.RulerPanel;
 
@@ -25,7 +27,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.stream.Collectors;
 
-public class ContactMapView extends JPanel implements IGVEventObserver {
+public class ContactMapView extends JPanel implements IGVEventObserver, Paintable {
 
     private InteractionTrack track;
     private HicFile hicFile;
@@ -441,6 +443,28 @@ public class ContactMapView extends JPanel implements IGVEventObserver {
     }
 
     /**
+     * Paint the ruler followed by the contact map, for image export.
+     */
+    @Override
+    public void paintOffscreen(Graphics2D g, Rectangle rect, boolean batch) {
+        int y = 0;
+        if (rulerPanel != null) {
+            y = rulerPanel.getHeight();
+            Graphics rulerGraphics = g.create(0, 0, getWidth(), y);
+            rulerPanel.paint(rulerGraphics);
+            rulerGraphics.dispose();
+        }
+        Graphics mapGraphics = g.create(0, y, getWidth(), getHeight());
+        paintComponent(mapGraphics);
+        mapGraphics.dispose();
+    }
+
+    @Override
+    public int getSnapshotHeight(boolean batch) {
+        return getHeight() + (rulerPanel == null ? 0 : rulerPanel.getHeight());
+    }
+
+    /**
      * Draw a loading indicator while data is being fetched.
      */
     private void drawLoadingIndicator(Graphics2D g2D) {
@@ -702,6 +726,14 @@ public class ContactMapView extends JPanel implements IGVEventObserver {
             }
         });
         controlPanel.add(applyButton);
+
+        controlPanel.add(Box.createHorizontalStrut(5));
+
+        // SVG is not offered, the map is a raster image
+        JButton savePngButton = new JButton("Save PNG Image...");
+        savePngButton.setAlignmentY(Component.CENTER_ALIGNMENT);
+        savePngButton.addActionListener(e -> IGV.getInstance().saveImage(this, "contact_map", "png"));
+        controlPanel.add(savePngButton);
 
         // Add glue to push bin size label to the right
         controlPanel.add(Box.createHorizontalGlue());
