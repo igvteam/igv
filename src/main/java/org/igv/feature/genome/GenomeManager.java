@@ -64,6 +64,8 @@ public class GenomeManager {
 
     private Genome currentGenome;
 
+    private volatile boolean loadingGenome;
+
 
     /**
      * Map from genomeID -> GenomeTableRecord
@@ -208,6 +210,7 @@ public class GenomeManager {
         WaitCursorManager.CursorToken cursorToken = null;
         boolean loaded = false;
         try {
+            loadingGenome = true;
             log.info("Loading genome: " + genomePath);
             if (IGV.hasInstance()) {
                 // Menus and the genome pulldown are disabled so a second load cannot be started during this one
@@ -260,6 +263,7 @@ public class GenomeManager {
         } catch (SocketException e) {
             throw new RuntimeException("Server connection error", e);
         } finally {
+            loadingGenome = false;
             if (IGV.hasInstance()) {
                 // On success menus are re-enabled by the GenomeChangeEvent.  On failure no event fires, so
                 // restore them here, leaving the previous genome in place.
@@ -302,6 +306,14 @@ public class GenomeManager {
             // Observers update menus and toolbar controls
             UIUtilities.invokeAndWaitOnEventThread(() -> IGVEventBus.getInstance().post(new GenomeChangeEvent(newGenome)));
         }
+    }
+
+    /**
+     * True while a genome and its tracks are loading.  The menus are disabled for the duration; other ways of
+     * starting a load, such as a drop, check this.
+     */
+    public boolean isLoadingGenome() {
+        return loadingGenome;
     }
 
     private static void setGenomeControlsEnabled(boolean enabled) {

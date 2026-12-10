@@ -7,6 +7,7 @@ import org.igv.alignment.CoverageTrack;
 import org.igv.alignment.EWigTrack;
 import org.igv.bedpe.InteractionTrack;
 import org.igv.feature.basepair.BasePairTrack;
+import org.igv.feature.genome.GenomeManager;
 import org.igv.gwas.GWASTrack;
 import org.igv.logging.LogManager;
 import org.igv.logging.Logger;
@@ -1435,6 +1436,11 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
     public void drop(DropTargetDropEvent dtde) {
         try {
             if (dropTrackOnPanel(dtde)) {
+                return;
+            }
+            if (GenomeManager.getInstance().isLoadingGenome()) {
+                // As with the menus, which are disabled, nothing can be loaded while a genome is loading
+                dtde.rejectDrop();
                 return;
             }
             dtde.acceptDrop(DnDConstants.ACTION_COPY);
