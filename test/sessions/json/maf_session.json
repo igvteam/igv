@@ -1,4 +1,5 @@
 {
+  "urlsRelativeToSession": true,
   "genome": "hg18",
   "locus": "chr1:40187-40226",
   "tracks": [

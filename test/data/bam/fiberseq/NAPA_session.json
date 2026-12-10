@@ -1,4 +1,5 @@
 {
+  "urlsRelativeToSession": true,
   "reference": {
     "rsdbURL": "https://igv.org/genomes/data/hg38/refSeqHistorical.bb",
     "chromSizesURL": "https://igv.org/genomes/data/hg38/hg38.chrom.sizes",
