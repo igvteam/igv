@@ -94,7 +94,7 @@ public class FeatureTrack extends AbstractTrack implements IGVEventObserver {
     private String labelField;
 
     public FeatureTrack() {
-
+        initRowHeights();
     }
 
     @Override

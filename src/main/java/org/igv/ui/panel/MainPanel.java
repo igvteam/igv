@@ -7,6 +7,7 @@ import org.igv.alignment.CoverageTrack;
 import org.igv.alignment.EWigTrack;
 import org.igv.bedpe.InteractionTrack;
 import org.igv.feature.basepair.BasePairTrack;
+import org.igv.feature.genome.GenomeManager;
 import org.igv.gwas.GWASTrack;
 import org.igv.logging.LogManager;
 import org.igv.logging.Logger;
@@ -898,7 +899,7 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
      * Make the order values of the tracks, which are in display order, strictly ascending.  Tracks that are
      * already in order are not changed.
      */
-    static void makeOrderAscending(List<? extends Track> tracks) {
+    public static void makeOrderAscending(List<? extends Track> tracks) {
         for (int i = 1; i < tracks.size(); i++) {
             long prevOrder = tracks.get(i - 1).getOrder();
             if (tracks.get(i).getOrder() <= prevOrder) {
@@ -1435,6 +1436,11 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
     public void drop(DropTargetDropEvent dtde) {
         try {
             if (dropTrackOnPanel(dtde)) {
+                return;
+            }
+            if (GenomeManager.getInstance().isLoadingGenome()) {
+                // As with the menus, which are disabled, nothing can be loaded while a genome is loading
+                dtde.rejectDrop();
                 return;
             }
             dtde.acceptDrop(DnDConstants.ACTION_COPY);
