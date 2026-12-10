@@ -3,6 +3,7 @@ package org.igv.circview.ui;
 import org.igv.circview.model.Assembly;
 import org.igv.Globals;
 import org.igv.ui.UIConstants;
+import org.igv.ui.panel.Paintable;
 import org.igv.circview.model.ChordCollection;
 import org.igv.circview.model.Chord;
 import org.igv.circview.model.ChordSet;
@@ -19,6 +20,7 @@ import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -38,7 +40,7 @@ import java.util.List;
  * tooltip for the chord under the cursor. The surrounding toolbar and control
  * panel live in {@link CircularViewPanel}.
  */
-public class CircularView extends JPanel {
+public class CircularView extends JPanel implements Paintable {
 
     /**
      * A chord's rendered geometry, retained for hit-testing. Stores both the
@@ -295,6 +297,18 @@ public class CircularView extends JPanel {
         } finally {
             g2.dispose();
         }
+    }
+
+    // ---- Image export (Paintable) -------------------------------------------
+
+    @Override
+    public void paintOffscreen(Graphics2D g, Rectangle rect, boolean batch) {
+        paintComponent(g);
+    }
+
+    @Override
+    public int getSnapshotHeight(boolean batch) {
+        return getHeight();
     }
 
     private void drawRing(Graphics2D g2, GenomeArcLayout layout, double ringInner, double ringOuter) {

@@ -2,6 +2,7 @@ package org.igv.circview.ui;
 
 import org.igv.circview.model.ChordCollection;
 import org.igv.circview.util.ColorUtils;
+import org.igv.ui.IGV;
 
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
@@ -101,6 +102,14 @@ public class CircularViewPanel extends JPanel {
         JButton clearAll = new JButton("Clear All");
         clearAll.addActionListener(e -> view.clearChords());
         toolbar.add(clearAll);
+
+        JButton savePng = new JButton("Save PNG Image...");
+        savePng.addActionListener(e -> IGV.getInstance().saveImage(view, "circular_view", "png"));
+        toolbar.add(savePng);
+
+        JButton saveSvg = new JButton("Save SVG Image...");
+        saveSvg.addActionListener(e -> IGV.getInstance().saveImage(view, "circular_view", "svg"));
+        toolbar.add(saveSvg);
 
         return toolbar;
     }
