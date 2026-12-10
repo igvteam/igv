@@ -97,7 +97,9 @@ public abstract class DataTrack extends AbstractTrack implements ScalableTrack {
 
         List<LocusScore> inViewScores = getInViewScores(context.getReferenceFrame());
 
-        if ((inViewScores == null || inViewScores.size() == 0) && Globals.CHR_ALL.equals(context.getChr())) {
+        // Only show the message if the load has completed, otherwise it flashes while data is loading
+        if ((inViewScores == null || inViewScores.size() == 0) && Globals.CHR_ALL.equals(context.getChr())
+                && isReadyToPaint(context.getReferenceFrame())) {
             Graphics2D g = context.getGraphic2DForColor(ZOOM_IN_TEXT_COLOR);
             Rectangle visibleRect = context.getVisibleRect();
             GraphicUtils.drawCenteredText("Data not available for whole genome view; zoom in to see data", visibleRect, g);
