@@ -456,7 +456,7 @@ public class HicFile {
             }
             newFuture.complete(block);
             return block;
-        } catch (IOException e) {
+        } catch (IOException | RuntimeException e) {
             newFuture.completeExceptionally(e);
             throw e;
         } finally {
@@ -755,11 +755,14 @@ public class HicFile {
         if (size <= 0) return new byte[0];
         byte[] byteArray = new byte[(int) size];
         int read = 0;
-        fileChannel.seek(position);
-        while (read < size) {
-            int r = fileChannel.read(byteArray, read, (int) (size - read));
-            if (r < 0) break;
-            read += r;
+        // The stream is shared by all threads reading this file, seek + read must not be interleaved
+        synchronized (fileChannel) {
+            fileChannel.seek(position);
+            while (read < size) {
+                int r = fileChannel.read(byteArray, read, (int) (size - read));
+                if (r < 0) break;
+                read += r;
+            }
         }
         if (read == 0) return null;
         return byteArray;
@@ -816,7 +819,7 @@ public class HicFile {
 
     private static class BlockCache {
         private Integer resolution = null;
-        private LRUCache<String, Block> map = new LRUCache<>(6);
+        private LRUCache<String, Block> map = new LRUCache<>(20);
 
         public void set(int resolution, String key, Block value) {
             if (this.resolution == null || this.resolution != resolution) {

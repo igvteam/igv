@@ -82,11 +82,14 @@ public class NormalizationVector {
 
             byte [] byteArray = new byte[sizeInBytes];
             int read = 0;
-            while (read < sizeInBytes) {
-                fileChannel.seek(startPosition + read);
-                int r = fileChannel.read(byteArray, read, sizeInBytes);
-                if (r < 0) break;
-                read += r;
+            // The stream is shared with the HicFile, seek + read must not be interleaved
+            synchronized (fileChannel) {
+                while (read < sizeInBytes) {
+                    fileChannel.seek(startPosition + read);
+                    int r = fileChannel.read(byteArray, read, sizeInBytes - read);
+                    if (r < 0) break;
+                    read += r;
+                }
             }
             if (read < sizeInBytes) {
                 return null;
