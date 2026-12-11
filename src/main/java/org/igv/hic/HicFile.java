@@ -456,7 +456,7 @@ public class HicFile {
             }
             newFuture.complete(block);
             return block;
-        } catch (IOException e) {
+        } catch (IOException | RuntimeException e) {
             newFuture.completeExceptionally(e);
             throw e;
         } finally {

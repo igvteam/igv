@@ -64,7 +64,7 @@ public class CompressionUtils {
                 bos.write(outbuf, 0, count);
 
             } catch (Exception e) {
-                e.printStackTrace();
+                throw new RuntimeException("Error decompressing data", e);
             }
         }
 
