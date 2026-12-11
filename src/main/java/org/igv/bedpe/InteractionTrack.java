@@ -292,7 +292,6 @@ public class InteractionTrack extends AbstractTrack implements IGVEventObserver 
         List<Component> items = new ArrayList<>();
 
         if (!isHIC) {
-            items.add(new JPopupMenu.Separator());
             items.add(new JLabel("<html><b>Graph Type</b>"));
             //enum GraphType {BLOCK, ARC, PROPORTIONAL_ARC}
             ButtonGroup group = new ButtonGroup();
@@ -333,9 +332,9 @@ public class InteractionTrack extends AbstractTrack implements IGVEventObserver 
                 group2.add(mm);
                 items.add(mm);
             }
+            items.add(new JPopupMenu.Separator());
         }
 
-        items.add(new JPopupMenu.Separator());
         JCheckBoxMenuItem showBlocksCB = new JCheckBoxMenuItem("Show Blocks");
         showBlocksCB.setSelected(showBlocks);
         showBlocksCB.addActionListener(e -> {

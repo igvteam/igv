@@ -5,11 +5,14 @@ import org.igv.event.IGVEvent;
 import org.igv.event.IGVEventBus;
 import org.igv.event.IGVEventObserver;
 import org.igv.event.ViewChange;
+import org.igv.feature.genome.Genome;
+import org.igv.feature.genome.GenomeManager;
 import org.igv.hic.ContactRecord;
 import org.igv.hic.HicFile;
 import org.igv.hic.Region;
 import org.igv.renderer.ContinuousColorScale;
 import org.igv.ui.IGV;
+import org.igv.ui.panel.FrameManager;
 import org.igv.ui.panel.Paintable;
 import org.igv.ui.panel.ReferenceFrame;
 import org.igv.ui.panel.RulerPanel;
@@ -35,7 +38,15 @@ public class ContactMapView extends JPanel implements IGVEventObserver, Paintabl
     private Color color;
     private Color backgroundColor;  // Background color for the contact map, based on light/dark mode
     private Map<String, ContinuousColorScale> colorScaleCache = new HashMap<>();  // Key: "normalization_binSize", computed once per combination
-    private ReferenceFrame frame;  // Current genomic region frame (dynamic)
+    private ReferenceFrame frame;  // Current genomic region frame (dynamic), shared with the ruler panel
+    private ReferenceFrame igvFrame;  // The IGV frame this view is synchronized with
+    private int syncedState;  // State of "frame" when last set by this view
+    private double syncedScale;  // Scale of "frame" when last set by this view
+    private long lastDragTime;
+    private Point dragStart;
+    private double dragStartOrigin;
+    private boolean dragging = false;
+    private boolean dragVertical;
     private int binSize; // Bin size for the current genomic region (dynamic)
     private int startBin; // Start bin for the current genomic region (dynamic)
     private int nBins;  // Number of map bins for the current genomic region (dynamic)
@@ -64,12 +75,16 @@ public class ContactMapView extends JPanel implements IGVEventObserver, Paintabl
     // Cache key to detect when data needs to be refetched
     private volatile String dataCacheKey = null;
 
-    public ContactMapView(InteractionTrack track, HicFile hicFile, String normalization, ReferenceFrame frame, Color color) {
+    public ContactMapView(InteractionTrack track, HicFile hicFile, String normalization, ReferenceFrame igvFrame, Color color) {
 
         this.track = track;
         this.hicFile = hicFile;
         this.normalization = normalization;
-        this.frame = frame;
+        this.igvFrame = igvFrame;
+        // The view has its own frame and event bus.  Navigation in this view is forwarded to the IGV frame.
+        IGVEventBus eventBus = new IGVEventBus();
+        eventBus.subscribe(ViewChange.class, this);
+        this.frame = new ReferenceFrame(igvFrame, eventBus);
         this.color = color;
         this.backgroundColor = Globals.isDarkMode() ? Color.BLACK : Color.WHITE;
         binSize = hicFile.getBinSize(frame.getChrName(), frame.getScale());
@@ -132,6 +147,38 @@ public class ContactMapView extends JPanel implements IGVEventObserver, Paintabl
                 //String tooltip = String.format("Bin1: %d (Coord: %d), Bin2: %d (Coord: %d)", binX, coordX, binY, coordY);
                 //setToolTipText(tooltip);
             }
+
+            /**
+             * Pan along the diagonal.  The map shares a single axis with the IGV view, so a drag is
+             * constrained to one dimension, horizontal or vertical depending on its initial direction.
+             */
+            @Override
+            public void mouseDragged(MouseEvent e) {
+                if (dragStart == null || isWholeGenomeView()) {
+                    return;
+                }
+                // Throttle, as in the IGV pan tool
+                long currentTime = System.currentTimeMillis();
+                if (currentTime - lastDragTime < 50) {
+                    return;
+                }
+                lastDragTime = currentTime;
+                int dx = e.getX() - dragStart.x;
+                int dy = e.getY() - dragStart.y;
+                if (!dragging) {
+                    if (e.getPoint().distance(dragStart) < 2) {
+                        return;
+                    }
+                    dragging = true;
+                    dragVertical = Math.abs(dy) > Math.abs(dx);
+                }
+                ReferenceFrame igvFrame = getIgvFrame();
+                double origin = dragStartOrigin - (dragVertical ? dy : dx) * frame.getScale();
+                int delta = (int) Math.round((origin - igvFrame.getOrigin()) / igvFrame.getScale());
+                if (delta != 0) {
+                    igvFrame.shiftOriginPixelsPanning(delta);
+                }
+            }
         });
 
         this.addMouseListener(new MouseAdapter() {
@@ -139,6 +186,33 @@ public class ContactMapView extends JPanel implements IGVEventObserver, Paintabl
             public void mouseExited(MouseEvent e) {
                 super.mouseExited(e);
                 track.setMarkerBounds(null);
+            }
+
+            @Override
+            public void mousePressed(MouseEvent e) {
+                if (SwingUtilities.isLeftMouseButton(e)) {
+                    dragStart = e.getPoint();
+                    dragStartOrigin = getIgvFrame().getOrigin();
+                }
+            }
+
+            /**
+             * mouseClicked is not used because it is emitted only if the mouse has not moved between press and release.
+             */
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                if (dragStart == null) {
+                    return;
+                }
+                dragStart = null;
+                if (dragging) {
+                    dragging = false;
+                    getIgvFrame().dragStopped();
+                } else if (e.isAltDown()) {
+                    zoom(e, -1);
+                } else if (e.getClickCount() == 2) {
+                    zoom(e, 1);
+                }
             }
         });
 
@@ -148,6 +222,38 @@ public class ContactMapView extends JPanel implements IGVEventObserver, Paintabl
         fetchDataAsync();
 
         IGVEventBus.getInstance().subscribe(ViewChange.class, this);
+    }
+
+    /**
+     * The IGV frame this view is synchronized with.  Fall back to the default frame if it is no longer in use,
+     * e.g. after leaving gene list mode.
+     */
+    private ReferenceFrame getIgvFrame() {
+        if (!FrameManager.getFrames().contains(igvFrame)) {
+            igvFrame = FrameManager.getDefaultFrame();
+        }
+        return igvFrame;
+    }
+
+    private boolean isWholeGenomeView() {
+        return frame.getChrName().equals(Globals.CHR_ALL);
+    }
+
+    /**
+     * Zoom the IGV view, this view follows.  The zoom is centered on the diagonal, at the midpoint of the x and y
+     * positions clicked.  In whole genome view jump to the chromosome clicked.
+     */
+    private void zoom(MouseEvent e, int zoomIncrement) {
+        if (isWholeGenomeView()) {
+            if (zoomIncrement > 0) {
+                Genome genome = GenomeManager.getInstance().getCurrentGenome();
+                String chr = genome.getChromosomeCoordinate((int) frame.getChromosomePosition(e.getX())).getChr();
+                getIgvFrame().changeChromosome(chr, true);
+            }
+        } else {
+            double center = (frame.getChromosomePosition(e.getX()) + frame.getChromosomePosition(e.getY())) / 2;
+            getIgvFrame().doIncrementZoom(zoomIncrement, center);
+        }
     }
 
     /**
@@ -303,31 +409,11 @@ public class ContactMapView extends JPanel implements IGVEventObserver, Paintabl
      */
     public void setReferenceFrame(ReferenceFrame newFrame) {
 
-        String currentChr = frame.getChrName();
+        // The frame is shared with the ruler panel, update it in place
+        frame.setChromosomeName(newFrame.getChrName());
 
         // Recalculate bin size for the new frame's scale
-        int newBinSize = hicFile.getBinSize(newFrame.getChrName(), newFrame.getScale());
-
-        if (newBinSize == binSize && newFrame.getChrName().equals(currentChr)) {
-            // No change in bin size or chromosome, just update frame's origin
-            // Update startBin to match the new origin
-            startBin = (int) (newFrame.getOrigin() / binSize);
-            frame.setOrigin(startBin * binSize);
-
-            // Update frame end based on initialNBins
-            int endBin = startBin + nBins;
-            int genomicEnd = endBin * binSize;
-
-            // Don't update frame.setEnd() as it's calculated, just ensure scale is correct
-            updateFrameForSize();
-
-            fetchDataAsync();
-            return;
-        }
-
-        // Update to the new frame
-        this.frame = new ReferenceFrame(newFrame);
-        binSize = newBinSize;
+        binSize = hicFile.getBinSize(newFrame.getChrName(), newFrame.getScale());
 
         // Update bin size label display
         if (binSizeLabel != null) {
@@ -336,23 +422,16 @@ public class ContactMapView extends JPanel implements IGVEventObserver, Paintabl
 
         // Calculate how many bins are needed to span the requested genomic range
         int genomicSpan = (int) (newFrame.getEnd() - newFrame.getOrigin());
-        int requestedNBins = (int) Math.ceil((double) genomicSpan / binSize);
-
-        // Use the requested number of bins (this represents the genomic span)
-        nBins = requestedNBins;
+        nBins = (int) Math.ceil((double) genomicSpan / binSize);
 
         // Align to bin boundaries - startBin is the first bin we'll display
         startBin = (int) (newFrame.getOrigin() / binSize);
 
-        // Set frame origin to align with bin boundaries
-        frame.setOrigin(startBin * binSize);
-
-        // The end is determined by the requested genomic span
-        int endBin = startBin + nBins;
-
-        // Set the frame scale and width based on the requested region
+        // Set the frame scale and width based on the requested region, then the origin
+        // The origin is set directly, setOrigin() can shift it off the bin boundary at the end of a chromosome
         frame.setScale(binSize);
         frame.setWidthInPixels(nBins);
+        frame.origin = startBin * binSize;
 
         // Update the frame scale to fit the requested genomic span in the current component width
         // This will adjust the scale so the genomic region fits in the available pixels
@@ -386,6 +465,9 @@ public class ContactMapView extends JPanel implements IGVEventObserver, Paintabl
 
         // Update width in pixels to match the current component width
         frame.setWidthInPixels(currentWidth);
+
+        syncedState = frame.stateHash();
+        syncedScale = newScale;
     }
 
     @Override
@@ -573,8 +655,6 @@ public class ContactMapView extends JPanel implements IGVEventObserver, Paintabl
      */
     public static void showPopup(InteractionTrack track, HicFile hicFile, String normalization, ReferenceFrame frame, Color color) {
 
-        ReferenceFrame refFrame = new ReferenceFrame(frame);
-
         SwingUtilities.invokeLater(() -> {
             JFrame jf = new JFrame(track.getDisplayName());
             jf.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
@@ -583,7 +663,7 @@ public class ContactMapView extends JPanel implements IGVEventObserver, Paintabl
             JPanel mainPanel = new JPanel(new BorderLayout());
 
             // ContactMatrixView
-            ContactMapView contactMapView = new ContactMapView(track, hicFile, normalization, refFrame, color);
+            ContactMapView contactMapView = new ContactMapView(track, hicFile, normalization, frame, color);
             mainPanel.add(contactMapView, BorderLayout.CENTER);
 
             // Create a panel to hold both the control panel and ruler panel
@@ -594,10 +674,13 @@ public class ContactMapView extends JPanel implements IGVEventObserver, Paintabl
             topPanel.add(controlPanel, BorderLayout.NORTH);
 
             // RulerPanel
-            RulerPanel rulerPanel = new RulerPanel(refFrame);
+            RulerPanel rulerPanel = new RulerPanel(contactMapView.frame);
             Dimension rulerSize = new Dimension(contactMapView.getPreferredSize().width, 50);
             rulerPanel.setPreferredSize(rulerSize);
-            topPanel.add(rulerPanel, BorderLayout.CENTER);
+            // The map is square, anchored at the left.  Keep the ruler at its preferred (map) width.
+            JPanel rulerContainer = new JPanel(new BorderLayout());
+            rulerContainer.add(rulerPanel, BorderLayout.WEST);
+            topPanel.add(rulerContainer, BorderLayout.CENTER);
 
             mainPanel.add(topPanel, BorderLayout.NORTH);
 
@@ -730,7 +813,7 @@ public class ContactMapView extends JPanel implements IGVEventObserver, Paintabl
         controlPanel.add(Box.createHorizontalStrut(5));
 
         // SVG is not offered, the map is a raster image
-        JButton savePngButton = new JButton("Save PNG Image...");
+        JButton savePngButton = new JButton("Save Image...");
         savePngButton.setAlignmentY(Component.CENTER_ALIGNMENT);
         savePngButton.addActionListener(e -> IGV.getInstance().saveImage(this, "contact_map", "png"));
         controlPanel.add(savePngButton);
@@ -852,7 +935,30 @@ public class ContactMapView extends JPanel implements IGVEventObserver, Paintabl
     public void receiveEvent(IGVEvent event) {
         if (event instanceof ViewChange) {
             ViewChange vc = (ViewChange) event;
-            if (!vc.panning) {
+            if (vc.referenceFrame == frame) {
+                // Navigation in this view (ruler panel).  Forward to IGV, this view is updated when IGV responds.
+                if (vc.type == ViewChange.Type.ChromosomeChange) {
+                    getIgvFrame().changeChromosome(vc.chrName, vc.recordHistory());
+                } else if (frame.stateHash() != syncedState) {
+                    if (frame.getScale() == syncedScale && frame.getChrName().equals(getIgvFrame().getChrName())) {
+                        // Position change only, keep the extent of the IGV view
+                        getIgvFrame().centerOnLocation(frame.getCenter());
+                    } else {
+                        getIgvFrame().jumpTo(frame.getChrName(), (int) frame.getOrigin(), (int) frame.getEnd());
+                    }
+                }
+            } else if (vc.panning) {
+                if (vc.referenceFrame == igvFrame) {
+                    // Shift the cached map, data is fetched when panning stops
+                    startBin = (int) (igvFrame.getOrigin() / binSize);
+                    frame.origin = startBin * binSize;
+                    if (rulerPanel != null) {
+                        rulerPanel.repaint();
+                    }
+                    repaint();
+                }
+            } else {
+                igvFrame = vc.referenceFrame;
                 setReferenceFrame(vc.referenceFrame);
             }
         }

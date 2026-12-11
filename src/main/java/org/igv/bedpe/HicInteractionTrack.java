@@ -160,13 +160,20 @@ public class HicInteractionTrack extends InteractionTrack {
 
         items.add(new JPopupMenu.Separator());
         JMenuItem mapItem = new JMenuItem("Contact Map View...");
-        mapItem.setEnabled(contactMapView == null && !FrameManager.isGeneListMode());
+        mapItem.setEnabled(contactMapView != null || !FrameManager.isGeneListMode());
         mapItem.addActionListener(e -> {
             ReferenceFrame frame = te.getFrame() != null ? te.getFrame() : FrameManager.getDefaultFrame();
             if (contactMapView == null) {
                 ContinuousColorScale colorScale = this.getColorScale();
                 HicFile hicFile = ((HicSource) featureSource).getHicFile();
                 ContactMapView.showPopup(this, hicFile, normalization, frame, colorScale.getMaxColor());
+            } else {
+                // Already open, bring the window to the front
+                Window window = SwingUtilities.getWindowAncestor(contactMapView);
+                if (window instanceof Frame) {
+                    ((Frame) window).setState(Frame.NORMAL);
+                }
+                window.toFront();
             }
         });
         items.add(mapItem);
