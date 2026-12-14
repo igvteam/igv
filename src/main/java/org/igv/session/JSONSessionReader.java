@@ -15,6 +15,7 @@ import org.igv.track.*;
 import org.igv.ui.IGV;
 import org.igv.ui.panel.FrameManager;
 import org.igv.ui.panel.ReferenceFrame;
+import org.igv.ui.util.MessageUtils;
 import org.igv.util.FileUtils;
 import org.igv.util.FilterElement;
 import org.igv.util.ParsingUtils;
@@ -30,6 +31,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 
 public class JSONSessionReader implements SessionReader {
 
@@ -115,6 +117,9 @@ public class JSONSessionReader implements SessionReader {
             genomeTrackMap.put(getId(track), track);
         }
 
+        // Load errors, reported to the user after all loads complete
+        List<String> errors = Collections.synchronizedList(new ArrayList<>());
+
         // The genome's annotation tracks are saved in the "tracks" of the reference, as they were displayed.  With
         // the optional 2.X panel layout each has the name of its panel, and its position in the "order" property.
         Map<Track, String> genomeTrackPanels = new HashMap<>();
@@ -134,6 +139,7 @@ public class JSONSessionReader implements SessionReader {
                         track.unmarshalJSON(trackJson);
                     } catch (Exception e) {
                         log.error("Error restoring genome annotation track " + trackJson.optString("url", null), e);
+                        errors.add(errorMessage(trackJson.optString("url", null), e));
                     }
                 }
             }
@@ -175,6 +181,7 @@ public class JSONSessionReader implements SessionReader {
                         AttributeManager.getInstance().loadSampleInfo(locator);
                     } catch (Exception e) {
                         log.error("Error loading sample info: " + url, e);
+                        errors.add(errorMessage(url, e));
                     }
                 }
             }
@@ -233,6 +240,7 @@ public class JSONSessionReader implements SessionReader {
                                 allTrackFutures.add(CompletableFuture.supplyAsync(() -> igv.load(locator))
                                         .exceptionally(e -> {
                                             log.error("Error loading child track: " + url, e);
+                                            errors.add(errorMessage(url, e));
                                             return Collections.emptyList();
                                         }));
                             }
@@ -286,6 +294,7 @@ public class JSONSessionReader implements SessionReader {
                         allTrackFutures.add(CompletableFuture.supplyAsync(() -> igv.load(locator))
                                 .exceptionally(e -> {
                                     log.error("Error loading track: " + path, e);
+                                    errors.add(errorMessage(path, e));
                                     return Collections.emptyList();
                                 }));
                     }
@@ -377,6 +386,7 @@ public class JSONSessionReader implements SessionReader {
                             trackById.put(mergedTracks.getId(), mergedTracks);
                         } else {
                             log.warn("Merged track has no valid child tracks: " + descriptor.trackJson.optString("name", "unknown"));
+                            errors.add(errorMessage(trackLabel(descriptor.trackJson), "Merged track has no valid child tracks"));
                         }
 
                     } else {
@@ -454,10 +464,14 @@ public class JSONSessionReader implements SessionReader {
                             matchedTrack.setOrder(descriptor.order);
                             igv.addTrack(matchedTrack, panelNames.get(descriptor.trackJson));
                             trackById.put(matchedTrack.getId(), matchedTrack);
+                        } else if (!tracks.isEmpty()) {
+                            // An empty list is a failed load, which is already reported
+                            errors.add(errorMessage(trackLabel(descriptor.trackJson), "No matching track found in file"));
                         }
                     }
                 } catch (Exception e) {
                     log.error("Error processing track descriptor", e);
+                    errors.add(errorMessage(trackLabel(descriptor.trackJson), e));
                 }
             }
 
@@ -469,9 +483,12 @@ public class JSONSessionReader implements SessionReader {
                         combinedTrack.setOrder(descriptor.order);
                         combinedTrack.unmarshalJSON(descriptor.trackJson);
                         igv.addTrack(combinedTrack, panelNames.get(descriptor.trackJson));
+                    } else {
+                        errors.add(errorMessage(trackLabel(descriptor.trackJson), "Combined track references a track that is missing or is not a data track"));
                     }
                 } catch (Exception e) {
                     log.error("Error creating combined track", e);
+                    errors.add(errorMessage(trackLabel(descriptor.trackJson), e));
                 }
             }
 
@@ -570,6 +587,39 @@ public class JSONSessionReader implements SessionReader {
             }
             session.setHiddenAttributes(hiddenAttributes);
         }
+
+        if (errors.size() > 0) {
+            StringBuffer buf = new StringBuffer();
+            buf.append("<html>Errors were encountered loading the session:<br>");
+            for (String msg : errors) {
+                buf.append(msg);
+            }
+            MessageUtils.showMessage(buf.toString());
+        }
+    }
+
+    private static String errorMessage(String path, Throwable e) {
+        Throwable cause = e instanceof CompletionException && e.getCause() != null ? e.getCause() : e;
+        return errorMessage(path, cause.toString());
+    }
+
+    private static String errorMessage(String path, String message) {
+        return "<b>" + escapeHtml(path) + "</b><br>&nbsp;&nbsp;" + escapeHtml(message) + "<br>";
+    }
+
+    private static String escapeHtml(String text) {
+        return String.valueOf(text).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+    }
+
+    /**
+     * @return a label identifying a session track in an error message -- its name, or its url if it has no name
+     */
+    private static String trackLabel(JSONObject trackJson) {
+        String label = trackJson.optString("name", null);
+        if (label == null) {
+            label = trackJson.optString("url", trackJson.optString("path", "Track"));
+        }
+        return label;
     }
 
     /**
