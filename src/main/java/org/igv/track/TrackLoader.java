@@ -259,7 +259,7 @@ public class TrackLoader {
                 final int tenMB = 10000000;
                 long fileLength = ParsingUtils.getContentLength(locator.getPath());
                 if (fileLength > tenMB) {
-                    MessageUtils.confirm("<html>Cannot determine file type of: " + locator.getPath());
+                    MessageUtils.showMessage("<html>Cannot determine file type of: " + locator.getPath());
                     return newTracks;
                 }
 
