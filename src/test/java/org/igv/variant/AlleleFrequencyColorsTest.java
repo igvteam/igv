@@ -134,6 +134,11 @@ public class AlleleFrequencyColorsTest extends AbstractHeadlessTest {
     @Test
     public void testFrequencyInfoFields() {
         assertTrue(VariantColorSchemes.getScale("GMAF") instanceof ColorStopScale);
+        // Fields named as a frequency for a population or source
+        assertTrue(VariantColorSchemes.getScale("AFR_AF") instanceof ColorStopScale);
+        assertTrue(VariantColorSchemes.getScale("AF_nfe") instanceof ColorStopScale);
+        assertTrue(VariantColorSchemes.getScale("MAF") instanceof ColorStopScale);
+        assertNull(VariantColorSchemes.getScale("SAF"));
         assertTrue(VariantColorSchemes.getScale("gnomad_af") instanceof ColorStopScale);
         assertNull(VariantColorSchemes.getScale("AF"));
 
@@ -259,6 +264,17 @@ public class AlleleFrequencyColorsTest extends AbstractHeadlessTest {
         RenderContext context = new RenderContext(null, graphics, null, rect, rect, rect);
         new VariantRenderer(track).renderSiteBand(variant, rect, 0, 20, context);
         return image;
+    }
+
+    /**
+     * The frequency scale is a default for INFO fields only.  A FORMAT field with a matching name gets none, so a
+     * scale is fitted to its values as for any other numeric FORMAT field.
+     */
+    @Test
+    public void formatFieldHasNoFrequencyScale() {
+        VariantTrack track = load(GENOTYPES);
+        assertTrue(track.getAttributeScale("AFR_AF") instanceof ColorStopScale);
+        assertNull(track.getAttributeScale(VariantTrack.formatKey("ALT_AF")));
     }
 
     private VariantTrack load(String path) {
