@@ -1,13 +1,13 @@
 package org.igv.feature.genome.fasta;
 
 import org.igv.logging.*;
-import org.igv.Globals;
 import org.igv.exceptions.DataLoadException;
-import org.igv.ui.util.MessageUtils;
 import org.igv.util.ParsingUtils;
 import htsjdk.tribble.readers.Utf8LineReader;
 
 import java.io.*;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -36,11 +36,14 @@ public class FastaUtils {
 
         Utf8LineReader reader = null;
         BufferedWriter writer = null;
+        // Written to a temporary file and renamed when complete, so an interrupted or failed run leaves no partial index
+        File tmpFile = new File(outputPath + ".tmp");
+        boolean complete = false;
 
         try {
             log.info("Creating index file at " + outputPath);
             reader = new Utf8LineReader(ParsingUtils.openInputStream(inputPath));
-            writer = new BufferedWriter(new FileWriter(outputPath));
+            writer = new BufferedWriter(new FileWriter(tmpFile));
             String line = null;
             String curContig = null;
             Set<String> allContigs = new HashSet<String>();
@@ -123,13 +126,18 @@ public class FastaUtils {
                 }
                 lastPosition = reader.getPosition();
             }
-        } catch (Exception e) {
-            MessageUtils.showErrorMessage("Could not create index file: " + outputPath, e);
-            if( Globals.isTesting()) throw e;
+            complete = true;
         } finally {
-            if (reader != null) reader.close();
-            if (writer != null) writer.close();
-
+            try {
+                if (reader != null) reader.close();
+                if (writer != null) writer.close();
+                if (complete) {
+                    Files.move(tmpFile.toPath(), new File(outputPath).toPath(), StandardCopyOption.REPLACE_EXISTING);
+                }
+            } finally {
+                // No-op after a successful move
+                tmpFile.delete();
+            }
         }
 
     }
