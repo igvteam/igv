@@ -333,7 +333,7 @@ public class PreferencesEditor {
             if (tabLabel.equalsIgnoreCase("Variants")) {
                 // Color schemes for INFO attributes are managed as files, not as individual color preferences --
                 // the set of attributes, and of values for each, is unbounded.  This is a special case.
-                // It goes in the last group, "Variant site colors", below the separator.
+                // It goes in the last group, "Variant site default colors", below the separator.
                 JPanel schemePanel = new VariantColorSchemePanel();
                 grid.addLayoutComponent(schemePanel, new GridBagConstraints(0, row, 4, 1, 1.0, 0.0, GridBagConstraints.NORTHWEST, GridBagConstraints.HORIZONTAL, new Insets(5, 5, 5, 5), 5, 5));
                 group.add(schemePanel);
@@ -496,9 +496,8 @@ public class PreferencesEditor {
             case "CROSS" -> "Cross Platform";
             case "NIMBUS" -> "Nimbus";
             case "METAL" -> "Metal";
-            case "AUTOMATIC" -> "Automatic";
             case "COLOR_SCALE" -> "Color scale";
-            case "BAR" -> "Bar height";
+            case "BAR" -> "Two-color bar";
             default -> value;
         };
     }

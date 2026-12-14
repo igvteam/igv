@@ -55,7 +55,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 import static org.igv.prefs.Constants.DEFAULT_VISIBILITY_WINDOW;
-import static org.igv.prefs.Constants.VARIANT_COLOR_BY_ALLELE_FREQ;
 
 /**
  * @author Jesse Whitworth, Jim Robinson, Fabien Campagne
@@ -189,7 +188,7 @@ public class VariantTrack extends FeatureTrack implements IGVEventObserver {
 
     /**
      * Whether allele frequency and fraction are drawn as a bar whose height is the frequency, rather than colored by
-     * rarity.  Null until chosen for this track -- the default depends on the preference and the file.
+     * rarity.  Null until chosen for this track -- the default is the preference.
      */
     private Boolean alleleFrequencyBars;
 
@@ -269,9 +268,7 @@ public class VariantTrack extends FeatureTrack implements IGVEventObserver {
             genotypeColorMode = ColorMode.METHYLATION_RATE;
         }
 
-        this.siteColorMode = prefMgr.getAsBoolean(VARIANT_COLOR_BY_ALLELE_FREQ) ?
-                ColorMode.ALLELE_FREQUENCY :
-                ColorMode.ALLELE_FRACTION;
+        this.siteColorMode = ColorMode.ALLELE_FREQUENCY;
 
         this.initSamples(samples);
 
@@ -794,21 +791,14 @@ public class VariantTrack extends FeatureTrack implements IGVEventObserver {
 
     /**
      * @return true if allele frequency and fraction are drawn as a bar whose height is the frequency, false if the
-     * band is colored by rarity.  Unless chosen for the track this follows the preference: bars, rarity colors, or
-     * automatic -- rarity colors, except bars for a file without genotypes that has allele frequencies.
+     * band is colored by rarity.  Unless chosen for the track this follows the preference.
      */
     public boolean isAlleleFrequencyBars() {
         if (alleleFrequencyBars != null) {
             return alleleFrequencyBars;
         }
         String display = PreferencesManager.getPreferences().get(Constants.VARIANT_ALLELE_FREQUENCY_DISPLAY);
-        if (AlleleFrequencyColors.DISPLAY_BAR.equals(display)) {
-            return true;
-        }
-        if (AlleleFrequencyColors.DISPLAY_COLOR_SCALE.equals(display)) {
-            return false;
-        }
-        return !hasSamples() && hasFrequencyFields(ColorMode.ALLELE_FREQUENCY);
+        return AlleleFrequencyColors.DISPLAY_BAR.equals(display);
     }
 
     public void setAlleleFrequencyBars(boolean bars) {

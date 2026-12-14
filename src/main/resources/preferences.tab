@@ -66,11 +66,10 @@ HOMVAR.COLOR	Homozygous variant	color	0,245,255
 HETVAR.COLOR	Heterozygous variant	color	0,0,255
 NOCALL.COLOR	No call	color	230,230,230
 
-##Variant site colors
-AF_REF.COLOR	Allele frequency / fraction shown as bar height - Reference	color	0,0,220
-AF_VAR.COLOR	Allele frequency / fraction shown as bar height - Variant	color	255,0,0
-VARIANT_COLOR_BY_ALLELE_FREQ	Color by allele frequency (uncheck to color by allele fraction)	boolean	TRUE
-VARIANT_ALLELE_FREQUENCY_DISPLAY	Show allele frequency / fraction as	select AUTOMATIC|COLOR_SCALE|BAR	AUTOMATIC	A color scale, or a bar whose height is the frequency (the reference and variant colors above).  Automatic uses the color scale, except for files without genotypes that have allele frequencies.
+##Variant site default colors
+VARIANT_ALLELE_FREQUENCY_DISPLAY	Show allele frequency as	select COLOR_SCALE|BAR	COLOR_SCALE	A color scale, or a two-color bar as in IGV 2.X: the bar is always the same size, split into the variant and reference colors below in proportion to the frequency.
+AF_REF.COLOR	Two-color bar - Reference	color	0,0,220
+AF_VAR.COLOR	Two-color bar - Variant	color	255,0,0
 ---
 
 #Mutations

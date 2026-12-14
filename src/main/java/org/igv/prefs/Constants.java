@@ -239,7 +239,6 @@ final public class Constants {
     public static final String COLOR_N = "COLOR.N";
 
     // Variant (VCF) track settings
-    public static final String VARIANT_COLOR_BY_ALLELE_FREQ = "VARIANT_COLOR_BY_ALLELE_FREQ";
     public static final String VARIANT_ALLELE_FREQUENCY_DISPLAY = "VARIANT_ALLELE_FREQUENCY_DISPLAY";
     public static final String VARIANT_ALLELE_FREQUENCY_COLORS = "VARIANT_ALLELE_FREQUENCY_COLORS";
     public static final String HOMREF_COLOR = "HOMREF.COLOR";

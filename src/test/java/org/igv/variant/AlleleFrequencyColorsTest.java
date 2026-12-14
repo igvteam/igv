@@ -151,13 +151,13 @@ public class AlleleFrequencyColorsTest extends AbstractHeadlessTest {
     }
 
     /**
-     * Rarity colors are the default, except for a file without genotypes that declares AF.
+     * The color scale is the default, for every file.
      */
     @Test
     public void testDefaultDisplay() {
-        assertEquals(AlleleFrequencyColors.DISPLAY_AUTOMATIC,
+        assertEquals(AlleleFrequencyColors.DISPLAY_COLOR_SCALE,
                 PreferencesManager.getPreferences().get(Constants.VARIANT_ALLELE_FREQUENCY_DISPLAY));
-        assertTrue(load(SITES).isAlleleFrequencyBars());
+        assertFalse(load(SITES).isAlleleFrequencyBars());
         assertFalse(load(GENOTYPES).isAlleleFrequencyBars());
     }
 
