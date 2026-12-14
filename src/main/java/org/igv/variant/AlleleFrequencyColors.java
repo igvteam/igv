@@ -24,7 +24,6 @@ public class AlleleFrequencyColors {
     /**
      * Values of the {@link Constants#VARIANT_ALLELE_FREQUENCY_DISPLAY} preference.
      */
-    public static final String DISPLAY_AUTOMATIC = "AUTOMATIC";
     public static final String DISPLAY_COLOR_SCALE = "COLOR_SCALE";
     public static final String DISPLAY_BAR = "BAR";
 
