@@ -134,6 +134,10 @@ public class AlleleFrequencyColorsTest extends AbstractHeadlessTest {
     @Test
     public void testFrequencyInfoFields() {
         assertTrue(VariantColorSchemes.getScale("GMAF") instanceof ColorStopScale);
+        // Fields named as a frequency for a population or source
+        assertTrue(VariantColorSchemes.getScale("AFR_AF") instanceof ColorStopScale);
+        assertTrue(VariantColorSchemes.getScale("AF_nfe") instanceof ColorStopScale);
+        assertNull(VariantColorSchemes.getScale("SAF"));
         assertTrue(VariantColorSchemes.getScale("gnomad_af") instanceof ColorStopScale);
         assertNull(VariantColorSchemes.getScale("AF"));
 

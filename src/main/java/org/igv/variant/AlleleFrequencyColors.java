@@ -84,10 +84,17 @@ public class AlleleFrequencyColors {
     }
 
     /**
-     * @return true if the INFO field is a well-known allele frequency field, colored by rarity by default
+     * @return true if the INFO field is likely an allele frequency, colored by rarity by default: a well-known field,
+     * or one named as a frequency for a population or source -- AFR_AF, EUR_AF (1000 Genomes), AF_nfe (gnomAD).  A
+     * name merely ending in "AF" is not enough, freebayes' SAF is a count of observations.
      */
     public static boolean isFrequencyField(String infoKey) {
-        return infoKey != null && FREQUENCY_INFO_FIELDS.stream().anyMatch(infoKey::equalsIgnoreCase);
+        if (infoKey == null) {
+            return false;
+        }
+        String key = infoKey.toUpperCase();
+        return key.endsWith("_AF") || key.startsWith("AF_") ||
+                FREQUENCY_INFO_FIELDS.stream().anyMatch(infoKey::equalsIgnoreCase);
     }
 
     /**
