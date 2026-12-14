@@ -12,6 +12,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import static junit.framework.Assert.assertEquals;
+import static junit.framework.Assert.assertFalse;
 import static junit.framework.Assert.assertNotNull;
 
 /**
@@ -156,7 +157,13 @@ public class FastaUtilsTest extends AbstractHeadlessTest {
         outFile.delete();
         outFile.deleteOnExit();
 
-        FastaUtils.createIndexFile(inPath, outPath);
+        try {
+            FastaUtils.createIndexFile(inPath, outPath);
+        } finally {
+            // A failed run leaves neither a partial index nor its temporary file
+            assertFalse(outFile.exists());
+            assertFalse(new File(outPath + ".tmp").exists());
+        }
 
     }
 

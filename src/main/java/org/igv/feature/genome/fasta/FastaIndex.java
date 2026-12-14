@@ -3,7 +3,6 @@ package org.igv.feature.genome.fasta;
 import org.igv.feature.Chromosome;
 import org.igv.logging.*;
 import org.igv.Globals;
-import org.igv.feature.genome.GenomeImporter;
 import org.igv.util.ParsingUtils;
 
 import java.io.BufferedReader;
@@ -74,7 +73,7 @@ public class FastaIndex {
                 }
                 // Parse the index line.
                 String contig = tokens[0];
-                contig = GenomeImporter.SEQUENCE_NAME_SPLITTER.split(contig, 2)[0];
+                contig = FastaUtils.WHITE_SPACE.split(contig, 2)[0];
                 long size = Long.parseLong(tokens[1]);
                 long location = Long.parseLong(tokens[2]);
                 int basesPerLine = Integer.parseInt(tokens[3]);
