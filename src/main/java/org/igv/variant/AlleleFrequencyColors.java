@@ -86,10 +86,11 @@ public class AlleleFrequencyColors {
     /**
      * @return true if the INFO field is likely an allele frequency, colored by rarity by default: a well-known field,
      * or one named as a frequency for a population or source -- AFR_AF, EUR_AF (1000 Genomes), AF_nfe (gnomAD).  A
-     * name merely ending in "AF" is not enough, freebayes' SAF is a count of observations.
+     * name merely ending in "AF" is not enough, freebayes' SAF is a count of observations.  A FORMAT field is never
+     * one -- a per-sample value is not a population frequency, and genotypes are not colored by this scale.
      */
     public static boolean isFrequencyField(String infoKey) {
-        if (infoKey == null) {
+        if (infoKey == null || VariantTrack.isFormatKey(infoKey)) {
             return false;
         }
         String key = infoKey.toUpperCase();

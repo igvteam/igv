@@ -266,6 +266,17 @@ public class AlleleFrequencyColorsTest extends AbstractHeadlessTest {
         return image;
     }
 
+    /**
+     * The frequency scale is a default for INFO fields only.  A FORMAT field with a matching name gets none, so a
+     * scale is fitted to its values as for any other numeric FORMAT field.
+     */
+    @Test
+    public void formatFieldHasNoFrequencyScale() {
+        VariantTrack track = load(GENOTYPES);
+        assertTrue(track.getAttributeScale("AFR_AF") instanceof ColorStopScale);
+        assertNull(track.getAttributeScale(VariantTrack.formatKey("ALT_AF")));
+    }
+
     private VariantTrack load(String path) {
         return (VariantTrack) new TrackLoader().load(new ResourceLocator(path), genome).get(0);
     }
