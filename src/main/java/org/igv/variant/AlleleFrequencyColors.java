@@ -32,7 +32,7 @@ public class AlleleFrequencyColors {
      * AF is not among them -- it has the top-level "Allele Frequency" item.
      */
     public static final List<String> FREQUENCY_INFO_FIELDS = List.of(
-            "GMAF", "gnomAD_AF", "gnomADe_AF", "gnomADg_AF", "gnomAD_exomes_AF", "gnomAD_genomes_AF",
+            "GMAF", "MAF", "gnomAD_AF", "gnomADe_AF", "gnomADg_AF", "gnomAD_exomes_AF", "gnomAD_genomes_AF",
             "AF_joint", "AF_grpmax", "AF_popmax", "MAX_AF", "ExAC_AF");
 
     /**
