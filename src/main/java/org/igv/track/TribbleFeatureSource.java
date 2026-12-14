@@ -20,6 +20,7 @@ import org.igv.util.*;
 import org.igv.util.collections.CollUtils;
 import org.igv.variant.Variant;
 import org.igv.variant.vcf.MateVariant;
+import org.igv.variant.vcf.WholeGenomeVariant;
 
 import java.io.File;
 import java.io.IOException;
@@ -358,8 +359,10 @@ abstract public class TribbleFeatureSource implements FeatureSource {
 
         public List<Feature> getAllFeatures() throws IOException {
             List<Feature> allFeatures = new ArrayList<>();
-            for (List<Feature> chrFeatures : featureMap.values()) {
-                allFeatures.addAll(chrFeatures);
+            for (Map.Entry<String, List<Feature>> entry : featureMap.entrySet()) {
+                if (!entry.getKey().equals(Globals.CHR_ALL)) {
+                    allFeatures.addAll(entry.getValue());
+                }
             }
             return allFeatures;
         }
@@ -400,6 +403,11 @@ abstract public class TribbleFeatureSource implements FeatureSource {
 
                                 lastFeaturePosition = genEnd;
                             }
+                        } else if (feature instanceof Variant) {
+                            // Variants are not sampled, all are drawn in the whole genome view
+                            int genStart = (int) ((offset + feature.getStart()) / 1000);
+                            int genEnd = (int) ((offset + feature.getEnd()) / 1000);
+                            chrAllFeatures.add(new WholeGenomeVariant(genStart, genEnd, (Variant) feature));
                         }
                     }
                 }

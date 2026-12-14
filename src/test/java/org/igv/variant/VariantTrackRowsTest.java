@@ -1,6 +1,7 @@
 package org.igv.variant;
 
 import org.igv.AbstractHeadlessTest;
+import org.igv.Globals;
 import org.igv.track.RenderContext;
 import org.igv.track.Track;
 import org.igv.track.TrackLoader;
@@ -105,31 +106,101 @@ public class VariantTrackRowsTest extends AbstractHeadlessTest {
     }
 
     /**
-     * A collapsed track doesn't draw genotypes, and "Show Genotypes" says so.  Turning it on expands the track.
+     * A collapsed track draws the variants on a single row and the genotypes below, one row per sample.  Genotypes
+     * are hidden by "Hide Genotypes" only, whatever the display mode.
      */
     @Test
-    public void testShowGenotypesWhenCollapsed() throws Exception {
+    public void testGenotypesWhenCollapsed() throws Exception {
         File withSamples = new File(TestUtils.TMP_OUTPUT_DIR, "variants_with_samples.vcf");
         try (PrintWriter writer = new PrintWriter(withSamples)) {
             writer.println("##fileformat=VCFv4.2");
             writer.println("##contig=<ID=chr1,length=8033585>");
             writer.println("##FORMAT=<ID=GT,Number=1,Type=String,Description=\"Genotype\">");
-            writer.println("#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tS1");
-            writer.println("chr1\t1005\tsnp\tA\tC\t100\t.\t.\tGT\t0/1");
+            writer.println("#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tS1\tS2");
+            writer.println("chr1\t1000\tdel\tAAAAAAAAAAA\tA\t100\t.\t.\tGT\t0/1\t1/1");
+            writer.println("chr1\t1005\tsnp\tA\tC\t100\t.\t.\tGT\t0/1\t0/1");
         }
         VariantTrack track = (VariantTrack) new TrackLoader().load(new ResourceLocator(withSamples.getAbsolutePath()), genome).get(0);
-        assertTrue(track.areGenotypesShown());
+        ReferenceFrame frame = frame();
+        track.load(frame);
+        int expandedHeight = track.getContentHeight();
 
         track.setDisplayMode(Track.DisplayMode.COLLAPSED);
-        assertFalse(track.areGenotypesShown());
-
-        track.setGenotypesShown(true);
-        assertEquals(Track.DisplayMode.EXPANDED, track.getDisplayMode());
         assertTrue(track.areGenotypesShown());
+        int collapsedHeight = track.getContentHeight();
+        assertEquals("One variant row fewer than expanded", expandedHeight - track.getVariantBandHeight(), collapsedHeight);
+
+        BufferedImage image = new BufferedImage(WIDTH, collapsedHeight, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D graphics = image.createGraphics();
+        Rectangle rect = new Rectangle(0, 0, WIDTH, collapsedHeight);
+        graphics.setClip(rect);
+        track.render(new RenderContext(null, graphics, frame, rect, rect, rect));
+        int snpX = pixel(1004.5, frame);
+        int lastSampleY = collapsedHeight - 3 - track.getGenotypeBandHeight() / 2;   // Above the group margin
+        assertTrue("The second sample's genotype is drawn", (image.getRGB(snpX, lastSampleY) >>> 24) != 0);
 
         track.setGenotypesShown(false);
-        assertEquals(Track.DisplayMode.EXPANDED, track.getDisplayMode());
-        assertFalse(track.areGenotypesShown());
+        assertEquals(Track.DisplayMode.COLLAPSED, track.getDisplayMode());
+        assertTrue("No genotype rows", track.getContentHeight() < collapsedHeight);
+    }
+
+    /**
+     * A file without an index is loaded whole, and its variants are drawn in the whole genome view: all of them, on
+     * a single row, at their whole genome position.  The variant found under the mouse has its chromosome position.
+     */
+    @Test
+    public void testWholeGenome() {
+        VariantTrack track = loadTrack(Track.DisplayMode.EXPANDED, frame());
+        ReferenceFrame wgFrame = new ReferenceFrame("wg");
+        wgFrame.setBounds(0, WIDTH);
+        wgFrame.jumpTo(Globals.CHR_ALL, 0, (int) (genome.getWGLength() / 1000));
+        assertFalse(track.isReadyToPaint(wgFrame));
+        track.load(wgFrame);
+        assertTrue(track.isReadyToPaint(wgFrame));
+        assertEquals("Chromosome frame has two rows", 2, track.getNumberOfFeatureLevels());
+
+        track.setDisplayMode(Track.DisplayMode.EXPANDED);   // Repacking keeps the single row
+        BufferedImage image = render(track, wgFrame);
+
+        double solo = genome.getGenomeCoordinate("chr2", 5000);
+        int x = pixel(solo, wgFrame);
+        List<Integer> ys = drawnRows(image, x);
+        assertFalse("The chr2 variant is drawn at its whole genome position", ys.isEmpty());
+        assertTrue("On a single row", ys.stream().allMatch(y -> y < track.getVariantBandHeight()));
+
+        Variant found = track.getFeatureClosest(solo, 5, wgFrame, 10 * wgFrame.getScale());
+        assertNotNull(found);
+        assertEquals("solo", found.getID());
+        assertEquals("chr2", found.getChr());
+        assertEquals(4999, found.getStart());
+
+        assertEquals(3, track.getVisibleFeatures(wgFrame).size());
+    }
+
+    /**
+     * Zoomed out, variants that fall on the pixels of one already drawn are skipped.  Zoomed in, all are drawn.
+     */
+    @Test
+    public void testSkipOverdrawnVariants() {
+        ReferenceFrame frame = frame();
+        VariantTrack track = loadTrack(Track.DisplayMode.COLLAPSED, frame);
+        int[] count = new int[1];
+        track.setRenderer(new VariantRenderer(track) {
+            @Override
+            public void renderSiteBand(Variant variant, Rectangle bandRectangle, int pixelX, int xWidth, RenderContext context) {
+                count[0]++;
+            }
+        });
+
+        // 990-1020, the snp lies within the deletion, at other pixels
+        render(track, frame);
+        assertEquals(2, count[0]);
+
+        frame.jumpTo("chr1", 0, 8000000);
+        track.load(frame);
+        count[0] = 0;
+        render(track, frame);
+        assertEquals("Both variants are at the same pixel", 1, count[0]);
     }
 
     private void assertVariantUnderMouseIsDrawn(Track.DisplayMode mode, int rows, int rowHeight) {

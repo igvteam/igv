@@ -93,7 +93,7 @@ public class VariantTrackMenuHelper {
             }
         }
 
-        // Show genotypes
+        // Hide genotypes
         if (variantTrack.sampleCount() > 0) {
             items.add(new JPopupMenu.Separator());
             items.add(getShowGenotypes(variantTrack));
@@ -347,10 +347,9 @@ public class VariantTrackMenuHelper {
     }
 
     private static JMenuItem getShowGenotypes(VariantTrack track) {
-        // Reflects what is drawn -- a collapsed track shows no genotypes, and turning them on expands it
-        final JMenuItem item = new JCheckBoxMenuItem("Show Genotypes", track.areGenotypesShown());
+        final JMenuItem item = new JCheckBoxMenuItem("Hide Genotypes", !track.areGenotypesShown());
         item.addActionListener(evt -> {
-            track.setGenotypesShown(item.isSelected());
+            track.setGenotypesShown(!item.isSelected());
             IGV.getInstance().revalidateTrackPanels();
             IGV.getInstance().getContentPane().repaint();
         });
