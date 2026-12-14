@@ -129,7 +129,7 @@ public class DataPanel extends JComponent implements Paintable, IGVEventObserver
         double bpwidth = getBounds().width * frame.getScale();
 
         if ((!track.supportsWholeGenome() && frame.getChrName().equals(Globals.CHR_ALL)) ||
-                (visibilityWindow == 0 && frame.getChrName().equals(Globals.CHR_ALL)) ||
+                (visibilityWindow >= 0 && frame.getChrName().equals(Globals.CHR_ALL)) ||
                 (visibilityWindow > 0 && bpwidth > visibilityWindow)) {
 
             graphics2D.setColor(darkMode ? Color.white : Color.GRAY);

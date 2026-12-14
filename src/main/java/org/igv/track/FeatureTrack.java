@@ -634,7 +634,7 @@ public class FeatureTrack extends AbstractTrack implements IGVEventObserver {
         super.setDisplayMode(mode);
 
         for (PackedFeatures pf : packedFeaturesMap.values()) {
-            pf.pack(mode, groupByStrand);
+            pf.pack(getPackingMode(pf.getChr()), groupByStrand);
         }
         updateMaxFeatureRow();
 
@@ -713,7 +713,7 @@ public class FeatureTrack extends AbstractTrack implements IGVEventObserver {
                 PackedFeatures pf = new PackedFeatures(chr, expandedStart, expandedEnd);
                 packedFeaturesMap.put(frame, pf);
             } else {
-                PackedFeatures pf = new PackedFeatures(chr, expandedStart, expandedEnd, iter, this.getDisplayMode(), groupByStrand);
+                PackedFeatures pf = new PackedFeatures(chr, expandedStart, expandedEnd, iter, getPackingMode(chr), groupByStrand);
                 packedFeaturesMap.put(frame, pf);
                 //log.warn("Loaded " + chr + " " + expandedStart + "-" + expandedEnd);
             }
@@ -727,6 +727,13 @@ public class FeatureTrack extends AbstractTrack implements IGVEventObserver {
             log.error(msg, e);
         }
 
+    }
+
+    /**
+     * The display mode features are packed into rows for.  Subclasses can override to pack some chromosomes differently.
+     */
+    protected DisplayMode getPackingMode(String chr) {
+        return getDisplayMode();
     }
 
     @Override

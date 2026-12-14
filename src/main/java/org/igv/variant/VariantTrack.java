@@ -39,6 +39,7 @@ import org.igv.ui.util.MessageUtils;
 import org.igv.util.ResourceLocator;
 import org.igv.util.StringUtils;
 import org.igv.variant.vcf.MateVariant;
+import org.igv.variant.vcf.WholeGenomeVariant;
 import org.igv.variant.vcf.VCFVariant;
 import org.w3c.dom.Element;
 
@@ -345,7 +346,7 @@ public class VariantTrack extends FeatureTrack implements IGVEventObserver {
 
         int sampleCount = sampleCount();
         int h;
-        if (getDisplayMode() == DisplayMode.COLLAPSED || sampleCount == 0 || showGenotypes == false) {
+        if (sampleCount == 0 || showGenotypes == false) {
             h = getVariantsHeight();
         } else {
             final int groupCount = getSampleGroups().size();
@@ -386,6 +387,26 @@ public class VariantTrack extends FeatureTrack implements IGVEventObserver {
         // Draw entire track.  TODO use clipBounds or visibleRect.
         Rectangle renderRect = context.getTrackRectangle();
         renderFeatures(context, renderRect);
+    }
+
+    /**
+     * A file without an index is held in memory, its variants are drawn in the whole genome view.
+     */
+    @Override
+    protected boolean isShowFeatures(ReferenceFrame frame) {
+        if (frame.getChrName().equals(Globals.CHR_ALL)) {
+            // Nothing is drawn in the whole genome view for a track with a visibility window, see DataPanel
+            return source instanceof TribbleFeatureSource.NonIndexedFeatureSource && getVisibilityWindow() < 0;
+        }
+        return super.isShowFeatures(frame);
+    }
+
+    /**
+     * Variants are drawn on a single row in the whole genome view, where most would overlap.
+     */
+    @Override
+    protected DisplayMode getPackingMode(String chr) {
+        return Globals.CHR_ALL.equals(chr) ? DisplayMode.COLLAPSED : getDisplayMode();
     }
 
     protected void renderFeatures(RenderContext context, Rectangle ignore) {
@@ -456,6 +477,8 @@ public class VariantTrack extends FeatureTrack implements IGVEventObserver {
                 // Each row of variants is drawn in its own band, below the previous row
                 Rectangle rowRect = new Rectangle(variantRect.x, rowTop, variantRect.width, getVariantBandHeight());
                 List<Variant> features = row.getFeatures();
+                int lastPX = Integer.MIN_VALUE;
+                int lastDX = 0;
                 for (Variant feature : features) {
                     Variant variant = feature;
 
@@ -488,12 +511,23 @@ public class VariantTrack extends FeatureTrack implements IGVEventObserver {
                         w -= 2;
                     }
 
+                    boolean isSelected = selectedVariant != null && (selectedVariant == variant ||
+                            (variant instanceof WholeGenomeVariant && ((WholeGenomeVariant) variant).mate == selectedVariant));
+
+                    // Skip variants, and their genotypes, that would be drawn over the previous one at the same pixels.
+                    // A variant within a wider one (a SNP in a deletion) starts at another pixel and is drawn.
+                    if (pX == lastPX && dX <= lastDX && !isSelected) {
+                        continue;
+                    }
+                    lastPX = pX;
+                    lastDX = dX;
+
                     if (rowRect.intersects(clipBounds)) {
                         renderer.renderSiteBand(variant, rowRect, x, w, context);
                     }
 
 
-                    if (showGenotypes && getDisplayMode() != DisplayMode.COLLAPSED) {
+                    if (showGenotypes) {
 
                         // Reset y position for each variant, it will be incremented as we loop through the samples
                         genotypeRect.y = trackRectangle.y + getVariantsHeight();
@@ -536,7 +570,6 @@ public class VariantTrack extends FeatureTrack implements IGVEventObserver {
                             genotypeRect.y += groupGap;
                         }
 
-                        boolean isSelected = selectedVariant != null && selectedVariant == variant;
                         if (isSelected) {
                             Graphics2D selectionGraphics =
                                     context.getGraphic2DForColor(UIConstants.getTrackPanelForeground());
@@ -581,7 +614,7 @@ public class VariantTrack extends FeatureTrack implements IGVEventObserver {
         final int right = visibleRectangle.width;
 
         // Variant / Genotype border
-        if (sampleCount() > 0 && showGenotypes && getDisplayMode() != DisplayMode.COLLAPSED) {
+        if (sampleCount() > 0 && showGenotypes) {
             int variantGenotypeBorderY = getVariantsHeight();
             drawVariantBandBorder(g2D, visibleRectangle, variantGenotypeBorderY, left, right);
         }
@@ -674,7 +707,7 @@ public class VariantTrack extends FeatureTrack implements IGVEventObserver {
 
         Rectangle clipBounds = g2D.getClipBounds();
 
-        if (getDisplayMode() == DisplayMode.COLLAPSED || showGenotypes == false || trackRectangle.height < 2) {
+        if (showGenotypes == false || trackRectangle.height < 2) {
             return;
         }
 
@@ -1620,14 +1653,15 @@ public class VariantTrack extends FeatureTrack implements IGVEventObserver {
             features = packedFeatures.getRows().get(row).getFeatures();
         }
 
-        if (features != null) {
+        if (features != null && !features.isEmpty()) {
             feature = FeatureUtils.getFeatureClosest(position, features);
         }
         if (feature == null ||
                 ((position < feature.getStart() - maxDistance) || (position > feature.getEnd() + maxDistance))) {
             return null;
         } else {
-            return (Variant) feature;
+            // In the whole genome view return the variant itself, with its chromosome position
+            return feature instanceof WholeGenomeVariant ? ((WholeGenomeVariant) feature).mate : (Variant) feature;
         }
 
 
@@ -1791,20 +1825,17 @@ public class VariantTrack extends FeatureTrack implements IGVEventObserver {
     }
 
     /**
-     * @return true if genotypes are drawn: "Show Genotypes" is on and the track is not collapsed
+     * @return true if genotypes are drawn, in any display mode.  COLLAPSED draws the variants on a single row, with
+     * the genotypes below, one row per sample.
      */
     public boolean areGenotypesShown() {
-        return showGenotypes && getDisplayMode() != DisplayMode.COLLAPSED;
+        return showGenotypes;
     }
 
     /**
-     * Show or hide genotypes, as the "Show Genotypes" menu item does.  A collapsed track doesn't draw genotypes, so
-     * showing them also expands the track.
+     * Show or hide genotypes, as the "Hide Genotypes" menu item does.
      */
     public void setGenotypesShown(boolean show) {
-        if (show && getDisplayMode() == DisplayMode.COLLAPSED) {
-            setDisplayMode(DisplayMode.EXPANDED);
-        }
         this.showGenotypes = show;
     }
 
@@ -1956,6 +1987,10 @@ public class VariantTrack extends FeatureTrack implements IGVEventObserver {
     @Override
     public Feature nextFeature(String chr, double center, boolean forward, ReferenceFrame frame) throws IOException {
 
+        if (Globals.CHR_ALL.equals(chr)) {
+            return null;   // No feature jumping in the whole genome view
+        }
+
         if (getHideFiltered()) {
             Feature f;
             while ((f = super.nextFeature(chr, center, forward, frame)) != null) {
@@ -2043,6 +2078,10 @@ public class VariantTrack extends FeatureTrack implements IGVEventObserver {
 
         if (element.hasAttribute("showGenotypes")) {
             this.showGenotypes = Boolean.parseBoolean(element.getAttribute("showGenotypes"));
+        }
+        if (getDisplayMode() == DisplayMode.COLLAPSED) {
+            // Collapsed tracks did not draw genotypes when XML sessions were written
+            this.showGenotypes = false;
         }
         if (element.hasAttribute("squishedHeight")) {
             applyLegacySquishedHeight(Integer.parseInt(element.getAttribute("squishedHeight")));
