@@ -10,6 +10,8 @@ import org.igv.feature.LocusScore;
 import org.igv.feature.genome.Genome;
 import org.igv.ui.panel.ReferenceFrame;
 import org.igv.util.collections.CollUtils;
+import org.igv.util.collections.FloatArrayList;
+import org.igv.util.collections.IntArrayList;
 import htsjdk.tribble.Feature;
 
 import java.util.*;
@@ -239,38 +241,45 @@ public class FeatureCollectionSource<T extends Feature> implements FeatureSource
 
         protected void computeGenomeCoverage() {
             int nBins = 1000;
-            int[] starts = new int[nBins];
-            int[] ends = new int[nBins];
-            float[] values = new float[nBins];
-            Arrays.fill(values, 0);
-
+            IntArrayList starts = new IntArrayList();
+            IntArrayList ends = new IntArrayList();
+            FloatArrayList values = new FloatArrayList();
 
             double step = ((double) genome.getWGLength() / 1000) / nBins;
-            for (int i = 0; i < nBins; i++) {
-                starts[i] = (int) (i * step);
-                ends[i] = (int) ((i + 1) * step);
-            }
 
-
+            // Bins are clipped to the chromosome extent, so a bin never spans a chromosome boundary.  Only bins
+            // with features are recorded, an empty bin would be merged with its neighbor when summarized.
             for (String chr : genome.getLongChromosomeNames()) {
                 List<T> features = featureMap.get(chr);
                 if (features != null) {
                     long offset = genome.getCumulativeOffset(chr);
+                    int chrStart = (int) (offset / 1000);
+                    int chrEnd = (int) ((offset + genome.getChromosome(chr).getLength()) / 1000);
+                    int firstBin = Math.min(nBins - 1, (int) (chrStart / step));
+                    int lastBin = Math.min(nBins - 1, (int) (chrEnd / step));
+                    float[] chrValues = new float[lastBin - firstBin + 1];
                     for (Feature f : features) {
                         int genStart = (int) ((offset + f.getStart()) / 1000);
                         int genEnd = (int) ((offset + f.getEnd()) / 1000);
-                        int binStart = Math.min(values.length - 1, (int) (genStart / step));
-                        int binEnd = Math.min(values.length - 1, (int) (genEnd / step));
+                        int binStart = Math.max(firstBin, Math.min(lastBin, (int) (genStart / step)));
+                        int binEnd = Math.max(firstBin, Math.min(lastBin, (int) (genEnd / step)));
                         for (int i = binStart; i <= binEnd; i++) {
-                            values[i] = values[i] + 1;
-                            dataMax = Math.max(dataMax, values[i]);
+                            chrValues[i - firstBin] = chrValues[i - firstBin] + 1;
+                            dataMax = Math.max(dataMax, chrValues[i - firstBin]);
                         }
 
+                    }
+                    for (int i = firstBin; i <= lastBin; i++) {
+                        if (chrValues[i - firstBin] > 0) {
+                            starts.add(Math.max(chrStart, (int) (i * step)));
+                            ends.add(Math.min(chrEnd, (int) ((i + 1) * step)));
+                            values.add(chrValues[i - firstBin]);
+                        }
                     }
                 }
             }
 
-            dataCache.put(Globals.CHR_ALL, new DataTile(starts, ends, values, null));
+            dataCache.put(Globals.CHR_ALL, new DataTile(starts.toArray(), ends.toArray(), values.toArray(), null));
         }
 
 
