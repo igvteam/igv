@@ -117,9 +117,9 @@ A genome loaded without an index is saved in a session with the property `"index
 
 ```json
 "reference": {
-  "id": "myGenome.fa",
+  "id": "https://example.org/myGenome.fa",
   "name": "myGenome.fa",
-  "fastaURL": "myGenome.fa",
+  "fastaURL": "https://example.org/myGenome.fa",
   "indexed": false
 }
 ```
