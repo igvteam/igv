@@ -689,6 +689,8 @@ class AlignmentTrackMenuHelper {
         mappings.put("read order", SortOption.READ_ORDER);
         mappings.put("read name", SortOption.READ_NAME);
         mappings.put("aligned read length", SortOption.ALIGNED_READ_LENGTH);
+        mappings.put("read length", SortOption.READ_LENGTH);
+        mappings.put("clipped length", SortOption.CLIPPED_LENGTH);
         mappings.put("left clip", SortOption.LEFT_CLIP);
         mappings.put("right clip", SortOption.RIGHT_CLIP);
         if (dataManager.isPairedEnd()) {
@@ -703,6 +705,11 @@ class AlignmentTrackMenuHelper {
         for (Map.Entry<String, SortOption> el : mappings.entrySet()) {
             JCheckBoxMenuItem mi = new JCheckBoxMenuItem(el.getKey());
             mi.setSelected(currentSortOption == el.getValue());
+            if ((el.getValue() == SortOption.READ_LENGTH || el.getValue() == SortOption.CLIPPED_LENGTH) &&
+                    (renderOptions.isViewPairs() || renderOptions.isLinkedReads())) {
+                // Paired and linked alignments have no CIGAR to take a length from
+                mi.setEnabled(false);
+            }
             mi.addActionListener(aEvt -> {
                 final SortOption option = el.getValue();
                 renderOptions.setSortOption(option);
