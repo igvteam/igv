@@ -59,7 +59,7 @@ public class FastaGenomeLoader extends GenomeLoader {
         config.id = (id);
         config.setName(name);
 
-        // True if the index of a remote fasta is assumed to exist
+        // True if the index of a remote fasta is assumed to exist, but was not given explicitly
         boolean remoteIndex = false;
         String fastaPath = null;
 
@@ -86,7 +86,8 @@ public class FastaGenomeLoader extends GenomeLoader {
             boolean hasIndex;
             if (FileUtils.isRemote(fastaPath)) {
                 hasIndex = true;
-                remoteIndex = true;
+                // If the index was given explicitly failure to load it is an error
+                remoteIndex = !genomePath.endsWith(".fai");
             } else if (Globals.isHeadless()) {
                 if (!indexExists(fastaPath, fastaIndexPath)) {
                     if (gzipped) {

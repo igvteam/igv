@@ -23,6 +23,29 @@ The index is expected to have the same name as the FASTA file plus `.fai`, for e
 `myGenome.fa`. If it is found the index is used. If not, what happens depends on where the file is and how large
 it is.
 
+### Recommended: declare the index explicitly
+
+If a FASTA file has an index, we recommend declaring it explicitly rather than relying on IGV to find it. When the
+index is declared, failure to load it is reported as an error. When it is not, IGV falls back to reading the entire
+FASTA file, which for a large remote file can mean a long download and a large amount of memory. This matters most
+in batch scripts, where there is no prompt before the download.
+
+The index can be declared in a genome JSON file, which is then loaded in place of the FASTA file:
+
+```json
+{
+  "id": "myGenome",
+  "name": "My genome",
+  "fastaURL": "https://example.org/myGenome.fa",
+  "indexURL": "https://example.org/myGenome.fa.fai"
+}
+```
+
+For a gzipped FASTA file also declare the `.gzi` index, with the property `gziIndexURL`.
+
+Alternatively, load the genome using the URL of the index, for example `https://example.org/myGenome.fa.fai`. The
+FASTA file is expected to have the same URL without the `.fai`.
+
 ### Local file with no index
 
 | File size | What IGV does |
@@ -56,6 +79,9 @@ cancels the load and leaves the current genome in place.
 
 The reason is worth reading before answering. If it is an access or address problem, such as a mistyped URL or
 a server that requires a login, downloading the whole file will fail too.
+
+If you load the genome by giving the URL of the `.fai` file itself, the index is required. If it cannot be loaded
+the load fails, and IGV does not offer to download the FASTA file.
 
 For a large remote reference, put the `.fai` file next to the FASTA file on the server.
 
@@ -112,7 +138,13 @@ genome /path/to/myGenome.fa
 genome https://example.org/myGenome.fa
 ```
 
-For a large genome create the index beforehand, for example with `samtools faidx`.
+For a large genome create the index beforehand, for example with `samtools faidx`, and declare it explicitly as
+described above, so that a problem with the index is reported as an error and the entire file is not downloaded:
+
+```
+genome /path/to/myGenome.json
+genome https://example.org/myGenome.fa.fai
+```
 
 ## igvtools
 
