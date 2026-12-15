@@ -109,7 +109,7 @@ public class CommandExecutor {
         } else if ((cmd.equalsIgnoreCase("loadfile") || cmd.equalsIgnoreCase("load")) && param1 != null) {
             result = load(param1, args.size() > 2 ? args.subList(2, args.size()) : null);
         } else if (cmd.equalsIgnoreCase("genome") && args.size() > 1) {
-            result = genome(param1, param2);
+            result = genome(param1);
         } else if (cmd.equalsIgnoreCase("currentGenomePath")) {
             result = "";
             if (GenomeManager.getInstance().getCurrentGenome() == null) {
@@ -650,11 +650,7 @@ public class CommandExecutor {
     }
 
 
-    /**
-     * @param param1 genome ID, or path to a genome file
-     * @param param2 optional, "indexed=false" to load a fasta file that has no index
-     */
-    private String genome(String param1, String param2) {
+    private String genome(String param1) {
         if (param1 == null) {
             return "ERROR missing genome parameter";
         }
@@ -666,11 +662,7 @@ public class CommandExecutor {
             if (file.exists()) {
                 genomeIDorPath = file.getAbsolutePath();
             }
-            if ("indexed=false".equalsIgnoreCase(param2)) {
-                GenomeManager.getInstance().loadNonIndexedFasta(genomeIDorPath);
-            } else {
-                GenomeManager.getInstance().loadGenomeById(genomeIDorPath);
-            }
+            GenomeManager.getInstance().loadGenomeById(genomeIDorPath);
             result = "OK";
         } catch (IOException e) {
             result = "ERROR: Could not load genome: " + genomeIDorPath;

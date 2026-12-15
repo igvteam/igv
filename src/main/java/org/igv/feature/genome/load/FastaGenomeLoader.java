@@ -34,9 +34,6 @@ public class FastaGenomeLoader extends GenomeLoader {
 
     private String genomePath;
 
-    // Set to false to load the fasta without an index, reading the entire sequence into memory.
-    public boolean indexed = true;
-
 
     public FastaGenomeLoader(String genomePath) {
         this.genomePath = genomePath;
@@ -83,16 +80,14 @@ public class FastaGenomeLoader extends GenomeLoader {
             // local file the user is offered the option to create an index.  A remote file is taken to be
             // indexed, and the user is warned if the index cannot be loaded.
             // A gzipped fasta requires both a .fai and a .gzi index, which IGV cannot create.
-            // In batch mode and igvtools there are no prompts, the fasta is taken to be indexed unless declared
-            // otherwise, and an index is created for a local file that has none.
+            // In batch mode there are no prompts, a fasta with no index is read into memory.
+            // igvtools (headless) requires an index, and creates one for a local file that has none.
             boolean gzipped = fastaPath.endsWith(Globals.GZIP_FILE_EXTENSION);
             boolean hasIndex;
-            if (!indexed) {
-                hasIndex = false;
-            } else if (FileUtils.isRemote(fastaPath)) {
+            if (FileUtils.isRemote(fastaPath)) {
                 hasIndex = true;
                 remoteIndex = true;
-            } else if (Globals.isBatch() || Globals.isHeadless()) {
+            } else if (Globals.isHeadless()) {
                 if (!indexExists(fastaPath, fastaIndexPath)) {
                     if (gzipped) {
                         throw new IOException("No .fai and .gzi index found for " + fastaPath);
@@ -102,7 +97,7 @@ public class FastaGenomeLoader extends GenomeLoader {
                 hasIndex = true;
             } else {
                 hasIndex = indexExists(fastaPath, fastaIndexPath);
-                if (!hasIndex) {
+                if (!hasIndex && !Globals.isBatch()) {
                     long size = FileUtils.getLength(fastaPath);
                     if (gzipped) {
                         if (size * GZIP_RATIO > LARGE_SIZE && !MessageUtils.confirm("<html>No index found for " + name + sizeString(size, true) + ".<br>" +
@@ -133,15 +128,16 @@ public class FastaGenomeLoader extends GenomeLoader {
         try {
             return new Genome(config);
         } catch (Exception e) {
-            if (!remoteIndex || Globals.isBatch() || Globals.isHeadless()) {
+            if (!remoteIndex || Globals.isHeadless()) {
                 throw e;
             }
-            // The index of a remote fasta could not be loaded.  With the user's consent the entire file is read.
+            // The index of a remote fasta could not be loaded.  With the user's consent, which is assumed in batch
+            // mode, the entire file is read.
             log.error("Error loading index for " + fastaPath, e);
             boolean gzipped = fastaPath.endsWith(Globals.GZIP_FILE_EXTENSION);
             long size = FileUtils.getLength(fastaPath);
             long memSize = gzipped ? size * GZIP_RATIO : size;
-            if (!MessageUtils.confirm("<html>Could not load an index for " + name + sizeString(size, gzipped) + ":<br>" +
+            if (!Globals.isBatch() && !MessageUtils.confirm("<html>Could not load an index for " + name + sizeString(size, gzipped) + ":<br>" +
                     e.getMessage() + "<br>The entire file will be downloaded and read into memory." +
                     (memSize > LARGE_SIZE ? LARGE_WARNING : "") + "<br>Continue?")) {
                 throw new IOException("Could not load an index for " + fastaPath + ", genome was not loaded", e);
@@ -158,7 +154,7 @@ public class FastaGenomeLoader extends GenomeLoader {
     /**
      * Create an index for a local fasta file.  If the index cannot be created, for example because the fasta
      * has uneven line lengths or the directory is not writable, the user is given the option to proceed without one.
-     * In batch mode and igvtools the load fails.
+     * In igvtools the load fails.
      *
      * @return true if the index was created, false to proceed without an index
      */
@@ -171,7 +167,7 @@ public class FastaGenomeLoader extends GenomeLoader {
             return true;
         } catch (DataLoadException | IOException e) {
             log.error("Could not create index for " + fastaPath, e);
-            if (!Globals.isBatch() && !Globals.isHeadless() && MessageUtils.confirm("<html>Could not create an index for " + name + ":<br>" + e.getMessage() +
+            if (!Globals.isHeadless() && MessageUtils.confirm("<html>Could not create an index for " + name + ":<br>" + e.getMessage() +
                     "<br>Load without an index?")) {
                 return false;
             }

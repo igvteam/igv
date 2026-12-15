@@ -104,29 +104,21 @@ path plus `.fai`.
 
 ## Batch commands
 
-Batch scripts and port commands never prompt. The `genome` command assumes a FASTA file is indexed:
+Batch scripts and port commands never prompt. IGV looks for an index, and if none is found reads the entire file
+into memory, whatever its size. No index file is written. This applies to local, remote, and gzipped files.
 
 ```
 genome /path/to/myGenome.fa
+genome https://example.org/myGenome.fa
 ```
 
-- If the file is local and has no index, IGV creates one. If the index cannot be created the command fails.
-- If the file is remote and has no index, the command fails.
-
-To load a FASTA file without an index, add `indexed=false`:
-
-```
-genome /path/to/myGenome.fa indexed=false
-genome https://example.org/myGenome.fa indexed=false
-```
-
-The entire file is read into memory, whatever its size, and no index file is written.
+For a large genome create the index beforehand, for example with `samtools faidx`.
 
 ## igvtools
 
 igvtools does not prompt and its behavior is unchanged. A FASTA file given as the genome is assumed to be
-indexed. If it is local and has no index igvtools creates one, and fails with the reason if it cannot. If it is
-remote and has no index the command fails.
+indexed. If it has no index igvtools creates one, and fails with the reason if it cannot. The genome must be a
+local file, a URL is not accepted.
 
 ## Gzipped FASTA files
 
@@ -147,8 +139,7 @@ read, IGV estimates the memory needed as about four times the file size:
 
 The size shown in these messages is the compressed size.
 
-In batch mode a gzipped FASTA is assumed to be indexed, and the `genome` command fails if the `.fai` and `.gzi`
-files are not both found. Add `indexed=false` to load it into memory. igvtools also requires both indexes.
+igvtools cannot use a gzipped FASTA unless it has both indexes.
 
 ## Error messages
 
@@ -162,4 +153,4 @@ files are not both found. Add `indexed=false` to load it into memory. igvtools a
 | Not enough memory to load *file* without an index | The file is too large to hold in memory. Create an index. |
 | Could not load an index for *URL*, genome was not loaded | You answered **No** to the warning for a remote file whose index could not be loaded. |
 | No index found for *file*, genome was not loaded | You answered **No** to the warning for a large local gzipped file with no index. |
-| No .fai and .gzi index found for *file* | Batch mode and igvtools only. A gzipped FASTA needs both indexes, or in batch mode `indexed=false`. |
+| No .fai and .gzi index found for *file* | igvtools only. A gzipped FASTA needs both indexes. |
