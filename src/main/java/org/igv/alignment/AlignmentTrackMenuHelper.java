@@ -792,7 +792,9 @@ class AlignmentTrackMenuHelper {
         mi.addActionListener(aEvt -> {
             alignmentTrack.setColorOption(option);
             renderOptions.setBasemodFilter(filter == null ? null : new BaseModficationFilter(filter));
-            if (groupByStrand) {
+            // The preference supplies a default, it does not replace a grouping already in effect
+            if (groupByStrand && !renderOptions.isGroupByOptionSet() &&
+                    renderOptions.getGroupByOption() == AlignmentTrack.GroupOption.NONE) {
                 alignmentTrack.groupAlignments(AlignmentTrack.GroupOption.FIRST_OF_PAIR_STRAND, null, null);
             } else {
                 alignmentTrack.repaint();
