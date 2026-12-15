@@ -7,6 +7,7 @@ import org.igv.feature.RegionOfInterest;
 import org.igv.feature.Strand;
 import org.igv.feature.genome.Genome;
 import org.igv.feature.genome.GenomeManager;
+import org.igv.feature.genome.load.GenomeConfig;
 import org.igv.logging.LogManager;
 import org.igv.logging.Logger;
 import org.igv.prefs.Constants;
@@ -125,7 +126,7 @@ public class CommandExecutor {
             }
             return result;
         } else if (cmd.equalsIgnoreCase("new") || cmd.equalsIgnoreCase("reset") || cmd.equalsIgnoreCase("clear")) {
-            igv.newSession();
+            newSession();
         } else if (cmd.equalsIgnoreCase("region")) {
             defineRegion(param1, param2, param3, param4);
         } else if (cmd.equalsIgnoreCase("sort")) {
@@ -651,6 +652,23 @@ public class CommandExecutor {
     }
 
 
+    /**
+     * Start a new session.  This reloads the genome, except for a remote fasta loaded without an index.  The sequence
+     * of such a genome is in memory, and reloading would download the entire file again.
+     */
+    private void newSession() {
+        Genome genome = GenomeManager.getInstance().getCurrentGenome();
+        GenomeConfig config = genome == null ? null : genome.getConfig();
+        if (config != null && !config.indexed && FileUtils.isRemote(config.fastaURL) && config.getTrackConfigs() == null) {
+            UIUtilities.invokeAndWaitOnEventThread(() -> igv.resetSession(null));
+            genome.getFeatureDB().clearFeatures();
+            GenomeManager.getInstance().setCurrentGenome(genome);
+            UIUtilities.invokeAndWaitOnEventThread(() -> igv.revalidateTrackPanels());
+        } else {
+            igv.newSession();
+        }
+    }
+
     private String genome(String param1) {
         if (param1 == null) {
             return "ERROR missing genome parameter";
@@ -660,7 +678,7 @@ public class CommandExecutor {
 
         try {
             File file = new File(resolveFileReference(genomeIDorPath));
-            if (file.exists()) {
+            if (file.isFile()) {
                 genomeIDorPath = file.getAbsolutePath();
             }
             boolean loaded = GenomeManager.getInstance().loadGenomeById(genomeIDorPath);
@@ -790,7 +808,7 @@ public class CommandExecutor {
             List<ResourceLocator> fileLocators = new ArrayList<>();
 
             if (!SessionReader.isSessionFile(fileString) && merge == false) {
-                igv.newSession();
+                newSession();
             }
 
             // Create set of loaded files
