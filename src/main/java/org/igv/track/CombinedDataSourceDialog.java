@@ -74,7 +74,7 @@ public class CombinedDataSourceDialog extends org.igv.ui.IGVDialog  {
 
 
         TrackMenuUtils.changeRendererClass(Arrays.asList(newTrack), track0.getRenderer().getClass());
-        newTrack.setDataRange(track0.getDataRange());
+        newTrack.setDataRange(org.igv.renderer.DataRange.getFromTracks(Arrays.asList(track0)));  // A copy, not shared with track0
         newTrack.setColorScale(track0.getColorScale());
 
         IGV.getInstance().addTracks(Arrays.asList(newTrack));

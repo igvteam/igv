@@ -80,6 +80,7 @@ public class Autoscaler {
 
                 DataRange newDR = new DataRange(min, base, max, dr.isDrawBaseline());
                 newDR.setType(dr.getType());
+                newDR.setFlipAxis(dr.isFlipAxis());
                 track.setDataRange(newDR);
             }
         }

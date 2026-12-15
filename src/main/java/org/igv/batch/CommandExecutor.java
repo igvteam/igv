@@ -350,10 +350,11 @@ public class CommandExecutor {
         List<Track> tracks = tracksMatchingName(trackName);
         for (Track track : tracks) {
             if (!autoscale) {
-                if (track.getDataRange().isLog()) {
-                    range.setType(DataRange.Type.LOG);  // Maintain "logness"
-                }
-                track.setDataRange(range);
+                // A range per track, maintaining "logness" and axis orientation
+                DataRange trackRange = new DataRange(range.getMinimum(), range.getBaseline(), range.getMaximum(),
+                        range.isDrawBaseline(), track.getDataRange().isLog());
+                trackRange.setFlipAxis(track.getDataRange().isFlipAxis());
+                track.setDataRange(trackRange);
             }
             track.setAutoScale(autoscale);
 

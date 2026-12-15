@@ -11,6 +11,7 @@ import org.igv.ui.IGV;
 
 import java.awt.*;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class DynSeqRenderer extends XYPlotRenderer {
@@ -34,6 +35,14 @@ public class DynSeqRenderer extends XYPlotRenderer {
     @Override
     protected Color getBorderColor(Track track, IGVPreferences prefs, Color altColor) {
         return Color.lightGray;
+    }
+
+    private boolean flipAxis;
+
+    @Override
+    public synchronized void renderScores(Track track, List<LocusScore> locusScores, RenderContext context, Rectangle rect) {
+        flipAxis = track.getDataRange().isFlipAxis();
+        super.renderScores(track, locusScores, context, rect);
     }
 
     /**
@@ -70,7 +79,8 @@ public class DynSeqRenderer extends XYPlotRenderer {
         int rectY = Math.min(baseY, pY);
         int rectHeight = Math.abs(pY - baseY);
 
-        boolean isNegative = pY > baseY;
+        // Negative values are on the other side of the baseline when the axis is flipped
+        boolean isNegative = flipAxis ? pY < baseY : pY > baseY;
 
         // Get nucleotide color from browser's color scheme
         Color nucleotideColor = nucleotideColors.getOrDefault(base, Color.GRAY);

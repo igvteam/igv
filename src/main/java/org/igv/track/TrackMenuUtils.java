@@ -359,6 +359,7 @@ public class TrackMenuUtils {
 
         if (tracks.size() > 0) {
             items.add(getLogScaleItem(tracks));
+            items.add(getFlipAxisItem(tracks));
         }
 
         items.add(getAutoscaleItem(tracks));
@@ -774,10 +775,11 @@ public class TrackMenuUtils {
                     float mid = dlg.getBase();
                     mid = Math.max(min, Math.min(mid, max));
 
-                    DataRange axisDefinition = new DataRange(dlg.getMin(), mid, dlg.getMax(),
-                            prevAxisDefinition.isDrawBaseline(), dlg.isLog());
-
                     for (Track track : selectedTracks) {
+                        // A range per track, tracks can have different axis orientations
+                        DataRange axisDefinition = new DataRange(dlg.getMin(), mid, dlg.getMax(),
+                                prevAxisDefinition.isDrawBaseline(), dlg.isLog());
+                        axisDefinition.setFlipAxis(track.getDataRange().isFlipAxis());
                         track.setDataRange(axisDefinition);
                         track.setAutoScale(false);
                         track.removeAttribute(AttributeManager.GROUP_AUTOSCALE);
@@ -813,6 +815,26 @@ public class TrackMenuUtils {
         });
 
         return logScaleItem;
+    }
+
+    public static JMenuItem getFlipAxisItem(final Collection<Track> selectedTracks) {
+
+        final JCheckBoxMenuItem flipAxisItem = new JCheckBoxMenuItem("Flip y-axis");
+        flipAxisItem.setSelected(selectedTracks.iterator().next().getDataRange().isFlipAxis());
+        flipAxisItem.addActionListener(evt -> {
+            boolean flipAxis = flipAxisItem.isSelected();
+            for (Track t : selectedTracks) {
+                t.getDataRange().setFlipAxis(flipAxis);
+                if (t instanceof MergedTracks) {
+                    for (Track member : ((MergedTracks) t).getMemberTracks()) {
+                        member.getDataRange().setFlipAxis(flipAxis);
+                    }
+                }
+            }
+            IGV.getInstance().repaint(selectedTracks);
+        });
+
+        return flipAxisItem;
     }
 
     public static JMenuItem getAutoscaleItem(final Collection<Track> selectedTracks) {

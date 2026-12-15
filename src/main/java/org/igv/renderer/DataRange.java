@@ -120,6 +120,7 @@ public class DataRange {
         float mid = 0;
         boolean drawBaseline = true;
         boolean isLog = true;
+        boolean flipAxis = true;
         for (Track t : tracks) {
             DataRange dr = t.getDataRange();
             min = Math.min(min, dr.getMinimum());
@@ -127,6 +128,7 @@ public class DataRange {
             mid += dr.getBaseline();
             drawBaseline &= dr.isDrawBaseline();
             isLog &= dr.isLog();
+            flipAxis &= dr.isFlipAxis();
         }
         mid /= tracks.size();
         if (mid < min) {
@@ -135,7 +137,9 @@ public class DataRange {
             min = max;
         }
 
-        return new DataRange(min, mid, max, drawBaseline, isLog);
+        DataRange dataRange = new DataRange(min, mid, max, drawBaseline, isLog);
+        dataRange.flipAxis = flipAxis;
+        return dataRange;
     }
 
     public Type getType() {
@@ -168,6 +172,10 @@ public class DataRange {
 
     public boolean isFlipAxis() {
         return flipAxis;
+    }
+
+    public void setFlipAxis(boolean flipAxis) {
+        this.flipAxis = flipAxis;
     }
 
     public boolean isDrawBaseline() {

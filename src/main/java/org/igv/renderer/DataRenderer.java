@@ -131,7 +131,7 @@ public abstract class DataRenderer implements Renderer<LocusScore> {
                 String minString = range.getMinimum() == 0f ? "0" : String.format("%.3f", range.getMinimum());
                 String fmtString = range.getMaximum() > 10 ? "%.0f" : "%.2f";
                 String maxString = String.format(fmtString, range.getMaximum());
-                String scale = "[" + minString + " - " + maxString + "]";
+                String scale = range.isFlipAxis() ? "[" + maxString + " - " + minString + "]" : "[" + minString + " - " + maxString + "]";
                 g.drawString(scale, arect.x + 5, arect.y + 10);
 
             } finally {

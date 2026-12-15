@@ -56,6 +56,10 @@ public class LineplotRenderer extends XYPlotRenderer {
 
         int lastPx = (int) ((locusScores.get(0).getStart() - origin) / locScale);
         int lastPy = (int) (rect.getY() + (maxValue - 0) * yScaleFactor);
+        boolean flipAxis = axisDefinition.isFlipAxis();
+        if (flipAxis) {
+            lastPy = 2 * rect.y + rect.height - lastPy;
+        }
 
         for (LocusScore score : locusScores) {
 
@@ -67,6 +71,9 @@ public class LineplotRenderer extends XYPlotRenderer {
                 double dx = (score.getEnd() - score.getStart()) / locScale;
                 int pX = (int) x;
                 int pY = (int) (rect.getY() + (maxValue - dataY) * yScaleFactor);
+                if (flipAxis) {
+                    pY = 2 * rect.y + rect.height - pY;
+                }
                 double slope = ((double) pY - lastPy) / (pX - lastPx);
 
                 int clippedLastPX = lastPx;
