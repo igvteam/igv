@@ -1,6 +1,8 @@
 package org.igv.ucsc.twobit;
 
 import htsjdk.samtools.seekablestream.SeekableStream;
+import org.igv.logging.LogManager;
+import org.igv.logging.Logger;
 import org.igv.util.stream.IGVSeekableStreamFactory;
 
 import java.io.ByteArrayOutputStream;
@@ -10,11 +12,24 @@ import java.nio.ByteOrder;
 
 public class UnsignedByteBufferImpl implements UnsignedByteBuffer {
 
+    private static Logger log = LogManager.getLogger(UnsignedByteBufferImpl.class);
+
     ByteBuffer wrappedBuffer;
 
     public static UnsignedByteBufferImpl loadBinaryBuffer(String path, ByteOrder byteOrder, long start, int size) throws IOException {
-        try (SeekableStream is = IGVSeekableStreamFactory.getInstance().getStreamFor(path)) {
+        SeekableStream is = null;
+        try {
+            is = IGVSeekableStreamFactory.getInstance().getStreamFor(path);
             return getUnsignedByteBuffer(is, byteOrder, start, size);
+        } finally {
+            if (is != null) {
+                try {
+                    is.close();
+                } catch (IOException e) {
+                    // The bytes have been read, a failure to close should not fail the load (#1697)
+                    log.error("Error closing stream for " + path, e);
+                }
+            }
         }
     }
 
