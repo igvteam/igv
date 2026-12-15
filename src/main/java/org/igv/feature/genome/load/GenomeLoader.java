@@ -1,17 +1,14 @@
 package org.igv.feature.genome.load;
 
 import org.igv.DirectoryManager;
-import org.igv.Globals;
 import org.igv.feature.FeatureDB;
 import org.igv.feature.genome.DotGenomeUtils;
 import org.igv.feature.genome.Genome;
-import org.igv.feature.genome.GenomeException;
 import org.igv.logging.LogManager;
 import org.igv.logging.Logger;
 import org.igv.track.FeatureCollectionSource;
 import org.igv.track.FeatureTrack;
 import org.igv.ui.util.MessageUtils;
-import org.igv.util.FileUtils;
 import org.igv.util.HttpUtils;
 import org.igv.util.Utilities;
 
@@ -53,13 +50,6 @@ abstract public class GenomeLoader {
             return new HubGenomeLoader(genomePath);
         } else {
             // Assume a fasta or 2bit file file
-            if (genomePath.endsWith(Globals.GZIP_FILE_EXTENSION)) {
-                String gziPath = genomePath + ".gzi";
-                String faiPath = genomePath + ".fai";
-                if (!(FileUtils.resourceExists(gziPath) && FileUtils.resourceExists(faiPath))) {
-                    throw new GenomeException("IGV cannot read gzipped fasta files.");
-                }
-            }
             return new FastaGenomeLoader(genomePath);
         }
     }

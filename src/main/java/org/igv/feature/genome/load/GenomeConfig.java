@@ -30,6 +30,8 @@ public class GenomeConfig implements Cloneable {
     public String id;
     public String fastaURL;
     public String indexURL;
+    // False for a fasta with no index, which is read entirely into memory
+    public boolean indexed = true;
     public String gziIndexURL;
     public String compressedIndexURL;   // Used by reflection from GSON.  Do not remove even though IDE indicates no usages
     public String twoBitURL;
@@ -89,6 +91,7 @@ public class GenomeConfig implements Cloneable {
         config.name = jsonObj.optString("name", null);
         config.fastaURL = jsonObj.optString("fastaURL", null);
         config.indexURL = jsonObj.optString("indexURL", null);
+        config.indexed = jsonObj.optBoolean("indexed", true);
         config.gziIndexURL = jsonObj.optString("gziIndexURL", null);
         config.compressedIndexURL = jsonObj.optString("compressedIndexURL", null);
         config.twoBitURL = jsonObj.optString("twoBitURL", null);
@@ -155,6 +158,7 @@ public class GenomeConfig implements Cloneable {
         if (name != null) jsonObj.put("name", name);
         if (fastaURL != null) jsonObj.put("fastaURL", fastaURL);
         if (indexURL != null) jsonObj.put("indexURL", indexURL);
+        if (!indexed) jsonObj.put("indexed", false);
         if (gziIndexURL != null) jsonObj.put("gziIndexURL", gziIndexURL);
         if (compressedIndexURL != null) jsonObj.put("compressedIndexURL", compressedIndexURL);
         if (twoBitURL != null) jsonObj.put("twoBitURL", twoBitURL);
