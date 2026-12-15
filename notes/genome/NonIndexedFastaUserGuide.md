@@ -19,7 +19,7 @@ only when you ask for one.
 Use *Genomes > Load Genome from File...* or *Genomes > Load Genome from URL...* and select the FASTA file
 (`.fa`, `.fasta`, or `.fna`).
 
-IGV looks for an index with the same name as the FASTA file plus `.fai`, for example `myGenome.fa.fai` for
+The index is expected to have the same name as the FASTA file plus `.fai`, for example `myGenome.fa.fai` for
 `myGenome.fa`. If it is found the index is used. If not, what happens depends on where the file is and how large
 it is.
 
@@ -49,12 +49,29 @@ Common reasons are:
 ### Remote file (URL) with no index
 
 A remote FASTA file is assumed to have an index, and IGV tries to load it. If the index cannot be loaded, because
-it does not exist or for any other reason, IGV warns that the entire file will be downloaded and read into
-memory, showing the file size when the server reports it, and asks whether to continue. For a file over 1 GB the message includes the same memory warning as
-for a local file. Answering **No** cancels the load and leaves the current genome in
-place.
+it does not exist or for any other reason, IGV shows the reason and warns that the entire file will be
+downloaded and read into memory, and asks whether to continue. The file size is shown when the server reports
+it. For a file over 1 GB the message includes the same memory warning as for a local file. Answering **No**
+cancels the load and leaves the current genome in place.
+
+The reason is worth reading before answering. If it is an access or address problem, such as a mistyped URL or
+a server that requires a login, downloading the whole file will fail too.
 
 For a large remote reference, put the `.fai` file next to the FASTA file on the server.
+
+## Requirements for a FASTA file loaded without an index
+
+When a file is read into memory IGV makes a few checks, and fails with a message if they are not met.
+
+- The first line that is not blank, and not a comment, must be a sequence name line starting with `>`.
+- Sequence lines may contain only letters, the gap characters `-` and `.`, and `*`. Digits, spaces or tabs
+  within a line, commas and other punctuation are rejected. IGV does not check that the letters are valid for
+  a particular type of sequence.
+- Sequence names, the text after `>` up to the first space, must be unique.
+
+Blank lines are ignored, as are comment lines starting with `;`. A byte order mark at the start of the file,
+which some text editors add, is ignored. Unlike an indexed file, the lines of a sequence do not have to be the
+same length.
 
 ## Memory use
 
@@ -105,6 +122,12 @@ genome https://example.org/myGenome.fa indexed=false
 
 The entire file is read into memory, whatever its size, and no index file is written.
 
+## igvtools
+
+igvtools does not prompt and its behavior is unchanged. A FASTA file given as the genome is assumed to be
+indexed. If it is local and has no index igvtools creates one, and fails with the reason if it cannot. If it is
+remote and has no index the command fails.
+
 ## Gzipped FASTA files
 
 A gzipped FASTA file (`.fa.gz`, `.fasta.gz`) can be loaded in two ways.
@@ -119,12 +142,13 @@ read, IGV estimates the memory needed as about four times the file size:
 
 - A local gzipped file up to about 250 MB loads without a prompt.
 - For a larger local file IGV warns that a large amount of memory will be needed and asks whether to continue.
-- For a remote file whose indexes cannot be loaded IGV always asks before downloading, and adds the same warning for a file over about 250 MB.
+- For a remote file whose indexes cannot be loaded IGV always asks before downloading, and adds the same
+  warning for a file over about 250 MB.
 
 The size shown in these messages is the compressed size.
 
 In batch mode a gzipped FASTA is assumed to be indexed, and the `genome` command fails if the `.fai` and `.gzi`
-files are not both found. Add `indexed=false` to load it into memory.
+files are not both found. Add `indexed=false` to load it into memory. igvtools also requires both indexes.
 
 ## Error messages
 
@@ -134,8 +158,8 @@ files are not both found. Add `indexed=false` to load it into memory.
 | Contig '*X*' found multiple times in file | Sequence names must be unique. |
 | Not a fasta file, the first line that is not blank or a comment (';') does not start with '>' | The first line that is not blank, and not a comment starting with `;`, must be a sequence name line starting with `>`. |
 | Unexpected character '*c*' in sequence *X* at line *N* | Sequence lines may contain only letters, the gap characters `-` and `.`, and `*`. Digits, spaces within a line, commas and other punctuation are rejected. Applies to a file loaded without an index. |
-| No sequences found in *file* | The file is empty. |
+| No sequences found in *file* | The file is empty, or has only blank and comment lines. |
 | Not enough memory to load *file* without an index | The file is too large to hold in memory. Create an index. |
 | Could not load an index for *URL*, genome was not loaded | You answered **No** to the warning for a remote file whose index could not be loaded. |
 | No index found for *file*, genome was not loaded | You answered **No** to the warning for a large local gzipped file with no index. |
-| No .fai and .gzi index found for *file* | Batch mode only. A gzipped FASTA needs both indexes, or `indexed=false`. |
+| No .fai and .gzi index found for *file* | Batch mode and igvtools only. A gzipped FASTA needs both indexes, or in batch mode `indexed=false`. |
