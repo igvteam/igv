@@ -71,6 +71,10 @@ public abstract class XYPlotRenderer extends DataRenderer {
         } else if (baseY > rect.y + rect.height) {
             baseY = rect.y + rect.height;
         }
+        boolean flipAxis = dataRange.isFlipAxis();
+        if (flipAxis) {
+            baseY = 2 * rect.y + rect.height - baseY;
+        }
 
         for (LocusScore score : locusScores) {
 
@@ -93,7 +97,7 @@ public abstract class XYPlotRenderer extends DataRenderer {
 
                 // Compute the pixel y location.  Clip to bounds of rectangle.
                 double dy = isLog ? Math.log10(dataY) - baseValue : (dataY - baseValue);
-                int pY = baseY - (int) (dy * yScaleFactor);
+                int pY = flipAxis ? baseY + (int) (dy * yScaleFactor) : baseY - (int) (dy * yScaleFactor);
                 if (pY < rect.y) {
                     pY = rect.y;
                 } else if (pY > rect.y + rect.height) {
@@ -157,7 +161,9 @@ public abstract class XYPlotRenderer extends DataRenderer {
             int pY = computeYPixelValue(arect, axisDefinition, minValue);
 
             labelGraphics.drawLine(axisRect.x + AXIS_AREA_WIDTH - 10, pY, axisRect.x + AXIS_AREA_WIDTH - 5, pY);
-            GraphicUtils.drawRightJustifiedText(formatter.format(minValue), axisRect.x + AXIS_AREA_WIDTH - 15, pY, labelGraphics);
+            // The label at the top of the track is shifted down to keep it inside the track rectangle
+            boolean flipAxis = axisDefinition.isFlipAxis();
+            GraphicUtils.drawRightJustifiedText(formatter.format(minValue), axisRect.x + AXIS_AREA_WIDTH - 15, pY + (flipAxis ? 4 : 0), labelGraphics);
 
             // Top (maximum tick mark)
             int topPY = computeYPixelValue(arect, axisDefinition, maxValue);
@@ -165,7 +171,7 @@ public abstract class XYPlotRenderer extends DataRenderer {
             labelGraphics.drawLine(axisRect.x + AXIS_AREA_WIDTH - 10, topPY,
                     axisRect.x + AXIS_AREA_WIDTH - 5, topPY);
             GraphicUtils.drawRightJustifiedText(formatter.format(maxValue),
-                    axisRect.x + AXIS_AREA_WIDTH - 15, topPY + 4, labelGraphics);
+                    axisRect.x + AXIS_AREA_WIDTH - 15, topPY + (flipAxis ? 0 : 4), labelGraphics);
 
             // Connect top and bottom
             labelGraphics.drawLine(axisRect.x + AXIS_AREA_WIDTH - 10, topPY,
@@ -174,7 +180,7 @@ public abstract class XYPlotRenderer extends DataRenderer {
             // Middle tick mark.  Draw only if room
             int midPY = computeYPixelValue(arect, axisDefinition, baseValue);
 
-            if ((midPY < pY - 15) && (midPY > topPY + 15)) {
+            if ((midPY < Math.max(pY, topPY) - 15) && (midPY > Math.min(pY, topPY) + 15)) {
                 labelGraphics.drawLine(axisRect.x + AXIS_AREA_WIDTH - 10, midPY,
                         axisRect.x + AXIS_AREA_WIDTH - 5, midPY);
                 GraphicUtils.drawRightJustifiedText(formatter.format(baseValue),
@@ -272,6 +278,9 @@ public abstract class XYPlotRenderer extends DataRenderer {
         // The distince in pixels frmo the data value to the axis maximum
         double delta = (maxValue - dataY) * yScaleFactor;
         double pY = drawingRect.getY() + delta;
+        if (axisDefinition.isFlipAxis()) {
+            pY = drawingRect.getMaxY() - delta;
+        }
 
         return (int) Math.max(drawingRect.getMinY(), Math.min(drawingRect.getMaxY(), pY));
     }

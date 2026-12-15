@@ -131,7 +131,13 @@ public abstract class DataRenderer implements Renderer<LocusScore> {
                 String minString = range.getMinimum() == 0f ? "0" : String.format("%.3f", range.getMinimum());
                 String fmtString = range.getMaximum() > 10 ? "%.0f" : "%.2f";
                 String maxString = String.format(fmtString, range.getMaximum());
-                String scale = "[" + minString + " - " + maxString + "]";
+                String scale = range.isFlipAxis() ? "[" + maxString + " - " + minString + "]" : "[" + minString + " - " + maxString + "]";
+                // Erase behind the text so it stays legible over the data
+                FontMetrics fontMetrics = g.getFontMetrics();
+                Color textColor = g.getColor();
+                g.setColor(UIConstants.getTrackPanelBackground());
+                g.fillRect(arect.x + 3, arect.y + 10 - fontMetrics.getAscent(), fontMetrics.stringWidth(scale) + 4, fontMetrics.getHeight());
+                g.setColor(textColor);
                 g.drawString(scale, arect.x + 5, arect.y + 10);
 
             } finally {
