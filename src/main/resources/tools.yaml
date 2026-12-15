@@ -293,6 +293,10 @@
           description: Sort by read strand
         - value: ALIGNEDREADLENGTH
           description: Sort by aligned read length
+        - value: READLENGTH
+          description: Sort by total read length, including clipped bases
+        - value: CLIPPEDLENGTH
+          description: Sort by number of clipped bases (soft and hard, both ends)
         - value: AMPLIFICATION
           description: Sort by amplification level
         - value: DELETION

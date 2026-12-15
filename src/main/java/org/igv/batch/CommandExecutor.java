@@ -1300,6 +1300,10 @@ public class CommandExecutor {
             return SortOption.READ_NAME;
         } else if (str.equalsIgnoreCase("alignedReadLength")) {
             return SortOption.ALIGNED_READ_LENGTH;
+        } else if (str.equalsIgnoreCase("readLength")) {
+            return SortOption.READ_LENGTH;
+        } else if (str.equalsIgnoreCase("clippedLength")) {
+            return SortOption.CLIPPED_LENGTH;
         } else {
             try {
                 return SortOption.fromString(str.toUpperCase());

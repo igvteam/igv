@@ -154,6 +154,23 @@ public enum SortOption {
         Comparator<Alignment> getAlignmentComparator(final int center, final String tag, final byte referenceBase) {
             return Comparator.comparingInt(a -> a.getAlignmentStart() - a.getAlignmentEnd());
         }
+    }, READ_LENGTH {
+        @Override
+        Comparator<Alignment> getAlignmentComparator(final int center, final String tag, final byte referenceBase) {
+            // Total read length, including hard clipped bases which are not in the stored sequence
+            return Comparator.comparingInt((Alignment a) -> {
+                ClippingCounts clipping = a.getClippingCounts();
+                return a.getCigar().getReadLength() + clipping.getLeftHard() + clipping.getRightHard();
+            }).reversed();
+        }
+    }, CLIPPED_LENGTH {
+        @Override
+        Comparator<Alignment> getAlignmentComparator(final int center, final String tag, final byte referenceBase) {
+            return Comparator.comparingInt((Alignment a) -> {
+                ClippingCounts clipping = a.getClippingCounts();
+                return clipping.getLeft() + clipping.getRight();
+            }).reversed();
+        }
     }, MOLECULAR_ANNOTATION {
         @Override
         Comparator<Alignment> getAlignmentComparator(final int center, final String tag, final byte referenceBase) {
