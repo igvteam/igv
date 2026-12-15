@@ -391,6 +391,13 @@ public class RenderOptions implements Cloneable {
         return linkByTag == null ? getPreferences().get(SAM_LINK_TAG) : linkByTag;
     }
 
+    /**
+     * @return true if a group option has been set on the track, as opposed to inherited from preferences
+     */
+    public boolean isGroupByOptionSet() {
+        return groupByOption != null;
+    }
+
     public AlignmentTrack.GroupOption getGroupByOption() {
         AlignmentTrack.GroupOption gbo = groupByOption;
         // Interpret null as the default option.
