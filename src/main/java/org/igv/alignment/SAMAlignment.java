@@ -1086,7 +1086,7 @@ public class SAMAlignment implements Alignment {
 
     private String getSupplAlignmentString() {
         StringBuilder sb = new StringBuilder();
-        sb.append("Supplementary Alignments");
+        sb.append("Supplementary Alignments (in read order)");
         final List<SupplementaryAlignment> supplementaryAlignments = getSupplementaryAlignments();
         final int insertionIndex = SupplementaryAlignment.getInsertionIndex(this, supplementaryAlignments);
         int i = 0;
@@ -1111,7 +1111,7 @@ public class SAMAlignment implements Alignment {
         return "<br>"
                 + "<b>"
                 + chr + ":" + Globals.DECIMAL_FORMAT.format(getAlignmentStart() + 1) + "-" + Globals.DECIMAL_FORMAT.format(getAlignmentEnd())
-                + " (" + this.getReadStrand().toShortString() + ") = " + Globals.DECIMAL_FORMAT.format(getLengthOnReference()) + "bp  @MAPQ " + this.getMappingQuality() + " NM" + getAttribute(SAMTag.NM)
+                + " (" + this.getReadStrand().toShortString() + ") = " + Globals.DECIMAL_FORMAT.format(getAlignmentEnd() - getAlignmentStart()) + "bp  @MAPQ " + this.getMappingQuality() + " NM" + getAttribute(SAMTag.NM)
                 + "</b>";
     }
 

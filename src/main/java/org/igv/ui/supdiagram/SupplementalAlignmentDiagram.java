@@ -147,7 +147,7 @@ class SupplementalAlignmentDiagram extends JPanel {
         int right = (int) arrowsInOrder.get(arrowsInOrder.size() - 1).getBounds().getMaxX();
         final int baseCount = toDraw.getBaseCount();
         g.setColor(Color.BLACK);
-        drawCenteredStringWithRangeLines(g, mid, "Length in bases = " + baseCount, left, right);
+        drawCenteredStringWithRangeLines(g, mid, "Aligned bases = " + baseCount, left, right);
     }
 
     private static void drawArcs(final Graphics2D g,
