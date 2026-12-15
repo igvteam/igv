@@ -29,6 +29,9 @@ public class FastaGenomeLoader extends GenomeLoader {
     // Estimated ratio of sequence size to file size for a gzipped fasta
     static final int GZIP_RATIO = 4;
 
+    private static final String LARGE_WARNING = "<br><b>Warning:</b> A non-indexed fasta file of this size will " +
+            "require a large amount of memory, and IGV might become unresponsive.";
+
     private String genomePath;
 
     // Set to false to load the fasta without an index, reading the entire sequence into memory.
@@ -59,11 +62,14 @@ public class FastaGenomeLoader extends GenomeLoader {
         config.id = (id);
         config.setName(name);
 
+        // True if the index of a remote fasta is assumed to exist
+        boolean remoteIndex = false;
+        String fastaPath = null;
+
         if (genomePath.endsWith(".2bit")) {
             config.twoBitURL =(genomePath);
 
         } else {
-            String fastaPath;
             String fastaIndexPath;
             if (genomePath.endsWith(".fai")) {
                 fastaPath = genomePath.substring(0, genomePath.length() - 4);
@@ -74,16 +80,20 @@ public class FastaGenomeLoader extends GenomeLoader {
             }
 
             // An index is optional.  Without one the entire sequence is read into memory, so for a large
-            // local file the user is offered the option to create an index, and for a remote file is warned.
+            // local file the user is offered the option to create an index.  A remote file is taken to be
+            // indexed, and the user is warned if the index cannot be loaded.
             // A gzipped fasta requires both a .fai and a .gzi index, which IGV cannot create.
-            // In batch mode there are no prompts, the fasta is taken to be indexed unless declared otherwise,
-            // and an index is created for a local file that has none.
+            // In batch mode and igvtools there are no prompts, the fasta is taken to be indexed unless declared
+            // otherwise, and an index is created for a local file that has none.
             boolean gzipped = fastaPath.endsWith(Globals.GZIP_FILE_EXTENSION);
             boolean hasIndex;
             if (!indexed) {
                 hasIndex = false;
-            } else if (Globals.isBatch()) {
-                if (!FileUtils.isRemote(fastaPath) && !indexExists(fastaPath, fastaIndexPath)) {
+            } else if (FileUtils.isRemote(fastaPath)) {
+                hasIndex = true;
+                remoteIndex = true;
+            } else if (Globals.isBatch() || Globals.isHeadless()) {
+                if (!indexExists(fastaPath, fastaIndexPath)) {
                     if (gzipped) {
                         throw new IOException("No .fai and .gzi index found for " + fastaPath);
                     }
@@ -94,25 +104,15 @@ public class FastaGenomeLoader extends GenomeLoader {
                 hasIndex = indexExists(fastaPath, fastaIndexPath);
                 if (!hasIndex) {
                     long size = FileUtils.getLength(fastaPath);
-                    // Size in memory, estimated for a gzipped file
-                    long memSize = gzipped ? size * GZIP_RATIO : size;
-                    String sizeString = size <= 0 ? "" : " (" + sizeString(size) + (gzipped ? " compressed)" : ")");
-                    String warning = memSize > LARGE_SIZE ?
-                            "<br><b>Warning:</b> A non-indexed fasta file of this size will require a large amount of " +
-                                    "memory, and IGV might become unresponsive." : "";
-                    if (FileUtils.isRemote(fastaPath)) {
-                        if (!MessageUtils.confirm("<html>No index found for " + name + sizeString + ".<br>" +
-                                "The entire file will be downloaded and read into memory." + warning + "<br>Continue?")) {
+                    if (gzipped) {
+                        if (size * GZIP_RATIO > LARGE_SIZE && !MessageUtils.confirm("<html>No index found for " + name + sizeString(size, true) + ".<br>" +
+                                "The entire file will be read into memory." + LARGE_WARNING + "<br>Continue?")) {
                             throw new IOException("No index found for " + fastaPath + ", genome was not loaded");
                         }
-                    } else if (gzipped) {
-                        if (memSize > LARGE_SIZE && !MessageUtils.confirm("<html>No index found for " + name + sizeString + ".<br>" +
-                                "The entire file will be read into memory." + warning + "<br>Continue?")) {
-                            throw new IOException("No index found for " + fastaPath + ", genome was not loaded");
-                        }
-                    } else if (memSize > INDEX_PROMPT_SIZE) {
-                        if (MessageUtils.confirm("<html>No index found for " + name + sizeString + ".<br>" +
-                                "Without an index the entire file will be read into memory." + warning + "<br>Create an index?")) {
+                    } else if (size > INDEX_PROMPT_SIZE) {
+                        if (MessageUtils.confirm("<html>No index found for " + name + sizeString(size, false) + ".<br>" +
+                                "Without an index the entire file will be read into memory." +
+                                (size > LARGE_SIZE ? LARGE_WARNING : "") + "<br>Create an index?")) {
                             hasIndex = createIndex(fastaPath, fastaIndexPath, name);
                         }
                     }
@@ -130,13 +130,35 @@ public class FastaGenomeLoader extends GenomeLoader {
             }
         }
 
-        return new Genome(config);
+        try {
+            return new Genome(config);
+        } catch (Exception e) {
+            if (!remoteIndex || Globals.isBatch() || Globals.isHeadless()) {
+                throw e;
+            }
+            // The index of a remote fasta could not be loaded.  With the user's consent the entire file is read.
+            log.error("Error loading index for " + fastaPath, e);
+            boolean gzipped = fastaPath.endsWith(Globals.GZIP_FILE_EXTENSION);
+            long size = FileUtils.getLength(fastaPath);
+            long memSize = gzipped ? size * GZIP_RATIO : size;
+            if (!MessageUtils.confirm("<html>Could not load an index for " + name + sizeString(size, gzipped) + ":<br>" +
+                    e.getMessage() + "<br>The entire file will be downloaded and read into memory." +
+                    (memSize > LARGE_SIZE ? LARGE_WARNING : "") + "<br>Continue?")) {
+                throw new IOException("Could not load an index for " + fastaPath + ", genome was not loaded", e);
+            }
+            config.indexURL = null;
+            config.indexed = false;
+            if (IGV.hasInstance()) {
+                IGV.getInstance().setLoadingMessage("Reading " + name + "...");
+            }
+            return new Genome(config);
+        }
     }
 
     /**
      * Create an index for a local fasta file.  If the index cannot be created, for example because the fasta
      * has uneven line lengths or the directory is not writable, the user is given the option to proceed without one.
-     * In batch mode the load fails.
+     * In batch mode and igvtools the load fails.
      *
      * @return true if the index was created, false to proceed without an index
      */
@@ -149,7 +171,7 @@ public class FastaGenomeLoader extends GenomeLoader {
             return true;
         } catch (DataLoadException | IOException e) {
             log.error("Could not create index for " + fastaPath, e);
-            if (!Globals.isBatch() && MessageUtils.confirm("<html>Could not create an index for " + name + ":<br>" + e.getMessage() +
+            if (!Globals.isBatch() && !Globals.isHeadless() && MessageUtils.confirm("<html>Could not create an index for " + name + ":<br>" + e.getMessage() +
                     "<br>Load without an index?")) {
                 return false;
             }
@@ -162,9 +184,16 @@ public class FastaGenomeLoader extends GenomeLoader {
                 (!fastaPath.endsWith(Globals.GZIP_FILE_EXTENSION) || FileUtils.resourceExists(fastaPath + ".gzi"));
     }
 
-    private static String sizeString(long bytes) {
-        return bytes >= 1_000_000_000 ? String.format("%.1f GB", bytes / 1.0e9) :
+    /**
+     * The file size as text for a message, for example " (152 MB)".  Empty if the size is not known.
+     */
+    private static String sizeString(long bytes, boolean gzipped) {
+        if (bytes <= 0) {
+            return "";
+        }
+        String size = bytes >= 1_000_000_000 ? String.format("%.1f GB", bytes / 1.0e9) :
                 bytes >= 1_000_000 ? (bytes / 1_000_000) + " MB" : Math.max(1, bytes / 1000) + " KB";
+        return " (" + size + (gzipped ? " compressed)" : ")");
     }
 
 }

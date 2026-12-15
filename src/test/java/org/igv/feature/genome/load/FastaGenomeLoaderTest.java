@@ -1,7 +1,9 @@
 package org.igv.feature.genome.load;
 
+import org.igv.Globals;
 import org.igv.feature.genome.Genome;
 import org.igv.util.TestUtils;
+import org.junit.Before;
 import org.junit.Test;
 
 import java.io.File;
@@ -14,6 +16,12 @@ import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 public class FastaGenomeLoaderTest {
+
+    // Other tests set the headless flag, which selects the igvtools behavior of always creating an index
+    @Before
+    public void setup() {
+        Globals.setHeadless(false);
+    }
 
     /**
      * A fasta with uneven line lengths cannot be indexed, but can be loaded without an index.
@@ -49,7 +57,8 @@ public class FastaGenomeLoaderTest {
         dir.mkdirs();
 
         File valid = new File(dir, "valid.fa");
-        Files.writeString(valid.toPath(), "; comment\n\n>seq1 description\nACGTN-acgtn\n\n>prot\nMKV.L*\n");
+        // The file starts with a byte order mark
+        Files.writeString(valid.toPath(), "\uFEFF; comment\n\n>seq1 description\nACGTN-acgtn\n\n>prot\nMKV.L*\n");
         Genome genome = new FastaGenomeLoader(valid.getAbsolutePath()).loadGenome();
         assertEquals("ACGTN-acgtn", new String(genome.getSequence("seq1", 0, 11)));
         assertEquals(6, genome.getChromosome("prot").getLength());

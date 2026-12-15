@@ -48,8 +48,9 @@ Common reasons are:
 
 ### Remote file (URL) with no index
 
-IGV warns that the entire file will be downloaded and read into memory, showing the file size when the server
-reports it, and asks whether to continue. For a file over 1 GB the message includes the same memory warning as
+A remote FASTA file is assumed to have an index, and IGV tries to load it. If the index cannot be loaded, because
+it does not exist or for any other reason, IGV warns that the entire file will be downloaded and read into
+memory, showing the file size when the server reports it, and asks whether to continue. For a file over 1 GB the message includes the same memory warning as
 for a local file. Answering **No** cancels the load and leaves the current genome in
 place.
 
@@ -118,7 +119,7 @@ read, IGV estimates the memory needed as about four times the file size:
 
 - A local gzipped file up to about 250 MB loads without a prompt.
 - For a larger local file IGV warns that a large amount of memory will be needed and asks whether to continue.
-- For a remote file IGV always asks before downloading, and adds the same warning for a file over about 250 MB.
+- For a remote file whose indexes cannot be loaded IGV always asks before downloading, and adds the same warning for a file over about 250 MB.
 
 The size shown in these messages is the compressed size.
 
@@ -135,5 +136,6 @@ files are not both found. Add `indexed=false` to load it into memory.
 | Unexpected character '*c*' in sequence *X* at line *N* | Sequence lines may contain only letters, the gap characters `-` and `.`, and `*`. Digits, spaces within a line, commas and other punctuation are rejected. Applies to a file loaded without an index. |
 | No sequences found in *file* | The file is empty. |
 | Not enough memory to load *file* without an index | The file is too large to hold in memory. Create an index. |
-| No index found for *file*, genome was not loaded | You answered **No** to the warning for a remote file, or a large gzipped file, with no index. |
+| Could not load an index for *URL*, genome was not loaded | You answered **No** to the warning for a remote file whose index could not be loaded. |
+| No index found for *file*, genome was not loaded | You answered **No** to the warning for a large local gzipped file with no index. |
 | No .fai and .gzi index found for *file* | Batch mode only. A gzipped FASTA needs both indexes, or `indexed=false`. |

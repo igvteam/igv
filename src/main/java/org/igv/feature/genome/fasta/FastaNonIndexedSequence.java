@@ -49,16 +49,21 @@ public class FastaNonIndexedSequence implements Sequence {
             chromoNamesList = new ArrayList<>();
             chromSizesMap = new HashMap<>();
             chromosomes = new ArrayList<>();
-            ByteArrayOutputStream buffer = new ByteArrayOutputStream(100000);
+            ByteArrayOutputStream buffer = new ByteArrayOutputStream();
             int lineNumber = 0;
             while ((line = reader.readLine()) != null) {
                 lineNumber++;
+                if (lineNumber == 1 && line.startsWith("\uFEFF")) {
+                    // Byte order mark, written by some editors
+                    line = line.substring(1);
+                }
                 if (line.startsWith(">")) {
                     if (lastName != null) {
                         addSequence(lastName, buffer.toByteArray());
                     }
                     lastName = FastaUtils.WHITE_SPACE.split(line.substring(1).trim())[0];
-                    buffer = new ByteArrayOutputStream(100000);
+                    // A new buffer, so the capacity reached for a large sequence is not retained
+                    buffer = new ByteArrayOutputStream();
                 } else {
                     line = line.trim();
                     // Blank lines, and comment lines of the original fasta format, are skipped
