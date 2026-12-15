@@ -14,6 +14,7 @@ import org.igv.event.GenomeChangeEvent;
 import org.igv.event.IGVEventBus;
 import org.igv.exceptions.DataLoadException;
 import org.igv.feature.genome.load.ChromAliasParser;
+import org.igv.feature.genome.load.FastaGenomeLoader;
 import org.igv.feature.genome.load.GenomeConfig;
 import org.igv.feature.genome.load.GenomeLoader;
 import org.igv.feature.genome.load.JsonGenomeLoader;
@@ -201,11 +202,25 @@ public class GenomeManager {
     }
 
     /**
+     * Load a genome from a fasta file that has no index.  The entire sequence is read into memory.
+     */
+    public Genome loadNonIndexedFasta(String fastaPath) throws IOException {
+        return loadGenome(fastaPath, true, false);
+    }
+
+    /**
      * @param promptForAnnotations if false, a genome json flagged to select its default annotations on first load
      *                             does not prompt; the flag is left set for a later load.
      * @see #loadGenomeById(String, boolean, boolean)
      */
     private Genome loadGenome(String genomePath, boolean promptForAnnotations) throws IOException {
+        return loadGenome(genomePath, promptForAnnotations, true);
+    }
+
+    /**
+     * @param indexed if false, and the genome is a fasta file, it is loaded without an index
+     */
+    private Genome loadGenome(String genomePath, boolean promptForAnnotations, boolean indexed) throws IOException {
 
         WaitCursorManager.CursorToken cursorToken = null;
         boolean loaded = false;
@@ -224,6 +239,9 @@ public class GenomeManager {
             GenomeLoader loader = GenomeLoader.getLoader(genomePath);
             if (!promptForAnnotations && loader instanceof JsonGenomeLoader) {
                 ((JsonGenomeLoader) loader).promptForAnnotations = false;
+            }
+            if (!indexed && loader instanceof FastaGenomeLoader) {
+                ((FastaGenomeLoader) loader).indexed = false;
             }
             Genome newGenome = loader.loadGenome();
             if (IGV.hasInstance()) {

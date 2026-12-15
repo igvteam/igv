@@ -18,6 +18,7 @@ import org.igv.feature.*;
 import org.igv.feature.genome.fasta.FastaBlockCompressedSequence;
 import org.igv.feature.genome.fasta.FastaIndex;
 import org.igv.feature.genome.fasta.FastaIndexedSequence;
+import org.igv.feature.genome.fasta.FastaNonIndexedSequence;
 import org.igv.feature.genome.load.ChromSizesParser;
 import org.igv.feature.genome.load.GenomeConfig;
 import org.igv.feature.genome.load.TrackConfig;
@@ -126,7 +127,8 @@ public class Genome {
             String fastaPath = config.fastaURL;
             String indexPath = config.indexURL;
             String gziIndexPath = config.gziIndexURL;   // Synonyms
-            uncachedSequence = fastaPath.endsWith(".gz") ?
+            uncachedSequence = !config.indexed ? new FastaNonIndexedSequence(fastaPath) :
+                    fastaPath.endsWith(".gz") ?
                     new FastaBlockCompressedSequence(fastaPath, gziIndexPath, indexPath) :
                     new FastaIndexedSequence(fastaPath, indexPath);
         } else {
