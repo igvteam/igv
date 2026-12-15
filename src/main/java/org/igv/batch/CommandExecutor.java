@@ -5,6 +5,7 @@ import org.igv.feature.Locus;
 import org.igv.feature.Range;
 import org.igv.feature.RegionOfInterest;
 import org.igv.feature.Strand;
+import org.igv.feature.genome.Genome;
 import org.igv.feature.genome.GenomeManager;
 import org.igv.logging.LogManager;
 import org.igv.logging.Logger;
@@ -662,8 +663,14 @@ public class CommandExecutor {
             if (file.exists()) {
                 genomeIDorPath = file.getAbsolutePath();
             }
-            GenomeManager.getInstance().loadGenomeById(genomeIDorPath);
-            result = "OK";
+            boolean loaded = GenomeManager.getInstance().loadGenomeById(genomeIDorPath);
+            Genome currentGenome = GenomeManager.getInstance().getCurrentGenome();
+            if (loaded || (currentGenome != null && genomeIDorPath.equals(currentGenome.getId()))) {
+                result = "OK";
+            } else {
+                // Not loaded, and not already the current genome => the genome was not found
+                result = "ERROR: Could not locate genome: " + genomeIDorPath;
+            }
         } catch (IOException e) {
             result = "ERROR: Could not load genome: " + genomeIDorPath;
             MessageUtils.showMessage(result);

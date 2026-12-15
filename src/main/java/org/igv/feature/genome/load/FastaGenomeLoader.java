@@ -98,6 +98,10 @@ public class FastaGenomeLoader extends GenomeLoader {
                 hasIndex = true;
             } else {
                 hasIndex = indexExists(fastaPath, fastaIndexPath);
+                if (!hasIndex && genomePath.endsWith(".fai")) {
+                    // The index was given explicitly, but the .gzi index of a gzipped fasta is missing
+                    throw new IOException("No .fai and .gzi index found for " + fastaPath);
+                }
                 if (!hasIndex && !Globals.isBatch()) {
                     long size = FileUtils.getLength(fastaPath);
                     if (gzipped) {

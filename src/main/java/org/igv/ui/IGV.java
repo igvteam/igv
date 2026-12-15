@@ -750,7 +750,10 @@ public class IGV implements IGVEventObserver {
         Genome currentGenome = GenomeManager.getInstance().getCurrentGenome();
         String id = currentGenome.getId();
         try {
-            if (!GenomeManager.getInstance().loadGenomeById(id, true)) {
+            if (currentGenome.getConfig() != null && !currentGenome.getConfig().indexed) {
+                // The entire sequence is in memory, reloading would read, and possibly download, the fasta again
+                GenomeManager.getInstance().setCurrentGenome(currentGenome);
+            } else if (!GenomeManager.getInstance().loadGenomeById(id, true)) {
                 // The genome could not be located and nothing was loaded, so no load will re-enable the menus
                 UIUtilities.invokeOnEventThread(() -> menuBar.setAllMenusEnabled(true));
             }
