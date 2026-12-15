@@ -59,8 +59,6 @@ public class FastaGenomeLoader extends GenomeLoader {
         config.id = (id);
         config.setName(name);
 
-        // True if the index of a remote fasta is assumed to exist, but was not given explicitly
-        boolean remoteIndex = false;
         String fastaPath = null;
 
         if (genomePath.endsWith(".2bit")) {
@@ -86,23 +84,14 @@ public class FastaGenomeLoader extends GenomeLoader {
             boolean hasIndex;
             if (FileUtils.isRemote(fastaPath)) {
                 hasIndex = true;
-                // If the index was given explicitly failure to load it is an error
-                remoteIndex = !genomePath.endsWith(".fai");
-            } else if (Globals.isHeadless()) {
-                if (!indexExists(fastaPath, fastaIndexPath)) {
-                    if (gzipped) {
-                        throw new IOException("No .fai and .gzi index found for " + fastaPath);
-                    }
-                    createIndex(fastaPath, fastaIndexPath, name);
-                }
-                hasIndex = true;
             } else {
                 hasIndex = indexExists(fastaPath, fastaIndexPath);
-                if (!hasIndex && genomePath.endsWith(".fai")) {
-                    // The index was given explicitly, but the .gzi index of a gzipped fasta is missing
+                if (!hasIndex && gzipped && (Globals.isHeadless() || genomePath.endsWith(".fai"))) {
                     throw new IOException("No .fai and .gzi index found for " + fastaPath);
                 }
-                if (!hasIndex && !Globals.isBatch()) {
+                if (!hasIndex && Globals.isHeadless()) {
+                    hasIndex = createIndex(fastaPath, fastaIndexPath, name);
+                } else if (!hasIndex && !Globals.isBatch()) {
                     long size = FileUtils.getLength(fastaPath);
                     if (gzipped) {
                         if (size * GZIP_RATIO > LARGE_SIZE && !MessageUtils.confirm("<html>No index found for " + name + sizeString(size, true) + ".<br>" +
@@ -133,19 +122,22 @@ public class FastaGenomeLoader extends GenomeLoader {
         try {
             return new Genome(config);
         } catch (Exception e) {
-            if (!remoteIndex || Globals.isHeadless()) {
+            // If the index was given explicitly failure to load it is an error
+            if (!FileUtils.isRemote(fastaPath) || genomePath.endsWith(".fai") || Globals.isHeadless()) {
                 throw e;
             }
             // The index of a remote fasta could not be loaded.  With the user's consent, which is assumed in batch
             // mode, the entire file is read.
             log.error("Error loading index for " + fastaPath, e);
-            boolean gzipped = fastaPath.endsWith(Globals.GZIP_FILE_EXTENSION);
-            long size = FileUtils.getLength(fastaPath);
-            long memSize = gzipped ? size * GZIP_RATIO : size;
-            if (!Globals.isBatch() && !MessageUtils.confirm("<html>Could not load an index for " + name + sizeString(size, gzipped) + ":<br>" +
-                    e.getMessage() + "<br>The entire file will be downloaded and read into memory." +
-                    (memSize > LARGE_SIZE ? LARGE_WARNING : "") + "<br>Continue?")) {
-                throw new IOException("Could not load an index for " + fastaPath + ", genome was not loaded", e);
+            if (!Globals.isBatch()) {
+                boolean gzipped = fastaPath.endsWith(Globals.GZIP_FILE_EXTENSION);
+                long size = FileUtils.getLength(fastaPath);
+                long memSize = gzipped ? size * GZIP_RATIO : size;
+                if (!MessageUtils.confirm("<html>Could not load an index for " + name + sizeString(size, gzipped) + ":<br>" +
+                        e.getMessage() + "<br>The entire file will be downloaded and read into memory." +
+                        (memSize > LARGE_SIZE ? LARGE_WARNING : "") + "<br>Continue?")) {
+                    throw new IOException("Could not load an index for " + fastaPath + ", genome was not loaded", e);
+                }
             }
             config.indexURL = null;
             config.indexed = false;

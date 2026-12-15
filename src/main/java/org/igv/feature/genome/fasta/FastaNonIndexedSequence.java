@@ -2,8 +2,6 @@ package org.igv.feature.genome.fasta;
 
 import org.igv.feature.Chromosome;
 import org.igv.feature.genome.Sequence;
-import org.igv.logging.LogManager;
-import org.igv.logging.Logger;
 import org.igv.util.ParsingUtils;
 
 import java.io.BufferedReader;
@@ -22,12 +20,8 @@ import java.util.Map;
  */
 public class FastaNonIndexedSequence implements Sequence {
 
-    static Logger log = LogManager.getLogger(FastaNonIndexedSequence.class);
-
-
     private ArrayList<String> chromoNamesList;
     private Map<String, byte[]> sequenceMap;
-    private Map<String, Integer> chromSizesMap;
     private List<Chromosome> chromosomes;
 
     public FastaNonIndexedSequence(String path) throws IOException {
@@ -47,7 +41,6 @@ public class FastaNonIndexedSequence implements Sequence {
             String lastName = null;
             sequenceMap = new HashMap<>();
             chromoNamesList = new ArrayList<>();
-            chromSizesMap = new HashMap<>();
             chromosomes = new ArrayList<>();
             ByteArrayOutputStream buffer = new ByteArrayOutputStream();
             int lineNumber = 0;
@@ -83,12 +76,10 @@ public class FastaNonIndexedSequence implements Sequence {
                     buffer.write(bytes, 0, bytes.length);
                 }
             }
-            if (lastName != null) {
-                addSequence(lastName, buffer.toByteArray());
-            }
-            if (chromoNamesList.isEmpty()) {
+            if (lastName == null) {
                 throw new IOException("No sequences found in " + path);
             }
+            addSequence(lastName, buffer.toByteArray());
         }
     }
 
@@ -105,7 +96,6 @@ public class FastaNonIndexedSequence implements Sequence {
             throw new IOException("Contig '" + name + "' found multiple times in file.");
         }
         sequenceMap.put(name, seq);
-        chromSizesMap.put(name, seq.length);
         chromosomes.add(new Chromosome(chromoNamesList.size(), name, seq.length));
         chromoNamesList.add(name);
     }
@@ -148,8 +138,8 @@ public class FastaNonIndexedSequence implements Sequence {
 
     @Override
     public int getChromosomeLength(String chrname) {
-        Integer size = chromSizesMap.get(chrname);
-        return size == null ? -1 : size;
+        byte[] seq = sequenceMap.get(chrname);
+        return seq == null ? -1 : seq.length;
     }
 
     @Override

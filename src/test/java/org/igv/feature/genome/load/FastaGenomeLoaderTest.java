@@ -54,7 +54,6 @@ public class FastaGenomeLoaderTest {
     public void testValidation() throws Exception {
 
         File dir = new File(TestUtils.TMP_OUTPUT_DIR);
-        dir.mkdirs();
 
         File valid = new File(dir, "valid.fa");
         // The file starts with a byte order mark
