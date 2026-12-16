@@ -37,6 +37,22 @@ public class SupplementaryAlignmentTest {
         assertNull(last.next());
     }
 
+    /**
+     * The end connecting to the clicked alignment depends on both read order and strand (#1572).
+     */
+    @Test
+    public void testEndFacing() {
+        SAMAlignment clicked = alignment("50S50M50S");
+        assertEquals(5049, endFacing("chr2,5001,+,50M100S,60,0", clicked));   // before, forward -> right end
+        assertEquals(5000, endFacing("chr2,5001,-,100S50M,60,0", clicked));   // before, reverse -> left end
+        assertEquals(5000, endFacing("chr2,5001,+,100S50M,60,0", clicked));   // after, forward -> left end
+        assertEquals(5049, endFacing("chr2,5001,-,50M100S,60,0", clicked));   // after, reverse -> right end
+    }
+
+    private static int endFacing(String saRecord, SAMAlignment clicked) {
+        return SupplementaryAlignment.fromSingleSaTagRecord(saRecord).getEndFacing(clicked).getStart();
+    }
+
     private static SAMAlignment alignment(String cigar) {
         SAMFileHeader header = new SAMFileHeader();
         header.addSequence(new SAMSequenceRecord("chr1", 1000000));
