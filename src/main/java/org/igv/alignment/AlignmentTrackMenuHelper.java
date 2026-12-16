@@ -1409,9 +1409,10 @@ class AlignmentTrackMenuHelper {
         // Linked read items -- mostly for 3rd gen but might also be relevant to 10X and other linked read assays
         addLinkedReadItems();
 
-        //Supplementary/chimeric items, only if the read has an SA tag;
-        addShowChimericRegions(alignmentTrack, tce, clickedAlignment);
-        addShowDiagram(tce, clickedAlignment);
+        //Supplementary/chimeric items, only if the read has an SA tag.  For linked or paired alignments use the one clicked on
+        final Alignment specificAlignment = getSpecificAlignment(tce);
+        addShowChimericRegions(alignmentTrack, tce, specificAlignment);
+        addShowDiagram(tce, specificAlignment);
 
         JMenuItem item2 = new JMenuItem(CircularViewUtilities.isOpen() ? "Add Split Reads to Circular View" : "Open Circular View on Split Reads");
         add(item2);
