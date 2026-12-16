@@ -81,6 +81,13 @@ public class SupplementaryGroup {
     }
 
 
+    /**
+     * @return true if the positions of the alignments on the read are known, see {@link SupplementaryAlignment#isReadLengthConsistent}
+     */
+    public boolean hasReadCoordinates() {
+        return primaryRead.isReadLengthConsistent(readOrder);
+    }
+
     public SupplementaryAlignment getNextInRead(SupplementaryAlignment alignment) {
         final int i = readOrder.indexOf(alignment);
         return readOrder.size() > i + 1 ? readOrder.get(i + 1) : null;

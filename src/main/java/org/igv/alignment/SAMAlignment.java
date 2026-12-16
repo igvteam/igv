@@ -68,6 +68,8 @@ public class SAMAlignment implements Alignment {
 
     private Alignment sbxTrimmed;
 
+    private boolean tailsTrimmed = false;  // True if this is a trimmed copy, the cigar does not describe the original read
+
     private SAMReadGroupRecord readGroupRecord;
 
     private int flags;
@@ -403,6 +405,10 @@ public class SAMAlignment implements Alignment {
             sbxTrimmed = SbxUtils.trimSimplexTails(this);
         }
         return sbxTrimmed;
+    }
+
+    void setTailsTrimmed(boolean tailsTrimmed) {
+        this.tailsTrimmed = tailsTrimmed;
     }
 
     public SMRTKinetics getSmrtKinetics() {
@@ -878,6 +884,11 @@ public class SAMAlignment implements Alignment {
         buf.append("Reference span = " + getChr() + ":" + Globals.DECIMAL_FORMAT.format(getAlignmentStart() + 1) + "-" +
                 Globals.DECIMAL_FORMAT.format(getAlignmentEnd()) + " (" + (isNegativeStrand() ? "-" : "+") + ")" +
                 " = " + Globals.DECIMAL_FORMAT.format(getAlignmentEnd() - getAlignmentStart()) + "bp<br>");
+        SupplementaryAlignment readCoordinates = getReadCoordinates();
+        if (readCoordinates != null) {
+            buf.append("Read span = " + readSpanString(readCoordinates) +
+                    " (of " + Globals.DECIMAL_FORMAT.format(readCoordinates.getReadLength()) + ")<br>");
+        }
         buf.append("Cigar = " + cigarString + "<br>");
         buf.append("Clipping = ");
 
@@ -1084,34 +1095,52 @@ public class SAMAlignment implements Alignment {
         return buf.toString();
     }
 
+    /**
+     * @return this alignment in a form which provides read coordinates, or null if they can't be determined
+     */
+    private SupplementaryAlignment getReadCoordinates() {
+        if (tailsTrimmed) {
+            return null;
+        }
+        SupplementaryAlignment self = new SupplementaryAlignment(chr, getAlignmentStart(), getReadStrand(), getCigar(), getMappingQuality(), 0);
+        List<SupplementaryAlignment> supplementaryAlignments = getSupplementaryAlignments();
+        return supplementaryAlignments == null || self.isReadLengthConsistent(supplementaryAlignments) ? self : null;
+    }
+
+    private static String readSpanString(SupplementaryAlignment sa) {
+        return Globals.DECIMAL_FORMAT.format(sa.getReadStart() + 1) + "-" + Globals.DECIMAL_FORMAT.format(sa.getReadEnd());
+    }
+
     private String getSupplAlignmentString() {
         StringBuilder sb = new StringBuilder();
         sb.append("Supplementary Alignments (in read order)");
         final List<SupplementaryAlignment> supplementaryAlignments = getSupplementaryAlignments();
         final int insertionIndex = SupplementaryAlignment.getInsertionIndex(this, supplementaryAlignments);
+        final SupplementaryAlignment readCoordinates = getReadCoordinates();
         int i = 0;
         for (SupplementaryAlignment sa : supplementaryAlignments) {
             if (i == insertionIndex) { //Add this read into the list
-                sb.append(getThisReadDescriptionForSAList());
+                sb.append(getThisReadDescriptionForSAList(readCoordinates));
             }
             i++;
             try {
-                sb.append("<br>" + sa.printString());
+                sb.append("<br>" + sa.printString() + (readCoordinates == null ? "" : ", read " + readSpanString(sa)));
             } catch (Exception e) {
                 sb.append("<br>* Invalid SA entry (not listed) *");
             }
         }
         if (i == insertionIndex) {
-            sb.append(getThisReadDescriptionForSAList());
+            sb.append(getThisReadDescriptionForSAList(readCoordinates));
         }
         return sb.toString();
     }
 
-    private String getThisReadDescriptionForSAList() {
+    private String getThisReadDescriptionForSAList(SupplementaryAlignment readCoordinates) {
         return "<br>"
                 + "<b>"
                 + chr + ":" + Globals.DECIMAL_FORMAT.format(getAlignmentStart() + 1) + "-" + Globals.DECIMAL_FORMAT.format(getAlignmentEnd())
                 + " (" + this.getReadStrand().toShortString() + ") = " + Globals.DECIMAL_FORMAT.format(getAlignmentEnd() - getAlignmentStart()) + "bp  @MAPQ " + this.getMappingQuality() + " NM" + getAttribute(SAMTag.NM)
+                + (readCoordinates == null ? "" : ", read " + readSpanString(readCoordinates))
                 + "</b>";
     }
 

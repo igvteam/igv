@@ -227,7 +227,9 @@ public class SbxUtils {
         }
         record.setAlignmentStart(newAlignmentStart);
         record.setCigarString(newCigarString.toString());
-        return new SAMAlignment(record);
+        SAMAlignment trimmed = new SAMAlignment(record);
+        trimmed.setTailsTrimmed(true);
+        return trimmed;
     }
 
     private static boolean isConsumesRef(char type) {

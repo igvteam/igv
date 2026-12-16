@@ -5,6 +5,8 @@ import htsjdk.samtools.SAMRecord;
 import htsjdk.samtools.SAMSequenceRecord;
 import org.junit.Test;
 
+import java.util.List;
+
 import static org.junit.Assert.*;
 
 public class SupplementaryAlignmentTest {
@@ -51,6 +53,28 @@ public class SupplementaryAlignmentTest {
 
     private static int endFacing(String saRecord, SAMAlignment clicked) {
         return SupplementaryAlignment.fromSingleSaTagRecord(saRecord).getEndFacing(clicked).getStart();
+    }
+
+    /**
+     * Read coordinates count from the first sequenced base, so from the right end of the cigar on the negative strand,
+     * and include hard clips.
+     */
+    @Test
+    public void testReadCoordinates() {
+        SupplementaryAlignment positive = SupplementaryAlignment.fromSingleSaTagRecord("chr1,5000,+,20H10S50M5I10D15M50S,60,0");
+        assertEquals(30, positive.getReadStart());
+        assertEquals(100, positive.getReadEnd());
+        assertEquals(150, positive.getReadLength());
+
+        SupplementaryAlignment negative = SupplementaryAlignment.fromSingleSaTagRecord("chr1,5000,-,20H10S50M5I10D15M50S,60,0");
+        assertEquals(50, negative.getReadStart());
+        assertEquals(120, negative.getReadEnd());
+        assertEquals(150, negative.getReadLength());
+
+        // Clipping not recorded
+        SupplementaryAlignment unclipped = SupplementaryAlignment.fromSingleSaTagRecord("chr1,5000,+,70M,60,0");
+        assertTrue(positive.isReadLengthConsistent(List.of(negative)));
+        assertFalse(positive.isReadLengthConsistent(List.of(negative, unclipped)));
     }
 
     private static SAMAlignment alignment(String cigar) {

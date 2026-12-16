@@ -220,6 +220,38 @@ public class SupplementaryAlignment implements Locatable {
         return numberOfAlignedBases;
     }
 
+    /**
+     * @return the start (0 based) of this alignment on the original read, counting from the first sequenced base and
+     * including hard clipped bases.
+     */
+    public int getReadStart() {
+        return getCountOfLeadingClipping();
+    }
+
+    /**
+     * @return the end (exclusive) of this alignment on the original read.  See {@link #getReadStart()}
+     */
+    public int getReadEnd() {
+        return getReadStart() + getNumberOfAlignedBases();
+    }
+
+    /**
+     * @return the length of the original read implied by the cigar, including hard clipped bases
+     */
+    public int getReadLength() {
+        ClippingCounts counts = ClippingCounts.fromCigar(cigar);
+        return counts.getLeft() + getNumberOfAlignedBases() + counts.getRight();
+    }
+
+    /**
+     * Alignments of the same read should all imply the same read length.  If they don't, clipping is missing from some
+     * of the cigars and read coordinates are not meaningful.
+     */
+    public boolean isReadLengthConsistent(List<SupplementaryAlignment> others) {
+        final int readLength = getReadLength();
+        return others.stream().allMatch(sa -> sa.getReadLength() == readLength);
+    }
+
 
     record SupplementaryNeighbors(Alignment alignment, SupplementaryAlignment previous, SupplementaryAlignment next) {
             SupplementaryNeighbors(Alignment alignment, SupplementaryAlignment previous, SupplementaryAlignment next) {
