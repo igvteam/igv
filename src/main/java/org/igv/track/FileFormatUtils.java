@@ -118,7 +118,6 @@ public class FileFormatUtils {
             int n = 0;
             String nextLine = firstLine;
             while(nextLine != null && n++ < 100) {
-                if(nextLine.startsWith("#")) continue;
                 if(nextLine.startsWith("track")) {
                     TrackProperties properties = new TrackProperties();
                     ParsingUtils.parseTrackLine(nextLine, properties);
