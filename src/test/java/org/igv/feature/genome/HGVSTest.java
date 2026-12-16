@@ -14,6 +14,7 @@ import java.io.BufferedReader;
 
 import static junit.framework.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -97,6 +98,36 @@ public class HGVSTest extends AbstractHeadlessTest {
         assertEquals("chr17", result.getChr());
         assertEquals(7673804, result.getStart());
 
+    }
+
+    /**
+     * SHANK3 transcript NM_001372044.2 has 39 coding bases, c.1528_1566, that are missing from hg38 (issue #1950).
+     * Expected position is from VariantValidator.
+     */
+    @Test
+    public void testTranscriptGap() throws Exception {
+
+        SearchCommand.SearchResult result = HGVS.search("NM_001372044.2:c.5020C>G", genome);
+        assertEquals("chr22", result.getChr());
+        assertEquals(50730910, result.getStart());
+
+        // Same codon
+        result = HGVS.search("NM_001372044.2:p.Arg1674Gly", genome);
+        assertEquals(50730910, result.getStart());
+        assertEquals(50730913, result.getEnd());
+
+        // Last base before the gap, first base in the gap, first base after the gap
+        assertEquals(50695045, HGVS.search("NM_001372044.2:c.1527", genome).getStart());
+        assertNull(HGVS.search("NM_001372044.2:c.1528", genome));
+        assertEquals(50697556, HGVS.search("NM_001372044.2:c.1567", genome).getStart());
+
+        // RYBP, the first 213 bases of the transcript (c.-183_30) do not align to the genome
+        assertNull(HGVS.search("NM_012234.7:c.30", genome));
+        assertEquals(72446622, HGVS.search("NM_012234.7:c.31", genome).getStart());
+
+        // OAZ1, c.205 is skipped by a ribosomal frameshift and is not part of a codon
+        assertEquals(2271443, HGVS.search("NM_004152.3:c.206", genome).getStart());
+        assertEquals(2271443, HGVS.search("NM_004152.3:p.69", genome).getStart());
     }
 
     // Test case adapted from ClinVar entry

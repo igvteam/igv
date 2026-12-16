@@ -42,7 +42,7 @@ public class JsonGenomeLoaderTest {
         File json = new File(dir, "test.json");
         Files.writeString(json.toPath(), "{\"id\": \"test\", \"name\": \"test\", \"twoBitURL\": \"test.2bit\", " +
                 "\"compressedIndexURL\": \"test.fa.gzi\", \"maneBbURL\": \"mane.bb\", \"maneTrixURL\": \"mane.ix\", " +
-                "\"rsdbURL\": \"rsdb.bb\"}");
+                "\"rsdbURL\": \"rsdb.bb\", \"refseqDiffURL\": \"diff.bb\"}");
         try {
             GenomeConfig config = new JsonGenomeLoader(json.getAbsolutePath()).loadGenomeConfig();
             assertEquals(new File(dir, "test.2bit").getAbsolutePath(), config.twoBitURL);
@@ -50,6 +50,7 @@ public class JsonGenomeLoaderTest {
             assertEquals(new File(dir, "mane.bb").getAbsolutePath(), config.maneBbURL);
             assertEquals(new File(dir, "mane.ix").getAbsolutePath(), config.maneTrixURL);
             assertEquals(new File(dir, "rsdb.bb").getAbsolutePath(), config.rsdbURL);
+            assertEquals(new File(dir, "diff.bb").getAbsolutePath(), config.refseqDiffURL);
         } finally {
             json.delete();
             dir.delete();
