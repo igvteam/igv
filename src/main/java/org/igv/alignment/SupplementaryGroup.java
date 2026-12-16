@@ -141,7 +141,7 @@ public class SupplementaryGroup {
 
     private static class Adapter extends SupplementaryAlignment {
         public Adapter(Alignment a) {
-            super(a.getChr(), a.getStart(), a.getReadStrand(), a.getCigar(), a.getMappingQuality(), a.getAttribute(SAMTag.NM.name()) == null ? 0 : (int) a.getAttribute(SAMTag.NM.name()));
+            super(a.getChr(), a.getAlignmentStart(), a.getReadStrand(), a.getCigar(), a.getMappingQuality(), a.getAttribute(SAMTag.NM.name()) == null ? 0 : (int) a.getAttribute(SAMTag.NM.name()));
         }
     }
 }

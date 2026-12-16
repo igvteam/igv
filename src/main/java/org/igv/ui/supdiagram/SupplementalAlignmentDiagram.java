@@ -85,7 +85,7 @@ class SupplementalAlignmentDiagram extends JPanel {
                         if (e.isShiftDown()) { //if shift is held add to the existing set of frames instead of replacing them
                             FrameManager.addNewLociToFrames(FrameManager.getDefaultFrame(), java.util.List.of(first));
                         } else {
-                            igv.setDefaultFrame(first.getContig() + ":" + first.getStart() + "-" + first.getEnd());
+                            igv.setDefaultFrame(first.getContig() + ":" + (first.getStart() + 1) + "-" + first.getEnd());
                         }
                     }
                 }
@@ -111,7 +111,7 @@ class SupplementalAlignmentDiagram extends JPanel {
         if (!selected.isEmpty()) {
             final SupplementaryAlignment first = this.selected.iterator().next();
             g.setColor(UIConstants.getTrackPanelForeground());
-            g.drawString(String.format("%s:%d-%d", first.getContig(), first.getStart(), first.getEnd()), 30, getHeight() - g.getFontMetrics().getHeight() + 2);
+            g.drawString(String.format("%s:%d-%d", first.getContig(), first.getStart() + 1, first.getEnd()), 30, getHeight() - g.getFontMetrics().getHeight() + 2);
         }
     }
 

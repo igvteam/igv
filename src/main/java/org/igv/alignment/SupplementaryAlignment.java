@@ -55,7 +55,7 @@ public class SupplementaryAlignment implements Locatable {
                 0, 0);  //We're just using this as a placeholder for sorting since Alignment
         // and SupplementaryAlignment don't share any common class
         int insertionIndex = Collections.binarySearch(supplementaryAlignments, alignmentAsSupplementary, LEADING_CLIP_COMPARATOR);
-        if(insertionIndex > 0) {
+        if(insertionIndex >= 0) {
             log.warn("Saw 2 SupplementaryReads with the same leading clip length.");
         } else {
             insertionIndex = -1* (insertionIndex + 1);
@@ -80,7 +80,10 @@ public class SupplementaryAlignment implements Locatable {
             if(supplementaryAlignments != null && !supplementaryAlignments.isEmpty()) {
 
                 int insertionIndex = getInsertionIndex(alignment, supplementaryAlignments);
-                if( insertionIndex < 0 ){
+                // If another alignment has the same leading clip length the read order is ambiguous, don't guess at neighbors
+                if (insertionIndex < supplementaryAlignments.size() &&
+                        supplementaryAlignments.get(insertionIndex).getCountOfLeadingClipping() ==
+                                getCountOfLeadingClipping(ClippingCounts.fromCigar(alignment.getCigar()), alignment.getReadStrand())) {
                     log.warn("Encountered a group of supplementary alignments that couldn't be sorted unambiguously." +
                             "\nSee reads with the name: " + alignment.getReadName());
                     return null;
