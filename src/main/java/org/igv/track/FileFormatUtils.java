@@ -39,7 +39,7 @@ public class FileFormatUtils {
 
     public static String determineFormat(String path) throws IOException {
 
-        byte[] bytes = new byte[1000];
+        byte[] bytes = new byte[10000];
 
         SeekableStream seekableStream = IGVSeekableStreamFactory.getInstance().getStreamFor(path);
         if (isGzip(seekableStream)) {
