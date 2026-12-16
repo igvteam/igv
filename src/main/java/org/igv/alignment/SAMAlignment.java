@@ -715,7 +715,7 @@ public class SAMAlignment implements Alignment {
     @Override
     public String getAlignmentValueString(double position, int mouseX, RenderOptions renderOptions) {
 
-        if (renderOptions != null && renderOptions.isHideTailSbx() && this.sbxTrimmed != null) {
+        if (renderOptions != null && renderOptions.isHideTailSbx() && this.sbxTrimmed != null && this.sbxTrimmed != this) {
             return this.sbxTrimmed.getAlignmentValueString(position, mouseX, renderOptions);
         }
 
