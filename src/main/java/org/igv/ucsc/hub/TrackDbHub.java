@@ -17,7 +17,8 @@ public class TrackDbHub {
     static Set supportedTypes = new HashSet(Arrays.asList("bigbed", "bigwig", "biggenepred", "vcftabix", "refgene",
             "bam", "sampleinfo", "vcf.list", "ucscsnp", "bed", "tdf", "gff", "gff3", "gtf", "vcf", "vcfphasedtrio",
             "bigdbsnp", "rmask", "genepred", "wig", "bedgraph", "interact", "broadpeak", "narrowpeak", "gappedpeak",
-            "gistic", "seg", "mut", "bigpsl", "bigchain", "hic"));
+            "gistic", "seg", "mut", "bigpsl", "bigchain", "hic",
+            "bigmaf", "bignarrowpeak"));
 
     static Set filterTracks = new HashSet(Arrays.asList("cytoBandIdeo", "assembly"));
 
@@ -33,6 +34,8 @@ public class TrackDbHub {
             "bigdbsnp", "bigbed",
             "bigpsl", "bigbed",
             "bigchain", "bigbed",
+            "bigmaf", "bigbed",
+            "bignarrowpeak", "bigbed",
             "genepred", "refgene"
     );
 
