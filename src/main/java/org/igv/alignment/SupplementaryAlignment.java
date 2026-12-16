@@ -6,6 +6,7 @@ import htsjdk.samtools.SAMTag;
 import htsjdk.samtools.TextCigarCodec;
 import htsjdk.samtools.util.Locatable;
 import org.igv.Globals;
+import org.igv.feature.Locus;
 import org.igv.feature.Strand;
 import org.igv.feature.genome.Genome;
 import org.igv.feature.genome.GenomeManager;
@@ -160,6 +161,17 @@ public class SupplementaryAlignment implements Locatable {
             case NONE, POSITIVE -> counts.getLeft();
             case NEGATIVE -> counts.getRight();
         };
+    }
+
+    /**
+     * @return the base of this alignment at the end facing the given alignment, in the order of the original read.  For
+     * adjacent alignments this is the junction between them.
+     */
+    public Locus getEndFacing(final Alignment alignment) {
+        final int leadingClipping = getCountOfLeadingClipping(ClippingCounts.fromCigar(alignment.getCigar()), alignment.getReadStrand());
+        final boolean precedes = getCountOfLeadingClipping() < leadingClipping;
+        final boolean rightEnd = precedes != (strand == Strand.NEGATIVE);
+        return rightEnd ? new Locus(chr, getEnd() - 1, getEnd()) : new Locus(chr, start, start + 1);
     }
 
     /**

@@ -285,7 +285,9 @@ class AlignmentTrackMenuHelper {
 
                     conditionallyGroupBySelected();
 
-                    FrameManager.addNewLociToFrames(e.getFrame(), supplementaryAlignments);
+                    // Center each new frame on the end of the alignment that connects to the clicked one
+                    FrameManager.addNewLociToFrames(e.getFrame(),
+                            supplementaryAlignments.stream().map(sa -> sa.getEndFacing(clickedAlignment)).toList());
                 } catch (final Exception ex) {
                     MessageUtils.showMessage("Failed to handle SA tag: " + saTag + " due to " + ex.getMessage());
                     item.setEnabled(false);
