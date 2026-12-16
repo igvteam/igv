@@ -749,14 +749,18 @@ public class SAMAlignment implements Alignment {
                     } else {
                         if (bases.length < 50) {
                             buf.append("Insertion (" + bases.length + " bases): " + bases.getString() + "<br>");
-                            String qualString = SbxUtils.qualityString(quals.getString());
-                            buf.append("Qualities: " + qualString + "<br>");
+                            if (block.hasQualities()) {
+                                String qualString = SbxUtils.qualityString(quals.getString());
+                                buf.append("Qualities: " + qualString + "<br>");
+                            }
                         } else {
                             int len = bases.length;
                             buf.append("Insertion (" + bases.length + " bases): " + new String(bases.copyOfRange(0, 25)) + "..." +
                                     new String(bases.copyOfRange(len - 25, len)) + "<br>");
-                            buf.append("Qualities: " + SbxUtils.qualityString(new String(quals.copyOfRange(0, 25))) + "..." +
-                                    SbxUtils.qualityString(new String(quals.copyOfRange(len - 25, len))) + "<br>");
+                            if (block.hasQualities()) {
+                                buf.append("Qualities: " + SbxUtils.qualityString(new String(quals.copyOfRange(0, 25))) + "..." +
+                                        SbxUtils.qualityString(new String(quals.copyOfRange(len - 25, len))) + "<br>");
+                            }
                         }
 
                         // extended annotation?

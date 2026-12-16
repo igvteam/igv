@@ -11,12 +11,14 @@ import htsjdk.variant.variantcontext.writer.VariantContextWriter;
 import htsjdk.variant.variantcontext.writer.VariantContextWriterBuilder;
 import htsjdk.variant.vcf.VCFHeader;
 import org.igv.AbstractHeadlessTest;
+import org.igv.feature.LocusScore;
 import org.igv.util.ResourceLocator;
 import org.igv.util.TestUtils;
 import org.igv.variant.Variant;
 import org.junit.Test;
 
 import java.io.File;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -47,6 +49,25 @@ public class TribbleFeatureSourceTest extends AbstractHeadlessTest {
 
         assertTrue(source.isIndexed());
         assertEquals(List.of("v2"), ids(source.getFeatures("chr1", 1500, 2500)));
+    }
+
+    /**
+     * Coverage of a non-indexed source is queried for parts of a chromosome, e.g. for popup text.  The first query
+     * should not determine what is available to the queries that follow.
+     */
+    @Test
+    public void coverageOfPartOfAChromosome() throws Exception {
+        File bed = new File(TestUtils.TMP_OUTPUT_DIR, "coverage.bed");
+        Files.writeString(bed.toPath(), "chr1\t1000000\t1010000\nchr1\t200000000\t200010000\n");
+
+        TribbleFeatureSource source = TribbleFeatureSource.getFeatureSource(new ResourceLocator(bed.getPath()), genome);
+
+        assertEquals(1, maxScore(source.getCoverageScores("chr1", 1005000, 1005020, 5)), 0);
+        assertEquals(1, maxScore(source.getCoverageScores("chr1", 200005000, 200005020, 5)), 0);
+    }
+
+    private static double maxScore(List<LocusScore> scores) {
+        return scores.stream().mapToDouble(LocusScore::getScore).max().orElse(0);
     }
 
     /**
