@@ -11,6 +11,8 @@ Icon "IGV_@VERSION@\IGV_64.ico"
 LicenseData license_win.txt
 LicenseForceSelection radiobuttons
 
+!define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\IGV_@VERSION@"
+
 Page license
 Page directory
 Page instfiles
@@ -27,6 +29,18 @@ section
      
      WriteUninstaller $INSTDIR\uninstaller.exe
      createShortCut "$SMPROGRAMS\IGV_@VERSION@\uninstaller.lnk" "$INSTDIR\uninstaller.exe"
+
+     # Register with Windows "Programs and Features"
+     SetRegView 64
+     WriteRegStr HKLM "${UNINST_KEY}" "DisplayName" "IGV @VERSION@"
+     WriteRegStr HKLM "${UNINST_KEY}" "DisplayVersion" "@VERSION@"
+     WriteRegStr HKLM "${UNINST_KEY}" "Publisher" "IGV Team"
+     WriteRegStr HKLM "${UNINST_KEY}" "DisplayIcon" "$INSTDIR\IGV_64.ico"
+     WriteRegStr HKLM "${UNINST_KEY}" "InstallLocation" "$INSTDIR"
+     WriteRegStr HKLM "${UNINST_KEY}" "UninstallString" '"$INSTDIR\uninstaller.exe"'
+     WriteRegStr HKLM "${UNINST_KEY}" "QuietUninstallString" '"$INSTDIR\uninstaller.exe" /S'
+     WriteRegDWORD HKLM "${UNINST_KEY}" "NoModify" 1
+     WriteRegDWORD HKLM "${UNINST_KEY}" "NoRepair" 1
 sectionEnd
 
 Function un.onInit
@@ -48,4 +62,7 @@ section "Uninstall"
 	# NSIS bset-practice recommends not using RMDir /r $INSTDIR... 
 	RMDir /r /REBOOTOK $INSTDIR\*.*
 	RMDir /REBOOTOK $INSTDIR
+
+	SetRegView 64
+	DeleteRegKey HKLM "${UNINST_KEY}"
 sectionEnd
