@@ -1,0 +1,12 @@
+# layouts: both
+genome hg19
+load ${IGV}/test/data/bam/sashimi-test/heart.bam
+goto chr12:98985462-99002145
+snapshot heart.png
+load ${DATA}/cram/heart_slc25a3.cram
+snapshot cram.png
+squish
+snapshot squish.png
+load ${IGV}/test/data/bam/sashimi-test/egfr.bam
+goto egfr
+snapshot egfr.png

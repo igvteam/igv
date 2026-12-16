@@ -1,0 +1,18 @@
+genome hg38
+load ${DATA}/gff/Homo_sapiens.GRCh38.94.chr.gff3.gz
+load ${DATA}/bedpe/hiccups_loops.bedpe
+load ${IGV}/test/data/bb/bigGenePred.bb
+load ${IGV}/test/data/bb/bigPsl.bb
+load ${IGV}/test/data/bb/bigChain.bb
+load ${IGV}/test/data/bb/bigRmsk.bb
+load ${IGV}/test/data/bb/noDefinedFieldCount.bb
+load ${IGV}/test/data/psl/humanBlat.psl
+goto chr21:26000000-26400000
+snapshot region.png
+expand
+snapshot expand.png
+goto all
+snapshot whole_genome.png
+setSequenceShowTranslation true
+goto chr17:7676000-7676100
+snapshot translation.png

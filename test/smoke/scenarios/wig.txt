@@ -1,0 +1,18 @@
+# layouts: both
+genome hg18
+load ${IGV}/test/data/wig/hg18_var_sample.wig
+load ${IGV}/test/data/tdf/hg18_var_sample.wig.v2.2.1.tdf
+load ${IGV}/test/data/wig/phastCons_chr1_small.wig
+goto all
+snapshot whole_genome.png
+goto chr8:1-200
+snapshot chr8.png
+setDataRange 0,5
+snapshot range.png
+setDataRange auto
+setLogScale true
+snapshot log.png
+goto chr1:1-2000
+setTrackHeight 100
+setColor 255,0,0
+snapshot height_color.png

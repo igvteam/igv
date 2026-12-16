@@ -1,0 +1,7 @@
+# An indexed vcf, features are drawn within the 100 kb visibility window only
+genome hg38
+load ${DATA}/vcf/nstd186.GRCh38.variant_call.vcf.gz
+goto chr1:1000000-1100000
+snapshot visible.png
+goto chr1:1000000-3000000
+snapshot beyond_window.png

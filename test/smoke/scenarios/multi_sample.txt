@@ -1,0 +1,15 @@
+# layouts: both
+genome hg18
+load ${IGV}/test/data/seg/Broad.080528.subtypes.seg.gz
+snapshot whole_genome.png
+goto egfr
+snapshot egfr.png
+sort AMPLIFICATION chr7:55054219-55242525
+snapshot sorted.png
+load ${IGV}/test/data/gct/affy_human.gct
+load ${IGV}/test/data/mut/tcga_20080711_phase1_filtered_nonsilent.mut
+goto tp53
+snapshot mutations.png
+setRowHeight 5
+goto all
+snapshot row_height.png
