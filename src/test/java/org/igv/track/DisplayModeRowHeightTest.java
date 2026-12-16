@@ -5,6 +5,7 @@ import org.igv.feature.BasicFeature;
 import org.igv.track.Track.DisplayMode;
 import org.igv.ui.panel.ReferenceFrame;
 import org.igv.ui.panel.TrackPanelScrollPane;
+import org.igv.variant.VariantTrack;
 import org.json.JSONObject;
 import org.junit.Test;
 
@@ -190,5 +191,21 @@ public class DisplayModeRowHeightTest extends AbstractHeadlessTest {
         restored = newFeatureTrack();
         restored.unmarshalJSON(json);
         assertEquals(DisplayMode.SQUISHED, restored.getDisplayMode());
+    }
+
+    /**
+     * Variant tracks are EXPANDED by default, so COLLAPSED must be written explicitly (#1632).
+     */
+    @Test
+    public void testCollapsedVariantTrackSessionRoundTrip() {
+        FeatureCollectionSource<BasicFeature> source = new FeatureCollectionSource<>(Collections.emptyList(), genome);
+        VariantTrack track = new VariantTrack("test", source);
+        track.setDisplayMode(DisplayMode.COLLAPSED);
+        JSONObject json = new JSONObject();
+        track.marshalJSON(json);
+
+        VariantTrack restored = new VariantTrack("test", source);
+        restored.unmarshalJSON(json);
+        assertEquals(DisplayMode.COLLAPSED, restored.getDisplayMode());
     }
 }
