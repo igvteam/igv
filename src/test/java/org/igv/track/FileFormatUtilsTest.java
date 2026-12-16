@@ -52,4 +52,12 @@ public class FileFormatUtilsTest extends TestCase {
         String bcfFile = TestUtils.DATA_DIR + "bcf/ex2.bcf";
         assertEquals("bcf", FileFormatUtils.determineFormat(bcfFile));
     }
+
+    /**
+     * Comment lines before the track line should not prevent its type from being found (#1637)
+     */
+    public void testCommentBeforeTrackLine() {
+        String contents = "#comment\n# another comment\ntrack type=interact name=\"test\"\nchr3\t100\t200\n";
+        assertEquals("interact", FileFormatUtils.determineFormat(contents.getBytes()));
+    }
 }

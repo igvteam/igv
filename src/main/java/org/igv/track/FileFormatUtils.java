@@ -39,7 +39,7 @@ public class FileFormatUtils {
 
     public static String determineFormat(String path) throws IOException {
 
-        byte[] bytes = new byte[1000];
+        byte[] bytes = new byte[10000];
 
         SeekableStream seekableStream = IGVSeekableStreamFactory.getInstance().getStreamFor(path);
         if (isGzip(seekableStream)) {
@@ -118,7 +118,6 @@ public class FileFormatUtils {
             int n = 0;
             String nextLine = firstLine;
             while(nextLine != null && n++ < 100) {
-                if(nextLine.startsWith("#")) continue;
                 if(nextLine.startsWith("track")) {
                     TrackProperties properties = new TrackProperties();
                     ParsingUtils.parseTrackLine(nextLine, properties);

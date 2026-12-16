@@ -1442,11 +1442,10 @@ public abstract class AbstractTrack implements Track {
         if (visibilityWindow != VISIBILITY_WINDOW) {
             jsonObject.put("visibilityWindow", visibilityWindow);
         }
-        if (displayMode != DEFAULT_DISPLAY_MODE) {
-            // igv.js has no CUSTOM mode.  CUSTOM is written as EXPANDED and restored from the rowHeight on reading.
-            DisplayMode mode = displayMode == DisplayMode.CUSTOM ? DisplayMode.EXPANDED : displayMode;
-            jsonObject.put(SessionAttribute.DISPLAY_MODE, mode.toString());
-        }
+        // Always written, the default differs by track type and preference.
+        // igv.js has no CUSTOM mode.  CUSTOM is written as EXPANDED and restored from the rowHeight on reading.
+        DisplayMode mode = displayMode == DisplayMode.CUSTOM ? DisplayMode.EXPANDED : displayMode;
+        jsonObject.put(SessionAttribute.DISPLAY_MODE, mode.toString());
         if (colorScale != null) {
             //colorScale="ContinuousColorScale;-0.1;-1.5;0.1;1.5;0,153,204;255,255,255;255,0,0"
             jsonObject.put("colorScale", colorScale.asString());
