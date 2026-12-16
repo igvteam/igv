@@ -111,7 +111,11 @@ class SupplementalAlignmentDiagram extends JPanel {
         if (!selected.isEmpty()) {
             final SupplementaryAlignment first = this.selected.iterator().next();
             g.setColor(UIConstants.getTrackPanelForeground());
-            g.drawString(String.format("%s:%d-%d", first.getContig(), first.getStart() + 1, first.getEnd()), 30, getHeight() - g.getFontMetrics().getHeight() + 2);
+            String label = String.format("%s:%d-%d", first.getContig(), first.getStart() + 1, first.getEnd());
+            if (toDraw.hasReadCoordinates()) {
+                label += String.format("   read %d-%d", first.getReadStart() + 1, first.getReadEnd());
+            }
+            g.drawString(label, 30, getHeight() - g.getFontMetrics().getHeight() + 2);
         }
     }
 
