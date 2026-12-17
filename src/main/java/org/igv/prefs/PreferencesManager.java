@@ -65,7 +65,7 @@ public class PreferencesManager implements IGVEventObserver {
 
             Map<String, Map<String, String>> defaultPreferences = new HashMap<>();
 
-            Map<String, String> nullCategory = loadDefaults23();
+            Map<String, String> nullCategory = new HashMap<>();
 
             defaultPreferences.put(NULL_CATEGORY, nullCategory);
             defaultPreferences.put(RNA, new HashMap<>());
@@ -300,32 +300,6 @@ public class PreferencesManager implements IGVEventObserver {
         }
 
         return groupList;
-    }
-
-    /**
-     * Load defaults form version 2.3.  Catch any preferences that were missed in the conversion.
-     *
-     * @return
-     * @throws IOException
-     */
-    public static Map<String, String> loadDefaults23() throws IOException {
-
-        Map<String, String> defs = new HashMap<>();
-
-        BufferedReader reader = null;
-        String nextLine;
-        try {
-            reader = new BufferedReader(new InputStreamReader(PreferencesEditor.class.getResourceAsStream("/defaults_2.3.tab")));
-            while ((nextLine = reader.readLine()) != null) {
-                String[] tokens = Globals.tabPattern.split(nextLine);
-                if (tokens.length == 2) {
-                    defs.put(tokens[0], tokens[1]);
-                }
-            }
-        } finally {
-            if (reader != null) reader.close();
-        }
-        return defs;
     }
 
     /**
