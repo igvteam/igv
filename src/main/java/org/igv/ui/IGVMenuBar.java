@@ -393,11 +393,18 @@ public class IGVMenuBar extends JMenuBar {
         menu.add(new JSeparator());
         editAnnotationsItem = new JMenuItem("Select Default Annotations ...", KeyEvent.VK_E);
         editAnnotationsItem.addActionListener(e -> {
+            // Disabled while running, a second update could overwrite the selections of the first
+            editAnnotationsItem.setEnabled(false);
             LongRunningTask.submit(() -> {
                 try {
                     GenomeManager.getInstance().updateAnnotations();
                 } catch (IOException ex) {
                     MessageUtils.showErrorMessage("Error updating annotations: " + ex.getMessage(), ex);
+                } finally {
+                    UIUtilities.invokeOnEventThread(() -> {
+                        Genome genome = GenomeManager.getInstance().getCurrentGenome();
+                        editAnnotationsItem.setEnabled(genome != null && !genome.getAnnotationHubs().isEmpty());
+                    });
                 }
             });
         });

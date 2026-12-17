@@ -82,6 +82,25 @@ public class MergedHubTest {
     }
 
     /**
+     * An error in a track definition affects that track only
+     */
+    @Test
+    public void testInvalidTracks() throws IOException {
+        String comp = "track comp\ncompositeTrack on\nshortLabel Comp\ngroup map\n";
+        Hub a = createHub("a", "",
+                track("bad", "Bad", "bad.bb", "group map\nmaxWindowToDraw abc"),
+                comp,
+                track("a1", "A1", "a1.bb", "parent comp"),
+                comp,
+                track("a2", "A2", "a2.bb", "parent comp"));
+        Hub b = createHub("b", "", track("b1", "B1", "b1.bb", "group map"));
+
+        List<TrackConfigContainer> groups = new MergedHub(List.of(a, b)).getGroupedTrackConfigurations("test1");
+        assertEquals(1, groups.size());
+        assertEquals(List.of("B1", "A1", "A2"), trackNames(groups.get(0)));
+    }
+
+    /**
      * The descriptor is read from the first stanza only, here the rest of the hub is not valid
      */
     @Test

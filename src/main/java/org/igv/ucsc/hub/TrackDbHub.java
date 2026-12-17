@@ -143,7 +143,9 @@ public class TrackDbHub {
                     String label = longLabel != null && longLabel.length() < 50 ? longLabel : s.getProperty("shortLabel");
                     final TrackConfigContainer container = new TrackConfigContainer(name, label, priority, defaultOpen);
                     if (trackContainers.containsKey(name)) {
-                        throw new RuntimeException("Duplicate track container: " + name);
+                        // Ignore the duplicate, its tracks are added to the first
+                        log.error("Duplicate track container: " + name);
+                        continue;
                     }
                     trackContainers.put(name, container);
 
@@ -159,7 +161,13 @@ public class TrackDbHub {
                         s.format() != null &&
                         supportedTypes.contains(s.format().toLowerCase())) {
 
-                    final TrackConfig trackConfig = getTrackConfig(s);
+                    final TrackConfig trackConfig;
+                    try {
+                        trackConfig = getTrackConfig(s);
+                    } catch (Exception e) {
+                        log.error("Error in definition of track " + s.name + ".  It will be ignored.", e);
+                        continue;
+                    }
                     if (parent != null) {
                         parent.tracks.add(trackConfig);
                     } else {
