@@ -56,6 +56,7 @@ public class GenomeConfig implements Cloneable {
     private String maneBbURL;
     private String maneTrixURL;
     public String rsdbURL;
+    public String refseqDiffURL;
 
     private List<TrackConfig> annotations;  // Backward compatibility, synonym for tracks
 

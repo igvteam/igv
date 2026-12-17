@@ -101,6 +101,7 @@ public class Genome {
     private  Hub hub;
     private BBFeatureSource maneFeatureSource;
     private BBFeatureSource rsDBFeatureSource;
+    private BBFeatureSource refseqDiffFeatureSource;
 
 
     public Genome(GenomeConfig config) throws IOException {
@@ -837,6 +838,37 @@ public class Genome {
         return null;
     }
 
+
+    /**
+     * Return the differences between the given RefSeq transcript and the reference genome, from the UCSC
+     * "ncbiRefSeqGenomicDiff" file.  Empty if the genome does not define this file, null if it could not be read.
+     *
+     * @param accession  RefSeq accession, including version
+     * @param transcript The transcript feature
+     */
+    public List<BasicFeature> getRefseqDiffs(String accession, BasicFeature transcript) {
+        List<BasicFeature> diffs = new ArrayList<>();
+        if (config.refseqDiffURL != null) {
+            try {
+                if (refseqDiffFeatureSource == null) {
+                    refseqDiffFeatureSource = new BBFeatureSource(new BBFile(config.refseqDiffURL, this), this);
+                }
+                // Extend by 1 base to include zero length records at the transcript ends
+                Iterator<BasicFeature> features = refseqDiffFeatureSource.getFeatures(transcript.getChr(),
+                        Math.max(0, transcript.getStart() - 1), transcript.getEnd() + 1);
+                while (features.hasNext()) {
+                    BasicFeature feature = features.next();
+                    if (accession.equalsIgnoreCase(feature.getAttribute("txName"))) {
+                        diffs.add(feature);
+                    }
+                }
+            } catch (IOException e) {
+                log.error("Error fetching RefSeq differences", e);
+                return null;
+            }
+        }
+        return diffs;
+    }
 
     private void loadManeFeatureSource() {
         if (config.getManeBbURL() != null) {
