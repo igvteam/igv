@@ -149,6 +149,9 @@ public class JsonGenomeLoader extends GenomeLoader {
         if (config.rsdbURL != null) {
             config.rsdbURL = FileUtils.getAbsolutePath(config.rsdbURL, genomePath);
         }
+        if (config.refseqDiffURL != null) {
+            config.refseqDiffURL = FileUtils.getAbsolutePath(config.refseqDiffURL, genomePath);
+        }
 
         List<TrackConfig> trackConfigs = config.getTrackConfigs();
         if (trackConfigs != null) {

@@ -13,7 +13,11 @@ import org.igv.ui.action.SearchCommand;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -108,6 +112,17 @@ public class HGVS {
                 int p1 = Integer.parseInt(pm.group(1));
                 String p2Str = pm.group(2);
                 int p2 = p2Str != null ? Integer.parseInt(p2Str) : p1;
+
+                // If the transcript has bases missing from the genome map the codons by their coding positions
+                TreeMap<Integer, Integer> gaps = getTranscriptGaps(genome, accession, transcript, "p");
+                if (gaps == null) return null;
+                if (!gaps.isEmpty()) {
+                    int g1 = transcript.codingToGenomePosition(removeGaps(3 * p1 - 2, gaps));
+                    int g2 = transcript.codingToGenomePosition(removeGaps(3 * p2, gaps));
+                    if (g1 <= 0 || g2 <= 0) return null;
+                    return new SearchCommand.SearchResult(SearchCommand.ResultType.LOCUS, transcript.getChr(), Math.min(g1, g2), Math.max(g1, g2) + 1);
+                }
+
                 // Get codon(s)
                 var codon1 = transcript.getCodon(genome, transcript.getChr(), p1);
                 if (codon1 == null || !codon1.isGenomePositionsSet()) return null;
@@ -149,6 +164,13 @@ public class HGVS {
 
                 // Determine transcript positions for both ends; if single, both are the same
                 int t2 = (t2Str != null) ? Integer.parseInt(t2Str) : t1;
+
+                // Adjust for transcript bases missing from the genome
+                TreeMap<Integer, Integer> gaps = getTranscriptGaps(genome, accession, transcript, "n");
+                if (gaps == null) return null;
+                if (t1 > 0) t1 = removeGaps(t1, gaps);
+                if (t2 > 0) t2 = removeGaps(t2, gaps);
+                if (t1 == MISSING || t2 == MISSING) return null;
 
                 // Map both transcript positions to genomic
                 int g1 = transcriptPositionToGenomicPosition(transcript, t1);
@@ -248,9 +270,11 @@ public class HGVS {
                     String c2Str = cpos.group(2);
                     int c2 = c2Str != null ? Integer.parseInt(c2Str) : c1;
 
-                    // Map both coding positions to genomic
-                    int g1 = transcript.codingToGenomePosition(c1);
-                    int g2 = transcript.codingToGenomePosition(c2);
+                    // Map both coding positions to genomic, adjusting for transcript bases missing from the genome
+                    TreeMap<Integer, Integer> gaps = getTranscriptGaps(genome, accession, transcript, "c");
+                    if (gaps == null) return null;
+                    int g1 = transcript.codingToGenomePosition(removeGaps(c1, gaps));
+                    int g2 = transcript.codingToGenomePosition(removeGaps(c2, gaps));
                     if (g1 <= 0 || g2 <= 0) return null;
 
                     // Now parse optional intronic offsets for each endpoint separately
@@ -338,6 +362,113 @@ public class HGVS {
         return -1;
     }
 
+    // Returned for transcript positions that do not exist in the genome
+    private static final int MISSING = Integer.MIN_VALUE;
+
+    /**
+     * Return the differences in length between the transcript and its genomic exons, in transcription order.  The
+     * key is the number of exon bases preceding the difference, the value is the number of transcript bases missing
+     * from the exons at that point (negative if the exons have extra bases).  Returns null if the differences could
+     * not be read, in which case positions are unreliable.
+     *
+     * @param type HGVS notation type.  Coding bases only are counted for "c" and "p", all exon bases for "n".
+     */
+    private static TreeMap<Integer, Integer> getTranscriptGaps(Genome genome, String accession, BasicFeature transcript, String type) {
+
+        TreeMap<Integer, Integer> gaps = new TreeMap<>();
+        List<Exon> exons = transcript.getExons();
+        if (exons == null) return gaps;
+
+        List<IGVFeature> diffs = genome.getRefseqDiffs(accession, transcript);
+        if (diffs == null) return null;
+
+        boolean coding = !"n".equals(type);
+        boolean positive = transcript.getStrand() == Strand.POSITIVE;
+        Set<Integer> introns = new HashSet<>();
+        for (IGVFeature diff : diffs) {
+
+            // Unaligned bases at the start of the transcript, e.g. "Transcript Skip: first213del", c.-183_30del
+            if (diff.getName() != null && diff.getName().startsWith("Transcript Skip: first")) {
+                if (coding) {
+                    Matcher matcher = Pattern.compile(":c\\.(?:.*_)?(\\d+)del").matcher(diff.getAttribute("hgvsCN"));
+                    if (matcher.find()) gaps.merge(0, Integer.parseInt(matcher.group(1)), Integer::sum);
+                } else {
+                    gaps.merge(0, Integer.parseInt(diff.getAttribute("txEnd")), Integer::sum);
+                }
+                continue;
+            }
+
+            int txSkipped = Integer.parseInt(diff.getAttribute("txSkipped"));
+            int gSkipped = Integer.parseInt(diff.getAttribute("gSkipped"));
+            // Skip base mismatches, and the "shifted" duplicate record of gaps with ambiguous placement
+            if ((txSkipped == 0 && gSkipped == 0) ||
+                    !"0".equals(diff.getAttribute("shiftL")) || !"0".equals(diff.getAttribute("shiftR"))) {
+                continue;
+            }
+            // The base skipped by a ribosomal frameshift (e.g. OAZ1) is not translated
+            if ("p".equals(type) && txSkipped == 1 && gSkipped == 1) {
+                continue;
+            }
+
+            int start = diff.getStart();
+            int end = diff.getEnd();
+            int length = txSkipped - gSkipped;
+
+            // Gaps are often represented by an intron, which can also exclude a few aligned bases.  Count these
+            // as missing.  An intron can contain more than 1 gap.
+            for (int i = 1; i < exons.size(); i++) {
+                int intronStart = exons.get(i - 1).getEnd();
+                int intronEnd = exons.get(i).getStart();
+                if ((intronStart <= start && end <= intronEnd) || (start < intronEnd && end > intronStart)) {
+                    start = Math.min(start, intronStart);
+                    end = Math.max(end, intronEnd);
+                    if (introns.add(i)) length += intronEnd - intronStart;
+                    break;
+                }
+            }
+
+            int position = 0;
+            for (Exon exon : exons) {
+                if (coding && exon.getCodingLength() == 0) continue;
+                int exonStart = coding ? exon.getCdStart() : exon.getStart();
+                int exonEnd = coding ? exon.getCdEnd() : exon.getEnd();
+                position += Math.max(0, positive ?
+                        Math.min(exonEnd, start) - exonStart :
+                        exonEnd - Math.max(exonStart, end));
+            }
+            // A gap before the first coding base is in the UTR and does not affect coding positions
+            if (!coding || position > 0) {
+                gaps.merge(position, length, Integer::sum);
+            }
+        }
+        return gaps;
+    }
+
+    /**
+     * Convert a 1-based transcript position to the equivalent position counting only bases in the genomic exons.
+     * Returns MISSING if the position is in a gap.
+     */
+    private static int removeGaps(int position, TreeMap<Integer, Integer> gaps) {
+        for (Map.Entry<Integer, Integer> gap : gaps.entrySet()) {
+            // Preceding gaps have been removed from "position" at this point
+            if (position <= gap.getKey()) break;
+            if (position <= gap.getKey() + gap.getValue()) return MISSING;
+            position -= gap.getValue();
+        }
+        return position;
+    }
+
+    /**
+     * Inverse of removeGaps
+     */
+    private static int addGaps(int position, TreeMap<Integer, Integer> gaps) {
+        int missing = 0;
+        for (int length : gaps.headMap(position).values()) {
+            missing += length;
+        }
+        return position + missing;
+    }
+
     private static BasicFeature getTranscript(Genome genome, String accession) {
 
         IGVFeature feature = genome.getManeTranscript(accession);
@@ -402,7 +533,10 @@ public class HGVS {
 
                         if (codingPosition >= 0) {
                             // Position is in a coding region, return c. notation (1-based)
-                            positionString = transcriptName + ":c." + (codingPosition + 1);
+                            TreeMap<Integer, Integer> gaps = getTranscriptGaps(genome, transcriptName, transcript, "c");
+                            if (gaps != null) {
+                                positionString = transcriptName + ":c." + addGaps(codingPosition + 1, gaps);
+                            }
                         } else {
                             // Position is in an exon but not coding - check if in UTR
                             int firstCodingPos = transcript.codingToGenomePosition(1);
@@ -470,12 +604,23 @@ public class HGVS {
                                 offset = -offset;
                             }
                             String sign = offset >= 0 ? "+" : "";
-                            positionString = transcriptName + ":c." + (nearestCodingPos + 1) + sign + offset;
+                            TreeMap<Integer, Integer> gaps = getTranscriptGaps(genome, transcriptName, transcript, "c");
+                            if (gaps != null) {
+                                positionString = transcriptName + ":c." + addGaps(nearestCodingPos + 1, gaps) + sign + offset;
+                            }
                         }
                     }
                 }
 
-                return positionString + (char) reference + ">" + (char) alternate;
+                if (!positionString.isEmpty()) {
+                    return positionString + (char) reference + ">" + (char) alternate;
+                }
+
+                // No coding position, restore the genomic strand for the fallback
+                if (transcript.getStrand() == Strand.NEGATIVE) {
+                    reference = SequenceUtil.complement(reference);
+                    alternate = SequenceUtil.complement(alternate);
+                }
             }
 
             // Fallback to genomic notation

@@ -57,6 +57,7 @@ public class GenomeConfig implements Cloneable {
     public String maneBbURL;
     public String maneTrixURL;
     public String rsdbURL;
+    public String refseqDiffURL;
     public String[] chromosomeOrder;
 
     public boolean wholeGenomeView = true;
@@ -117,6 +118,7 @@ public class GenomeConfig implements Cloneable {
         config.maneBbURL = jsonObj.optString("maneBbURL", null);
         config.maneTrixURL = jsonObj.optString("maneTrixURL", null);
         config.rsdbURL = jsonObj.optString("rsdbURL", null);
+        config.refseqDiffURL = jsonObj.optString("refseqDiffURL", null);
 
         if (jsonObj.has("chromosomeOrder")) {
             Object chromosomeOrder = jsonObj.get("chromosomeOrder");
@@ -185,6 +187,7 @@ public class GenomeConfig implements Cloneable {
         if (maneBbURL != null) jsonObj.put("maneBbURL", maneBbURL);
         if (maneTrixURL != null) jsonObj.put("maneTrixURL", maneTrixURL);
         if (rsdbURL != null) jsonObj.put("rsdbURL", rsdbURL);
+        if (refseqDiffURL != null) jsonObj.put("refseqDiffURL", refseqDiffURL);
         jsonObj.put("wholeGenomeView", wholeGenomeView);
         if (selectAnnotationsOnLoad) jsonObj.put("selectAnnotationsOnLoad", true);
 
