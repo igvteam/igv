@@ -60,14 +60,14 @@ public class JsonGenomeLoader extends GenomeLoader {
      */
     private void selectAnnotations(GenomeConfig config) throws IOException {
         if (!IGV.hasInstance() || Globals.isBatch() || Globals.isHeadless() || Globals.isTesting() ||
-                HubRegistry.getAnnotationHubUrl(config) == null) {
+                HubRegistry.getAnnotationHubUrls(config).isEmpty()) {
             return;
         }
         List<TrackConfig> selectedTracks;
         try {
             selectedTracks = GenomeManager.selectAnnotationTracks(config, GenomeManager.SELECT_ANNOTATIONS_MESSAGE);
         } catch (IOException e) {
-            log.error("Error loading annotation hub " + HubRegistry.getAnnotationHubUrl(config), e);
+            log.error("Error loading annotation hubs " + HubRegistry.getAnnotationHubUrls(config), e);
             MessageUtils.showMessage("The annotation hub for " + config.getName() + " is not currently available: " +
                     e.getMessage() + "  Annotation tracks can be added later from the Genomes menu.");
             selectedTracks = null;

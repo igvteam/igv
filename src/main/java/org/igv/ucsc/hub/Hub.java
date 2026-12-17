@@ -34,7 +34,6 @@ public class Hub {
 
     private static Logger log = LogManager.getLogger(Hub.class);
     private final String url;
-    private int order = 0;
     Stanza hubStanza;
     List<Stanza> genomeStanzas;
     List<Stanza> groupStanzas;
@@ -76,14 +75,6 @@ public class Hub {
 
     public boolean isOneFile() {
         return "on".equals(hubStanza.getProperty("useOneFile"));
-    }
-
-    public int getOrder() {
-        return order;
-    }
-
-    public void setOrder(int order) {
-        this.order = order;
     }
 
     /**
@@ -167,6 +158,13 @@ public class Hub {
         return url;
     }
 
+    /**
+     * The hubs this hub represents -- itself, unless it is a merged hub.
+     */
+    public List<Hub> getHubs() {
+        return Collections.singletonList(this);
+    }
+
     public String getName() {
         return this.hubStanza.getProperty("shortLabel");
     }
@@ -221,7 +219,7 @@ public class Hub {
         loadTrackDbHub(genomeId);
     }
 
-    private TrackDbHub loadTrackDbHub(String genomeId) throws IOException {
+    TrackDbHub loadTrackDbHub(String genomeId) throws IOException {
         Stanza s = getGenomeStanza(genomeId);
         if (s == null) {
             return null;

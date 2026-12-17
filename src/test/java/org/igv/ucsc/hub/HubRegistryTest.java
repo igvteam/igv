@@ -35,8 +35,8 @@ public class HubRegistryTest {
     public void testGetHubUrls() {
         GenomeConfig config = new GenomeConfig();
         config.id = "noSuchGenome";
-        config.annotationHub = "https://example.org/a/hub.txt";
+        config.annotationHubs = List.of("https://example.org/a/hub.txt", "https://example.org/c/hub.txt");
         config.setHubs(List.of("http://example.org/a/hub.txt", "https://example.org/b/hub.txt", "https://example.org/b/hub.txt/"));
-        assertEquals(List.of("https://example.org/a/hub.txt", "https://example.org/b/hub.txt"), HubRegistry.getHubUrls(config));
+        assertEquals(List.of("https://example.org/a/hub.txt", "https://example.org/c/hub.txt", "https://example.org/b/hub.txt"), HubRegistry.getHubUrls(config));
     }
 }

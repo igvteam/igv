@@ -25,6 +25,7 @@ import org.igv.track.Track;
 import org.igv.ucsc.hub.Hub;
 import org.igv.ucsc.hub.HubDescriptor;
 import org.igv.ucsc.hub.HubMenuItem;
+import org.igv.ucsc.hub.HubParser;
 import org.igv.ucsc.hub.HubRegistry;
 import org.igv.ucsc.hub.HubSelectionDialog;
 import org.igv.ucsc.hub.RemoveHubsDialog;
@@ -53,6 +54,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.Callable;
 import java.util.stream.Collectors;
 
 import static org.igv.prefs.Constants.*;
@@ -391,13 +393,22 @@ public class IGVMenuBar extends JMenuBar {
         menu.add(new JSeparator());
         editAnnotationsItem = new JMenuItem("Select Default Annotations ...", KeyEvent.VK_E);
         editAnnotationsItem.addActionListener(e -> {
-            try {
-                GenomeManager.getInstance().updateAnnotations();
-            } catch (IOException ex) {
-                log.error("Error updating annotations", ex);
-            }
+            // Disabled while running, a second update could overwrite the selections of the first
+            editAnnotationsItem.setEnabled(false);
+            LongRunningTask.submit(() -> {
+                try {
+                    GenomeManager.getInstance().updateAnnotations();
+                } catch (IOException ex) {
+                    MessageUtils.showErrorMessage("Error updating annotations: " + ex.getMessage(), ex);
+                } finally {
+                    UIUtilities.invokeOnEventThread(() -> {
+                        Genome genome = GenomeManager.getInstance().getCurrentGenome();
+                        editAnnotationsItem.setEnabled(genome != null && !genome.getAnnotationHubs().isEmpty());
+                    });
+                }
+            });
         });
-        editAnnotationsItem.setEnabled(currentGenome != null && currentGenome.getGenomeHub() != null);
+        editAnnotationsItem.setEnabled(currentGenome != null && !currentGenome.getAnnotationHubs().isEmpty());
         menu.add(editAnnotationsItem);
 
         menu.add(new JSeparator());
@@ -640,8 +651,15 @@ public class IGVMenuBar extends JMenuBar {
 
         // Genome defined hubs -- these are curated, typically a single hub for annotations.
         if (genome.getTrackHubs().size() > 0 || !genome.getFailedTrackHubs().isEmpty()) {
-            for (Hub trackHub : genome.getTrackHubs()) {
-                tracksMenu.add(createTrackHubItem(trackHub.getDescriptor(), genome.getUCSCId()));
+            // The annotation hubs are merged, and represented by the first
+            List<HubDescriptor> annotationHubs = genome.getAnnotationHubs();
+            if (!annotationHubs.isEmpty()) {
+                tracksMenu.add(createTrackHubItem(annotationHubs.get(0), genome::loadAnnotationHub, genome.getUCSCId()));
+            }
+            for (HubDescriptor trackHub : genome.getTrackHubs()) {
+                if (!annotationHubs.contains(trackHub)) {
+                    tracksMenu.add(createTrackHubItem(trackHub, () -> HubParser.loadHub(trackHub.getUrl()), genome.getUCSCId()));
+                }
             }
 
 
@@ -713,7 +731,7 @@ public class IGVMenuBar extends JMenuBar {
         // Hubs
         // User selected UCSC public and user loaded hubs.  Selections are stored in "hubs.txt" file.  A hub that
         // is also one of the genome's own hubs (e.g. the hub an assembly was created from) is listed once, above.
-        Set<String> genomeHubUrls = genome.getTrackHubs().stream().map(Hub::getUrl).collect(Collectors.toSet());
+        Set<String> genomeHubUrls = genome.getTrackHubs().stream().map(HubDescriptor::getUrl).collect(Collectors.toSet());
         List<HubDescriptor> selectedHubs = HubRegistry.getSelectedHubsForGenome(genome.getUCSCId()).stream()
                 .filter(hd -> !HubRegistry.containsHub(genomeHubUrls, hd.getUrl()))
                 .collect(Collectors.toList());
@@ -731,7 +749,7 @@ public class IGVMenuBar extends JMenuBar {
             tracksMenu.add(hubsHeading);
 
             for (HubDescriptor hub : selectedHubs) {
-                tracksMenu.add(createTrackHubItem(hub, genome.getUCSCId()));
+                tracksMenu.add(createTrackHubItem(hub, () -> HubParser.loadHub(hub.getUrl()), genome.getUCSCId()));
             }
         }
 
@@ -1157,7 +1175,7 @@ public class IGVMenuBar extends JMenuBar {
             UIUtilities.invokeOnEventThread(() -> {
                 updateTracksMenu(genome);
                 updateFileMenu(genome);
-                editAnnotationsItem.setEnabled(genome.getGenomeHub() != null);
+                editAnnotationsItem.setEnabled(!genome.getAnnotationHubs().isEmpty());
             });
         }
     }
@@ -1250,9 +1268,14 @@ public class IGVMenuBar extends JMenuBar {
     }
 
 
-    private JMenuItem createTrackHubItem(HubDescriptor trackHub, String id) {
+    /**
+     * @param trackHub
+     * @param loader   loads the hub, called when the item is selected
+     * @param id
+     */
+    private JMenuItem createTrackHubItem(HubDescriptor trackHub, Callable<Hub> loader, String id) {
         MenuAction menuAction;
-        menuAction = new SelectHubTracksAction(/*"Hub: " + */trackHub.getShortLabel() + "... ", trackHub, id);
+        menuAction = new SelectHubTracksAction(/*"Hub: " + */trackHub.getShortLabel() + "... ", trackHub, loader, id);
         menuAction.setToolTipText(trackHub.getLongLabel());
         JMenuItem selectHubTracksItem = new HubMenuItem(menuAction, trackHub.getDescriptionUrl());
         selectHubTracksItem.setToolTipText(trackHub.getLongLabel());

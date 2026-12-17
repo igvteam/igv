@@ -338,7 +338,7 @@ public class GenomeSelectionDialog extends org.igv.ui.IGVDialog {
             config = hub.getGenomeConfig(rec.getId());
             if (config != null) {
                 config = config.copy();   // the hub's config is cached for the session; do not edit it in place
-                config.setHubs(Arrays.asList(genomePath));
+                config.annotationHubs = Arrays.asList(genomePath);
             }
         }
 
@@ -349,7 +349,7 @@ public class GenomeSelectionDialog extends org.igv.ui.IGVDialog {
         config.setName(rec.getAttributeValue("common name"));
 
         // If config has a hub,  allow changing default annotation.
-        if (HubRegistry.getAnnotationHubUrl(config) != null) {
+        if (!HubRegistry.getAnnotationHubUrls(config).isEmpty()) {
             if (selectAnnotations) {
                 List<TrackConfig> selectedTracks = GenomeManager.selectAnnotationTracks(config, GenomeManager.SELECT_ANNOTATIONS_MESSAGE);
                 if (selectedTracks != null && selectedTracks.size() > 0) {

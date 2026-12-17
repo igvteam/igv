@@ -243,9 +243,9 @@ public class TrackHubLoader {
 
         File localFile;
         if (candidate.config() != null) {
-            // Assembly defined by the hub.  The hub becomes the genome's annotation hub (hubs[0]).
+            // Assembly defined by the hub.  The hub becomes the genome's annotation hub.
             GenomeConfig config = candidate.config();
-            config.setHubs(Arrays.asList(hub.getUrl()));
+            config.annotationHubs = Arrays.asList(hub.getUrl());
             config.selectAnnotationsOnLoad = true;
             localFile = GenomeDownloadUtils.saveLocalGenome(config);
         } else {
@@ -263,7 +263,7 @@ public class TrackHubLoader {
      * from.  Such a hub is listed with the genome's hubs and is not also a managed hub.
      */
     private static boolean isGenomeHub(Genome genome, Hub hub) {
-        return genome != null && HubRegistry.containsHub(genome.getTrackHubs().stream().map(Hub::getUrl).toList(), hub.getUrl());
+        return genome != null && HubRegistry.containsHub(genome.getTrackHubs().stream().map(HubDescriptor::getUrl).toList(), hub.getUrl());
     }
 
     /**
