@@ -130,6 +130,23 @@ public class HGVSTest extends AbstractHeadlessTest {
         assertEquals(2271443, HGVS.search("NM_004152.3:p.69", genome).getStart());
     }
 
+    /**
+     * UTR positions are counted along the exons.  The TP53 5' UTR is split by an intron between c.-29 and c.-28.
+     */
+    @Test
+    public void testUTR() throws Exception {
+
+        // First base of the 3' UTR
+        assertEquals("NM_000546.6:c.*1C>G", HGVS.createHGVSAnnotation(genome, "chr17", 7669607, (byte) 'G', (byte) 'C'));
+        assertEquals(7669607, HGVS.search("NM_000546.6:c.*1C>G", genome).getStart());
+
+        // Last base of exon 1, and the adjacent intron
+        assertEquals("NM_000546.6:c.-29C>G", HGVS.createHGVSAnnotation(genome, "chr17", 7687376, (byte) 'G', (byte) 'C'));
+        assertEquals(7687376, HGVS.search("NM_000546.6:c.-29C>G", genome).getStart());
+        assertEquals("NM_000546.6:c.-29+5C>G", HGVS.createHGVSAnnotation(genome, "chr17", 7687371, (byte) 'G', (byte) 'C'));
+        assertEquals(7687371, HGVS.search("NM_000546.6:c.-29+5C>G", genome).getStart());
+    }
+
     // Test case adapted from ClinVar entry
     @Test
     public void testClinvar() throws Exception {

@@ -202,13 +202,13 @@ public class HGVS {
                         int n1 = Integer.parseInt(utr5Matcher.group(1));
                         String n2Str = utr5Matcher.group(2);
                         Integer n2 = n2Str != null ? Integer.parseInt(n2Str) : null;
-                        int firstCodingGenomic = transcript.codingToGenomePosition(1);
-                        if (firstCodingGenomic > 0) {
-                            int g1 = transcript.getStrand() == Strand.POSITIVE ? (firstCodingGenomic - n1) : (firstCodingGenomic + n1);
-                            int g2 = g1;
-                            if (n2 != null) {
-                                g2 = transcript.getStrand() == Strand.POSITIVE ? (firstCodingGenomic - n2) : (firstCodingGenomic + n2);
-                            }
+                        TreeMap<Integer, Integer> gaps = getTranscriptGaps(genome, accession, transcript, "n");
+                        if (gaps == null) return null;
+                        int firstCoding = firstCodingBase(genome, accession, transcript, gaps);
+                        if (firstCoding != MISSING) {
+                            int g1 = utrToGenomicPosition(transcript, firstCoding - n1, gaps);
+                            int g2 = n2 != null ? utrToGenomicPosition(transcript, firstCoding - n2, gaps) : g1;
+                            if (g1 <= 0 || g2 <= 0) return null;
                             // Apply intronic offset (single value) to both ends if present
                             String offsetStr = utr5Matcher.group(3);
                             if (offsetStr != null) {
@@ -231,33 +231,25 @@ public class HGVS {
                         int n1 = Integer.parseInt(utr3Matcher.group(1));
                         String n2Str = utr3Matcher.group(2);
                         Integer n2 = n2Str != null ? Integer.parseInt(n2Str) : null;
-                        int codingLen = 0;
-                        if (transcript.getExons() != null) {
-                            for (var exon : transcript.getExons()) {
-                                codingLen += exon.getCodingLength();
+                        TreeMap<Integer, Integer> gaps = getTranscriptGaps(genome, accession, transcript, "n");
+                        if (gaps == null) return null;
+                        int lastCoding = lastCodingBase(transcript, gaps);
+                        if (lastCoding != MISSING) {
+                            int g1 = utrToGenomicPosition(transcript, lastCoding + n1, gaps);
+                            int g2 = n2 != null ? utrToGenomicPosition(transcript, lastCoding + n2, gaps) : g1;
+                            if (g1 <= 0 || g2 <= 0) return null;
+                            // Apply intronic offset (single value) to both ends if present
+                            String offsetStr = utr3Matcher.group(3);
+                            if (offsetStr != null) {
+                                int offset = Integer.parseInt(offsetStr);
+                                if (transcript.getStrand() == Strand.NEGATIVE) offset = -offset;
+                                g1 += offset;
+                                g2 += offset;
                             }
-                        }
-                        if (codingLen > 0) {
-                            int lastCodingGenomic = transcript.codingToGenomePosition(codingLen);
-                            if (lastCodingGenomic > 0) {
-                                int g1 = transcript.getStrand() == Strand.POSITIVE ? (lastCodingGenomic + n1) : (lastCodingGenomic - n1);
-                                int g2 = g1;
-                                if (n2 != null) {
-                                    g2 = transcript.getStrand() == Strand.POSITIVE ? (lastCodingGenomic + n2) : (lastCodingGenomic - n2);
-                                }
-                                // Apply intronic offset (single value) to both ends if present
-                                String offsetStr = utr3Matcher.group(3);
-                                if (offsetStr != null) {
-                                    int offset = Integer.parseInt(offsetStr);
-                                    if (transcript.getStrand() == Strand.NEGATIVE) offset = -offset;
-                                    g1 += offset;
-                                    g2 += offset;
-                                }
-                                int start = Math.min(g1, g2);
-                                int endInclusive = Math.max(g1, g2);
-                                int endExclusive = endInclusive + 1;
-                                return new SearchCommand.SearchResult(SearchCommand.ResultType.LOCUS, transcript.getChr(), start, endExclusive);
-                            }
+                            int start = Math.min(g1, g2);
+                            int endInclusive = Math.max(g1, g2);
+                            int endExclusive = endInclusive + 1;
+                            return new SearchCommand.SearchResult(SearchCommand.ResultType.LOCUS, transcript.getChr(), start, endExclusive);
                         }
                         return null;
                     }
@@ -469,6 +461,100 @@ public class HGVS {
         return position + missing;
     }
 
+    /**
+     * Return the 1-based transcript position of a genomic position, which must be in an exon.
+     *
+     * @param gaps transcript gaps for "n" notation
+     */
+    private static int genomicToTranscriptPosition(BasicFeature transcript, int position, TreeMap<Integer, Integer> gaps) {
+        boolean positive = transcript.getStrand() == Strand.POSITIVE;
+        int count = 0;
+        for (Exon exon : transcript.getExons()) {
+            count += Math.max(0, positive ?
+                    Math.min(exon.getEnd(), position + 1) - exon.getStart() :
+                    exon.getEnd() - Math.max(exon.getStart(), position));
+        }
+        return addGaps(count, gaps);
+    }
+
+    /**
+     * Return the transcript position of c.1, or MISSING if the transcript is not coding.
+     */
+    private static int firstCodingBase(Genome genome, String accession, BasicFeature transcript, TreeMap<Integer, Integer> gaps) {
+        int genomePosition = transcript.codingToGenomePosition(1);
+        if (genomePosition <= 0) return MISSING;
+        int position = genomicToTranscriptPosition(transcript, genomePosition, gaps);
+        if (gaps.containsKey(0)) {
+            // The start of the transcript is not aligned, this can include coding bases
+            TreeMap<Integer, Integer> codingGaps = getTranscriptGaps(genome, accession, transcript, "c");
+            if (codingGaps == null) return MISSING;
+            position -= codingGaps.getOrDefault(0, 0);
+        }
+        return position;
+    }
+
+    /**
+     * Return the transcript position of the last coding base, or MISSING if the transcript is not coding.
+     */
+    private static int lastCodingBase(BasicFeature transcript, TreeMap<Integer, Integer> gaps) {
+        int codingLen = 0;
+        if (transcript.getExons() != null) {
+            for (Exon exon : transcript.getExons()) {
+                codingLen += exon.getCodingLength();
+            }
+        }
+        int genomePosition = transcript.codingToGenomePosition(codingLen);
+        return genomePosition <= 0 ? MISSING : genomicToTranscriptPosition(transcript, genomePosition, gaps);
+    }
+
+    /**
+     * Convert a transcript position to a genomic position.  Positions beyond the ends of the transcript are
+     * counted along the genome.  Returns -1 if the position is missing from the genome.
+     */
+    private static int utrToGenomicPosition(BasicFeature transcript, int position, TreeMap<Integer, Integer> gaps) {
+        boolean positive = transcript.getStrand() == Strand.POSITIVE;
+        if (position < 1) {
+            return positive ? transcript.getStart() + position - 1 : transcript.getEnd() - position;
+        }
+        position = removeGaps(position, gaps);
+        if (position == MISSING) return -1;
+
+        int length = 0;
+        for (Exon exon : transcript.getExons()) {
+            length += exon.getEnd() - exon.getStart();
+        }
+        if (position > length) {
+            int distance = position - length;
+            return positive ? transcript.getEnd() + distance - 1 : transcript.getStart() - distance;
+        }
+        return transcriptPositionToGenomicPosition(transcript, position);
+    }
+
+    /**
+     * Return the coding (c.) position of an exon base, for example "123", "-45" (5' UTR), or "*6" (3' UTR).
+     * Returns null if it can not be determined.
+     */
+    private static String getCodingPosition(Genome genome, String accession, BasicFeature transcript, int position) {
+
+        for (Exon exon : transcript.getExons()) {
+            if (exon.getCodingLength() > 0 && position >= exon.getCdStart() && position < exon.getCdEnd()) {
+                TreeMap<Integer, Integer> gaps = getTranscriptGaps(genome, accession, transcript, "c");
+                return gaps == null ? null : String.valueOf(addGaps(transcript.genomeToCodingPosition(position) + 1, gaps));
+            }
+        }
+
+        TreeMap<Integer, Integer> gaps = getTranscriptGaps(genome, accession, transcript, "n");
+        if (gaps == null) return null;
+        int firstCoding = firstCodingBase(genome, accession, transcript, gaps);
+        int lastCoding = lastCodingBase(transcript, gaps);
+        if (firstCoding == MISSING || lastCoding == MISSING) return null;
+
+        int transcriptPosition = genomicToTranscriptPosition(transcript, position, gaps);
+        return transcriptPosition < firstCoding ?
+                "-" + (firstCoding - transcriptPosition) :
+                "*" + (transcriptPosition - lastCoding);
+    }
+
     private static BasicFeature getTranscript(Genome genome, String accession) {
 
         IGVFeature feature = genome.getManeTranscript(accession);
@@ -528,73 +614,38 @@ public class HGVS {
                     }
 
                     if (positionIsInExon) {
-                        // Try to convert to coding position
-                        int codingPosition = transcript.genomeToCodingPosition(position);
-
-                        if (codingPosition >= 0) {
-                            // Position is in a coding region, return c. notation (1-based)
-                            TreeMap<Integer, Integer> gaps = getTranscriptGaps(genome, transcriptName, transcript, "c");
-                            if (gaps != null) {
-                                positionString = transcriptName + ":c." + addGaps(codingPosition + 1, gaps);
-                            }
-                        } else {
-                            // Position is in an exon but not coding - check if in UTR
-                            int firstCodingPos = transcript.codingToGenomePosition(1);
-                            if (firstCodingPos > 0) {
-                                // Calculate total coding length
-                                int codingLen = 0;
-                                for (Exon exon : transcript.getExons()) {
-                                    codingLen += exon.getCodingLength();
-                                }
-                                int lastCodingPos = transcript.codingToGenomePosition(codingLen);
-
-                                boolean positive = transcript.getStrand() == Strand.POSITIVE;
-
-                                // Check if in 5' UTR
-                                if ((positive && position < firstCodingPos) || (!positive && position > firstCodingPos)) {
-                                    int distance = Math.abs(position - firstCodingPos);
-                                    positionString = transcriptName + ":c.-" + distance;
-                                }
-                                // Check if in 3' UTR
-                                else if ((positive && position >= lastCodingPos) || (!positive && position <= lastCodingPos)) {
-                                    int distance = Math.abs(position - lastCodingPos) + 1;
-                                    positionString = transcriptName + ":c.*" + distance;
-                                }
-                            }
+                        String codingPosition = getCodingPosition(genome, transcriptName, transcript, position);
+                        if (codingPosition != null) {
+                            positionString = transcriptName + ":c." + codingPosition;
                         }
                     } else {
                         // Position is intronic - find nearest exon boundary
-                        // For HGVS, we reference the last coding base in the nearest exon
+                        // For HGVS, we reference the nearest base in the nearest exon
                         int nearestExonEdge = -1;
-                        int nearestCodingPos = -1;
                         int minDistance = Integer.MAX_VALUE;
                         boolean positive = transcript.getStrand() == Strand.POSITIVE;
 
                         for (Exon exon : transcript.getExons()) {
-                            if (exon.getCodingLength() == 0) continue; // Skip non-coding exons
-
-                            // Check distance to the last coding base at the start side of the exon
+                            // Check distance to the base at the start side of the exon
                             // exon.getStart() is 0-based inclusive
                             int distToStart = Math.abs(position - exon.getStart());
                             if (distToStart > 0 && distToStart < minDistance) {
                                 minDistance = distToStart;
                                 nearestExonEdge = exon.getStart();
-                                // Get coding position of first base in this exon
-                                nearestCodingPos = transcript.genomeToCodingPosition(exon.getCdStart());
                             }
 
-                            // Check distance to the last coding base at the end side of the exon
+                            // Check distance to the base at the end side of the exon
                             // exon.getEnd() is 0-based exclusive, so last base is at getEnd()-1
                             int distToEnd = Math.abs(position - (exon.getEnd() - 1));
                             if (distToEnd > 0 && distToEnd < minDistance) {
                                 minDistance = distToEnd;
                                 nearestExonEdge = exon.getEnd() - 1;
-                                // Get coding position of last base in this exon
-                                nearestCodingPos = transcript.genomeToCodingPosition(exon.getCdEnd() - 1);
                             }
                         }
 
-                        if (nearestCodingPos >= 0) {
+                        String codingPosition = nearestExonEdge < 0 ? null :
+                                getCodingPosition(genome, transcriptName, transcript, nearestExonEdge);
+                        if (codingPosition != null) {
                             // Calculate offset: positive = downstream of exon, negative = upstream of exon
                             int offset = position - nearestExonEdge;
                             // For positive strand: + means to the right, - means to the left
@@ -604,10 +655,7 @@ public class HGVS {
                                 offset = -offset;
                             }
                             String sign = offset >= 0 ? "+" : "";
-                            TreeMap<Integer, Integer> gaps = getTranscriptGaps(genome, transcriptName, transcript, "c");
-                            if (gaps != null) {
-                                positionString = transcriptName + ":c." + addGaps(nearestCodingPos + 1, gaps) + sign + offset;
-                            }
+                            positionString = transcriptName + ":c." + codingPosition + sign + offset;
                         }
                     }
                 }
