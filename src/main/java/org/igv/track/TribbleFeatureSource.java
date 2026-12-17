@@ -433,7 +433,8 @@ abstract public class TribbleFeatureSource implements FeatureSource {
 
                 DataTile coverageData = dataCache.get(chr);
                 if (coverageData == null) {
-                    coverageData = computeCoverage(chr, startLocation, endLocation);
+                    // Cached by chromosome, so compute the entire chromosome
+                    coverageData = computeCoverage(chr, 0, getChrLength(chr));
                     dataCache.put(chr, coverageData);
                 }
                 return coverageData;
@@ -478,7 +479,7 @@ abstract public class TribbleFeatureSource implements FeatureSource {
                 if (features != null) {
                     for (Feature f : features) {
                         int startBin = f.getStart() / windowSize;
-                        int endBin = f.getEnd() / windowSize;
+                        int endBin = Math.min(nBins, f.getEnd() / windowSize);
                         for (int i = startBin; i < endBin; i++) {
                             values[i] = values[i] + 1;
                             dataMax = Math.max(dataMax, values[i]);

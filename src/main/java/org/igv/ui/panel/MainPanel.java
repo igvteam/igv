@@ -778,8 +778,7 @@ public class MainPanel extends JPanel implements Paintable, DropTargetListener {
 
         Runnable runnable = () -> {
             sp.setViewportView(trackPanel);
-            long trackOrder = track.getOrder();
-            if (trackOrder == 0) {
+            if (!track.hasOrder()) {
                 track.setOrder(getTrackPanels().size());
             }
             ScrollableTrackContainer container = legacyLayout ?

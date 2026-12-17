@@ -101,6 +101,9 @@ public class CNFreqTrack extends AbstractTrack {
 
         List<LocusScore> ampScores = data.getAmpCounts(chr);
         List<LocusScore> delScores = data.getDelCounts(chr);
+        if (ampScores == null) {
+            return null;   // No data for this chromosome
+        }
         StringBuffer buf = new StringBuffer();
         int startIdx = Math.max(0, FeatureUtils.getIndexBefore(position, ampScores));
         for (int i = startIdx; i < ampScores.size(); i++) {

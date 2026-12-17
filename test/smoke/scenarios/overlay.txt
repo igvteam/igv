@@ -1,0 +1,14 @@
+# layouts: both
+genome hg18
+load ${IGV}/test/data/wig/toCombine_a.bedgraph name=A
+load ${IGV}/test/data/wig/toCombine_b.bedgraph name=B
+goto chr1:1-200
+snapshot separate.png
+overlay AB A B
+snapshot overlay.png
+saveSession ${OUT}/overlay.json
+new
+load ${OUT}/overlay.json
+snapshot overlay_restored.png
+separate AB
+snapshot separated.png

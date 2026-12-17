@@ -1,0 +1,14 @@
+genome hg38
+load ${DATA}/bam/basemods/6ma/HG002_chr11_119076212_119102218.bam
+goto chr11:119085000-119090000
+snapshot load.png
+group STRAND
+colorBy BASE_MODIFICATION
+snapshot grouping_kept.png
+colorBy BASE_MODIFICATION_2COLOR
+snapshot two_color.png
+load ${IGV}/test/data/bam/fiberseq/NAPA.bam
+goto NAPA
+snapshot fiberseq.png
+colorBy MOLECULAR_ANNOTATION
+snapshot molecular_annotation.png

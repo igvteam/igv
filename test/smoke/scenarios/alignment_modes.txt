@@ -1,0 +1,22 @@
+# layouts: both
+genome hg38
+load ${DATA}/bam/inversion/NA19240_highcov_session1.bam
+goto chr21:26000000-26004000
+snapshot load.png
+viewaspairs true
+snapshot pairs.png
+viewaspairs false
+collapse
+snapshot collapse.png
+saveSession ${OUT}/collapse.json
+new
+load ${OUT}/collapse.json
+snapshot collapse_restored.png
+squish
+snapshot squish.png
+expand
+snapshot expand.png
+addframes chr21:26010000-26011000 chr21:26020000-26021000
+snapshot frames.png
+goto all
+snapshot whole_genome.png

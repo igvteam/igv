@@ -1,0 +1,9 @@
+genome hg19
+load ${DATA}/hic/test_chr22.hic
+goto chr22:20000000-40000000
+snapshot hic.png
+load ${IGV}/test/data/gwas/smallp.gwas
+load ${DATA}/maf/TCGA.BRCA.mutect.somatic.maf.gz
+load ${IGV}/test/data/figwig/mixed.fw
+goto all
+snapshot whole_genome.png
