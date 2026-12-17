@@ -1,0 +1,11 @@
+# The missing allele frequency in one of these files is logged as an error
+# expect-errors
+genome hg19
+load ${IGV}/test/data/vcf/allele_frequency_sites.vcf
+load ${IGV}/test/data/vcf/allele_frequency_genotypes.vcf
+load ${IGV}/test/data/vcf/multi_allele_freqs.vcf
+load ${IGV}/test/data/vcf/format_colors.vcf
+goto chr1:1-1000
+snapshot sites.png
+goto all
+snapshot whole_genome.png

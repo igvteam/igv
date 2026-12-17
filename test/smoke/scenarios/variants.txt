@@ -1,0 +1,17 @@
+# layouts: both
+genome hg19
+load ${DATA}/vcf/sampleinfo/genotypes.vcf
+goto chr22:36647140-36665538
+snapshot genotypes.png
+collapse
+snapshot collapse.png
+squish
+snapshot squish.png
+goto chr22
+snapshot chromosome.png
+goto all
+snapshot whole_genome.png
+saveSession ${OUT}/variants.json
+new
+load ${OUT}/variants.json
+snapshot whole_genome_restored.png

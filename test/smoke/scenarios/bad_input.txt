@@ -1,0 +1,11 @@
+# IGV should carry on after each of these.  A missing file or url is left out, batch mode stops at a dialog.
+# expect-errors
+# copy: ${IGV}/test/data/fasta/dup_contigs.fas
+genome hg19
+load ${IGV}/test/data/gwas/badp_text.gwas
+load ${IGV}/README.md
+goto nosuchgene_xyz
+genome nosuchgenome
+genome ${OUT}/dup_contigs.fas
+goto egfr
+snapshot still_alive.png

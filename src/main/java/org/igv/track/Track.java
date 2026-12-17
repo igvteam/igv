@@ -58,6 +58,14 @@ public interface Track {
     }
 
     /**
+     * Return true if the track has been given an order.  An order of 0 is the default, but is also a valid
+     * position when read from a session.
+     */
+    default boolean hasOrder() {
+        return getOrder() != 0;
+    }
+
+    /**
      * Set the order of the track relative to other tracks.
      *
      * @param order the order value

@@ -1,0 +1,34 @@
+genome hg38
+load ${DATA}/bam/inversion/NA19240_highcov_session1.bam
+goto chr21:26000000-26004000
+snapshot load.png
+sort start chr21:26001844
+snapshot sort_start.png
+sort strand chr21:26001844
+snapshot sort_strand.png
+sort base chr21:26001844
+snapshot sort_base.png
+sort quality chr21:26001844
+snapshot sort_quality.png
+sort sample chr21:26001844
+snapshot sort_sample.png
+sort readGroup chr21:26001844
+snapshot sort_readGroup.png
+sort insertSize chr21:26001844
+snapshot sort_insertSize.png
+sort firstOfPairStrand chr21:26001844
+snapshot sort_firstOfPairStrand.png
+sort mateChr chr21:26001844
+snapshot sort_mateChr.png
+sort readOrder chr21:26001844
+snapshot sort_readOrder.png
+sort readname chr21:26001844
+snapshot sort_readname.png
+sort alignedReadLength chr21:26001844
+snapshot sort_alignedReadLength.png
+sort readLength chr21:26001844
+snapshot sort_readLength.png
+sort clippedLength chr21:26001844
+snapshot sort_clippedLength.png
+sort clippedLength chr21:26001844 reverse
+snapshot sort_clippedLength_reverse.png

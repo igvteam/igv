@@ -115,6 +115,7 @@ public abstract class AbstractTrack implements Track {
     private String trackLine = null;
 
     private long order = 0;
+    private boolean orderRestored = false;   // True if the order was read from a session, in which case 0 is valid
 
     private boolean genomeAnnotation = false;
 
@@ -131,6 +132,11 @@ public abstract class AbstractTrack implements Track {
     @Override
     public long getOrder() {
         return order;
+    }
+
+    @Override
+    public boolean hasOrder() {
+        return order != 0 || orderRestored;
     }
 
     @Override
@@ -1499,6 +1505,7 @@ public abstract class AbstractTrack implements Track {
 
         if (jsonObject.has("order")) {
             this.order = jsonObject.getLong("order");
+            this.orderRestored = true;
         }
 
         if (jsonObject.has("name")) {

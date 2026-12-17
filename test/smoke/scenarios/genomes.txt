@@ -1,0 +1,17 @@
+# Genomes loaded from files, including fasta files with no index
+# copy: ${IGV}/test/data/fasta/ecoli_out.padded.fasta
+# copy: ${DATA}/bam/basemods/modbase-validation_2024.10/all_5mers.fa
+genome ${OUT}/ecoli_out.padded.fasta
+snapshot fasta.png
+saveSession ${OUT}/fasta.json
+new
+load ${OUT}/fasta.json
+snapshot fasta_restored.png
+genome ${OUT}/all_5mers.fa
+snapshot contigs.png
+goto 5mers_rand_ref_adapter_02
+snapshot contig.png
+genome ${IGV}/test/data/gbk/pten_test.gbk
+snapshot genbank.png
+genome ${IGV}/test/data/twobit/GCF_000002655.1.2bit
+snapshot twobit.png
