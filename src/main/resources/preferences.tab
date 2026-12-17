@@ -1,6 +1,6 @@
 #General
 SESSION.RELATIVE_PATH	Use relative paths when writing sessions	boolean	FALSE
-IGV.track.show.attribute.views	Show attribute panel	boolean	FALSE
+IGV.track.show.attribute.views	Show attribute panel	boolean	TRUE
 SHOW_REGION_BARS	Show region-of-interest boundaries	boolean	FALSE
 SAM.SHOW_INSERTION_MARKERS	Show insertion markers	boolean	TRUE
 ENABLE_GOOGLE_MENU	Enable Google access	boolean	FALSE	Enable loading from Google apis.
@@ -198,7 +198,7 @@ SAM.SHOW_JUNCTION_TRACK	Show junction track	boolean	TRUE
 SAM.MAX_VISIBLE_RANGE	Visibility range threshold (kb)	float	300	Range at which alignments become visibile
 
 ##Splice Junction Track
-SAM.SHOW_JUNCTION_FLANKINGREGIONS	Show flanking regions	boolean	TRUE
+SAM.SHOW_JUNCTION_FLANKINGREGIONS	Show flanking regions	boolean	FALSE
 SAM.JUNCTION_MIN_FLANKING_WIDTH	Minimum flanking width	integer	0
 SAM.JUNCTION_MIN_COVERAGE	Minimum junction coverage	integer	1
 
