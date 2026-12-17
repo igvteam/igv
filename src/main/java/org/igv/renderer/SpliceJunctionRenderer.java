@@ -294,6 +294,7 @@
      }
 
      public void setMaxDepth(int maxDepth) {
-         this.maxDepth = maxDepth;
+         // Depths are divided by maxDepth, and a data range maximum < 1 is truncated to 0
+         this.maxDepth = Math.max(1, maxDepth);
      }
  }
