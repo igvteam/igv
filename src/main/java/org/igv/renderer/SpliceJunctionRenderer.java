@@ -77,7 +77,7 @@
                  double end = origin + locScale * trackRectangle.width;
 
                  Feature selectedFeature = ((FeatureTrack) track).getSelectedFeature();
-                 boolean shouldShowFlankingRegions = PreferencesManager.getPreferences().getAsBoolean(Constants.SAM_SHOW_JUNCTION_FLANKINGREGIONS);
+                 boolean shouldShowFlankingRegions = PreferencesManager.getPreferences(Constants.RNA).getAsBoolean(Constants.SAM_SHOW_JUNCTION_FLANKINGREGIONS);
 
                  for (IGVFeature feature : featureList) {
                      SpliceJunctionFeature junctionFeature = (SpliceJunctionFeature) feature;
