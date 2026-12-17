@@ -69,8 +69,8 @@ public class GenomeConfig implements Cloneable {
     private List<TrackConfig> tracks;
     private List<String> hubs;
 
-    // Url of the hub the genome's default annotation tracks are selected from
-    public String annotationHub;
+    // Urls of the hubs the genome's default annotation tracks are selected from, in priority order
+    public List<String> annotationHubs;
 
     // The properties below support the legacy ".genome", which directly loads resources from a zip archive, as well
     // as ".gbk" files.
@@ -131,9 +131,11 @@ public class GenomeConfig implements Cloneable {
 
         config.wholeGenomeView = jsonObj.optBoolean("wholeGenomeView", true);
         config.selectAnnotationsOnLoad = jsonObj.optBoolean("selectAnnotationsOnLoad", false);
-        config.annotationHub = jsonObj.optString("annotationHub", null);
-        if (config.annotationHub != null && config.annotationHub.isBlank()) {
-            config.annotationHub = null;
+        config.annotationHubs = new ArrayList<>();
+        if (jsonObj.has("annotationHubs")) {
+            for (int i = 0; i < jsonObj.getJSONArray("annotationHubs").length(); i++) {
+                config.annotationHubs.add(jsonObj.getJSONArray("annotationHubs").getString(i));
+            }
         }
 
         config.hubs = new ArrayList<>();
@@ -191,7 +193,7 @@ public class GenomeConfig implements Cloneable {
         jsonObj.put("wholeGenomeView", wholeGenomeView);
         if (selectAnnotationsOnLoad) jsonObj.put("selectAnnotationsOnLoad", true);
 
-        if (annotationHub != null) jsonObj.put("annotationHub", annotationHub);
+        if (annotationHubs != null && !annotationHubs.isEmpty()) jsonObj.put("annotationHubs", annotationHubs);
         if (hubs != null && !hubs.isEmpty()) jsonObj.put("hubs", hubs);
 
         if (tracks != null && !tracks.isEmpty()) {

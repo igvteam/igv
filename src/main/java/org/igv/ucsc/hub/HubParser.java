@@ -3,6 +3,7 @@ package org.igv.ucsc.hub;
 import org.igv.Globals;
 import org.igv.logging.LogManager;
 import org.igv.logging.Logger;
+import org.igv.ui.util.MessageUtils;
 import org.igv.util.FileUtils;
 import org.igv.util.ParsingUtils;
 
@@ -30,8 +31,12 @@ public class HubParser {
      */
     private static final long HUB_LOAD_BUDGET_SECONDS = 20;
 
-    // Accessed from the hub loading threads started in loadHubs(), as well as the calling thread.
+    // Accessed from the hub loading threads started in loadAll(), as well as the calling thread.
     private static final Map<String, Hub> hubCache = new ConcurrentHashMap<>();
+    private static final Map<String, HubDescriptor> descriptorCache = new ConcurrentHashMap<>();
+
+    // Annotation hubs the user has been warned about, so that loading a genome does not repeat the warning
+    public static final Set<String> warnedUrls = ConcurrentHashMap.newKeySet();
 
     public static Hub loadHub(String url) throws IOException {
 
@@ -45,15 +50,7 @@ public class HubParser {
 
         // Load stanzas from the hub.txt file, which might be all stanzas if 'useOneFile' is on
         List<Stanza> stanzas = HubParser.loadStanzas(url);
-
-        // Validation checks
-        if (stanzas.size() < 1) {
-            throw new RuntimeException("Expected at least 1 stanza");
-        }
-        if (!"hub".equals(stanzas.get(0).type)) {
-            throw new RuntimeException("Unexpected hub.txt file -- does the first line start with 'hub'?");
-        }
-        Stanza hubStanza = stanzas.get(0);
+        Stanza hubStanza = getHubStanza(stanzas);
         List<Stanza> trackStanzas = null;
         List<Stanza> groupStanzas = null;
         List<Stanza> genomeStanzas = null;
@@ -90,33 +87,100 @@ public class HubParser {
         return hub;
     }
 
-    /**
-     * The result of loading a list of hubs -- those that loaded, and the urls of those that did not.  The failures
-     * are reported so that the caller can make them visible;  a hub that quietly disappears from the menu looks
-     * like a bug in IGV.
-     */
-    public record HubLoadResult(List<Hub> hubs, List<String> failedUrls) {
+    private static Stanza getHubStanza(List<Stanza> stanzas) {
+        if (stanzas.size() < 1) {
+            throw new RuntimeException("Expected at least 1 stanza");
+        }
+        if (!"hub".equals(stanzas.get(0).type)) {
+            throw new RuntimeException("Unexpected hub.txt file -- does the first line start with 'hub'?");
+        }
+        return stanzas.get(0);
     }
 
     /**
-     * Load track hubs in parallel, subject to an overall time budget (HUB_LOAD_BUDGET_SECONDS, shared by all of the
-     * genome's hubs) so that a slow or non-responsive hub server cannot block genome loading.  Hubs that fail to
-     * load, or that do not load within the budget, are reported as failures -- the url and reason are logged in
-     * both cases.
-     * <p>
-     * A hub that exceeds the budget is not abandoned, it is left to finish on its daemon thread and enters the hub
-     * cache, so it will be available the next time the genome is loaded.
-     *
-     * @param hubUrls
-     * @return the hubs that loaded, in the order given by hubUrls, and the urls of those that did not
+     * Load the descriptor of a hub, as needed for the menus.  Only the first stanza of the hub.txt file is read, the
+     * file can be very large if it is a "useOneFile" hub.  The genomes of the hub are not known from this stanza, so the
+     * descriptor does not list them.
      */
-    public static HubLoadResult loadHubs(List<String> hubUrls) {
+    static HubDescriptor loadDescriptor(String url) throws IOException {
+        Hub hub = hubCache.get(url);
+        if (hub != null) {
+            return hub.getDescriptor();
+        }
+        HubDescriptor descriptor = descriptorCache.get(url);
+        if (descriptor == null) {
+            Stanza hubStanza = getHubStanza(loadStanzas(url, true));
+            descriptor = new HubDescriptor(url,
+                    hubStanza.getProperty("shortLabel"),
+                    hubStanza.getProperty("longLabel"),
+                    "",
+                    hubStanza.getProperty("descriptionUrl"));
+            descriptorCache.put(url, descriptor);
+        }
+        return descriptor;
+    }
+
+    /**
+     * The result of loading a list of hubs, or their descriptors -- those that loaded, and the urls of those that did
+     * not.  The failures are reported so that the caller can make them visible;  a hub that quietly disappears from the
+     * menu looks like a bug in IGV.
+     */
+    public record HubLoadResult<T>(List<T> hubs, List<String> failedUrls) {
+    }
+
+    private interface HubLoader<T> {
+        T load(String url) throws IOException;
+    }
+
+    /**
+     * Load the descriptors of a genome's hubs, subject to an overall time budget (HUB_LOAD_BUDGET_SECONDS, shared by all
+     * of the genome's hubs) so that a slow or non-responsive hub server cannot block genome loading.  The hubs
+     * themselves are loaded when they are first used.
+     *
+     * @return the descriptors that loaded, in the order given by hubUrls, and the urls of those that did not
+     */
+    public static HubLoadResult<HubDescriptor> loadDescriptors(List<String> hubUrls) {
+        return loadAll(hubUrls, HubParser::loadDescriptor, HUB_LOAD_BUDGET_SECONDS);
+    }
+
+    /**
+     * Load the annotation hubs of a genome, including their tracks, and merge them into one.  Hubs that fail to load are
+     * skipped, and the user warned.  There is no time budget, as the user has asked for the tracks and is waiting for
+     * them.
+     *
+     * @param hubUrls  hub urls in priority order
+     * @param genomeId UCSC id of the genome
+     * @throws IOException if none of the hubs can be loaded
+     */
+    public static MergedHub loadAnnotationHubs(List<String> hubUrls, String genomeId) throws IOException {
+        HubLoadResult<Hub> result = loadAll(hubUrls, url -> {
+            Hub hub = loadHub(url);
+            // A trackDb that cannot be fetched is an unavailable hub, not an empty one
+            hub.ensureTrackDbLoaded(genomeId);
+            return hub;
+        }, Long.MAX_VALUE);
+        if (result.hubs().isEmpty()) {
+            throw new IOException("Could not load " + String.join(", ", hubUrls));
+        }
+        showFailedHubsWarning(result.failedUrls());
+        return new MergedHub(result.hubs());
+    }
+
+    /**
+     * Load hubs, or their descriptors, in parallel.  Those that fail to load, or that do not load within the budget, are
+     * reported as failures -- the url and reason are logged in both cases.
+     * <p>
+     * A load that exceeds the budget is not abandoned, it is left to finish on its daemon thread and its result is
+     * cached, so it will be available the next time it is needed.
+     */
+    private static <T> HubLoadResult<T> loadAll(List<String> hubUrls, HubLoader<T> loader, long budgetSeconds) {
 
         if (hubUrls == null || hubUrls.isEmpty()) {
-            return new HubLoadResult(Collections.emptyList(), Collections.emptyList());
+            return new HubLoadResult<>(Collections.emptyList(), Collections.emptyList());
         }
 
-        final long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(HUB_LOAD_BUDGET_SECONDS);
+        final long start = System.nanoTime();
+        final long budget = TimeUnit.SECONDS.toNanos(budgetSeconds);
 
         ExecutorService executor = Executors.newFixedThreadPool(hubUrls.size(), runnable -> {
             Thread thread = new Thread(runnable, "hub-loader");
@@ -125,28 +189,26 @@ public class HubParser {
         });
 
         try {
-            List<Future<Hub>> futures = hubUrls.stream()
+            List<Future<T>> futures = hubUrls.stream()
                     .map(url -> executor.submit(() -> {
-                        Hub hub = loadHub(url);
-                        if (System.nanoTime() > deadline) {
-                            log.warn("Track hub loaded after the " + HUB_LOAD_BUDGET_SECONDS + " second budget: " + url +
+                        T hub = loader.load(url);
+                        if (System.nanoTime() - start > budget) {
+                            log.warn("Track hub loaded after the " + budgetSeconds + " second budget: " + url +
                                     ".  It will be available the next time this genome is loaded.");
                         }
                         return hub;
                     }))
                     .collect(Collectors.toList());
 
-            List<Hub> hubs = new ArrayList<>(futures.size());
+            List<T> hubs = new ArrayList<>(futures.size());
             List<String> failedUrls = new ArrayList<>();
             for (int i = 0; i < futures.size(); i++) {
                 String url = hubUrls.get(i);
                 try {
                     // The timeout is a budget shared by all hubs, so the total wait is bounded regardless of their number
-                    Hub hub = futures.get(i).get(Math.max(0, deadline - System.nanoTime()), TimeUnit.NANOSECONDS);
-                    hub.setOrder(i + 1);
-                    hubs.add(hub);
+                    hubs.add(futures.get(i).get(Math.max(0, budget - (System.nanoTime() - start)), TimeUnit.NANOSECONDS));
                 } catch (TimeoutException e) {
-                    log.error("Track hub not loaded within the " + HUB_LOAD_BUDGET_SECONDS +
+                    log.error("Track hub not loaded within the " + budgetSeconds +
                             " second budget for this genome's hubs: " + url);
                     failedUrls.add(url);
                 } catch (ExecutionException e) {
@@ -159,7 +221,7 @@ public class HubParser {
                     break;
                 }
             }
-            return new HubLoadResult(hubs, failedUrls);
+            return new HubLoadResult<>(hubs, failedUrls);
 
         } finally {
             // Does not interrupt hubs still loading;  they complete on their daemon threads and populate the cache.
@@ -167,7 +229,27 @@ public class HubParser {
         }
     }
 
+    /**
+     * Warn the user that annotation hubs could not be loaded.  Does nothing if the list is empty.  The reasons are
+     * logged where the hubs are loaded.
+     */
+    public static void showFailedHubsWarning(List<String> failedUrls) {
+        if (!failedUrls.isEmpty()) {
+            warnedUrls.addAll(failedUrls);
+            MessageUtils.showMessage("Error loading annotation hubs.  Tracks from the following hubs are not available:<br><br>" +
+                    String.join("<br>", failedUrls));
+        }
+    }
+
     static List<Stanza> loadStanzas(String url) throws IOException {
+        return loadStanzas(url, false);
+    }
+
+    /**
+     * @param url
+     * @param firstOnly if true stop reading at the end of the first stanza
+     */
+    private static List<Stanza> loadStanzas(String url, boolean firstOnly) throws IOException {
 
         int idx = url.lastIndexOf("/");
         String baseURL = url.substring(0, idx + 1);
@@ -205,6 +287,9 @@ public class HubParser {
                 int i = line.indexOf(" ", indent);
                 if (i < 0) {
                     // Break - start a new node
+                    if (firstOnly && !nodes.isEmpty()) {
+                        break;
+                    }
                     startNewNode = true;
                 } else {
                     String key = line.substring(indent, i);

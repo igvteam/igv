@@ -375,13 +375,15 @@ public class GenomeManager {
     /**
      * Update the annotation tracks for the current genome.  This will prompt the user to select tracks from the
      * genomes default hub.  The selected tracks will be saved in the genome config file, and loaded.  Deselected
-     * tracks will be removed.
+     * tracks will be removed.  Long running, the hubs are loaded if they have not been already;  do not call on the
+     * event thread.
      *
      * @throws IOException
      */
     public void updateAnnotations() throws IOException {
-        if (currentGenome != null) {
-            GenomeConfig config = currentGenome.getConfig();
+        final Genome genome = currentGenome;
+        if (genome != null) {
+            GenomeConfig config = genome.getConfig();
 
             if (config != null) {
 
@@ -392,6 +394,11 @@ public class GenomeManager {
                 String message = "Select default annotations for " + config.getName();
                 List<TrackConfig> selectedConfigs = selectAnnotationTracks(config, message);
                 if (selectedConfigs == null) {
+                    return;
+                }
+                if (genome != currentGenome) {
+                    // Possible while the hubs are loading
+                    MessageUtils.showMessage("Annotations for " + config.getName() + " were not updated because the genome was changed.");
                     return;
                 }
 
@@ -414,7 +421,7 @@ public class GenomeManager {
                     locator.setGenomeAnnotation(true);
                     annotationResources.add(locator);
                 }
-                currentGenome.setAnnotationResources(annotationResources);
+                genome.setAnnotationResources(annotationResources);
 
                 Set<String> selectedTrackPaths = selectedConfigs.stream().map(t -> t.url).collect(Collectors.toSet());
 
@@ -452,7 +459,7 @@ public class GenomeManager {
     }
 
     /**
-     * Prompt the user to select annotation tracks from the genome's default hub.
+     * Prompt the user to select annotation tracks from the genome's annotation hubs.
      *
      * @param config
      * @return
@@ -461,19 +468,17 @@ public class GenomeManager {
 
     public static List<TrackConfig> selectAnnotationTracks(GenomeConfig config, String message) throws IOException {
 
-        String annotationHub = HubRegistry.getAnnotationHubUrl(config);
-        if (annotationHub == null) {
+        List<String> annotationHubs = HubRegistry.getAnnotationHubUrls(config);
+        if (annotationHubs.isEmpty()) {
             throw new IOException("No annotation hub is defined for " + config.getName());
         }
-        Hub hub = HubParser.loadHub(annotationHub);
+        // Throws an exception if no hub is available, rather than offering an empty chooser
+        Hub hub = HubParser.loadAnnotationHubs(annotationHubs, config.getUcscID());
 
         Set<String> currentSelections = config.getTrackConfigs() == null ? Collections.emptySet() :
                 config.getTrackConfigs().stream()
                         .map(trackConfig -> trackConfig.url)
                         .collect(Collectors.toSet());
-        // A trackDb that cannot be fetched is an unavailable hub, not an empty one; fail here rather than offer an
-        // empty chooser.
-        hub.ensureTrackDbLoaded(config.getUcscID());
 
         try {
             final TrackSelectionDialog[] holder = new TrackSelectionDialog[1];
@@ -486,11 +491,22 @@ public class GenomeManager {
             if (dlg.isCanceled()) {
                 return null;
             } else {
-                return dlg.getSelectedConfigs();
+                List<TrackConfig> selectedConfigs = dlg.getSelectedConfigs();
+                if (hub.getHubs().size() < annotationHubs.size() && config.getTrackConfigs() != null) {
+                    // Some hubs failed to load.  Keep current annotations that were not offered, the user did not
+                    // deselect them.
+                    Set<String> offered = new HashSet<>();
+                    hub.getGroupedTrackConfigurations(config.getUcscID()).forEach(group ->
+                            group.findTracks(t -> true).forEach(t -> offered.add(t.url)));
+                    config.getTrackConfigs().stream()
+                            .filter(t -> !offered.contains(t.url) && !Boolean.TRUE.equals(t.hidden))
+                            .forEach(selectedConfigs::add);
+                }
+                return selectedConfigs;
             }
         } catch (Exception e) {
             log.error("Error opening or using TrackHubSelectionDialog: " + e.getMessage(), e);
-            MessageUtils.showMessage("Error selecting annotation tracks from " + annotationHub + ": " + e.getMessage());
+            MessageUtils.showMessage("Error selecting annotation tracks from " + String.join(", ", annotationHubs) + ": " + e.getMessage());
             return null;
         }
     }

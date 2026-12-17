@@ -29,8 +29,10 @@ import org.igv.track.TribbleFeatureSource;
 import org.igv.ucsc.bb.BBFeatureSource;
 import org.igv.ucsc.bb.BBFile;
 import org.igv.ucsc.hub.Hub;
+import org.igv.ucsc.hub.HubDescriptor;
 import org.igv.ucsc.hub.HubParser;
 import org.igv.ucsc.hub.HubRegistry;
+import org.igv.ucsc.hub.MergedHub;
 import org.igv.ucsc.twobit.TwoBitSequence;
 import org.igv.util.FileUtils;
 import org.igv.util.HttpUtils;
@@ -73,7 +75,8 @@ public class Genome {
     private final Map<String, Chromosome> chromosomeMap;
     private final Map<String, Long> cumulativeOffsets = new HashMap<>();
     private final Sequence sequence;
-    private final List<Hub> trackHubs;
+    private final List<HubDescriptor> trackHubs;
+    private final List<HubDescriptor> annotationHubs = new ArrayList<>();   // The trackHubs that are annotation hubs
 
     // Urls of hubs declared by the genome that could not be loaded.  Tracked so they can be reported in the UI.
     private final List<String> failedTrackHubs = new ArrayList<>();
@@ -94,7 +97,7 @@ public class Genome {
     private String homeChromosome;
     private String defaultPos;
     private String nameSet;
-    private Hub genomeHub;
+    private MergedHub annotationHub;    // Loaded on demand
     private GenomeConfig config;
     private FeatureDB featureDB;
     private BBFeatureSource maneFeatureSource;
@@ -251,22 +254,18 @@ public class Genome {
             // TODO -- no place to go
         }
 
-        // The genome's hubs are its annotation hub, those listed for it in the genome hub table, and any others its
+        // The genome's hubs are its annotation hubs, those listed for it in the genome hub table, and any others its
         // definition declares.
         HubRegistry.loadGenomeHubTable(config.id);
         List<String> hubUrls = HubRegistry.getHubUrls(config);
         if (!hubUrls.isEmpty()) {
-            HubParser.HubLoadResult hubLoadResult = HubParser.loadHubs(hubUrls);
+            // Only the descriptors, for the menus.  Hubs can be very large, they are loaded when first used.
+            HubParser.HubLoadResult<HubDescriptor> hubLoadResult = HubParser.loadDescriptors(hubUrls);
             trackHubs.addAll(hubLoadResult.hubs());
             failedTrackHubs.addAll(hubLoadResult.failedUrls());
-            // The "genomeHub" is the annotation hub, if it loaded
-            String annotationHubUrl = HubRegistry.getAnnotationHubUrl(config);
-            for (Hub hub : trackHubs) {
-                if (hub.getUrl().equals(annotationHubUrl)) {
-                    genomeHub = hub;
-                    break;
-                }
-            }
+            List<String> annotationHubUrls = HubRegistry.getAnnotationHubUrls(config);
+            trackHubs.stream().filter(hub -> annotationHubUrls.contains(hub.getUrl())).forEach(annotationHubs::add);
+            HubParser.showFailedHubsWarning(failedTrackHubs.stream().filter(annotationHubUrls::contains).filter(HubParser.warnedUrls::add).toList());
         }
 
         addTracks(config);
@@ -835,8 +834,18 @@ public class Genome {
 
     }
 
-    public Collection<Hub> getTrackHubs() {
+    /**
+     * @return descriptors of the genome's hubs, including its annotation hubs, except those that could not be loaded
+     */
+    public Collection<HubDescriptor> getTrackHubs() {
         return trackHubs;
+    }
+
+    /**
+     * @return descriptors of the genome's annotation hubs, in priority order, except those that could not be loaded
+     */
+    public List<HubDescriptor> getAnnotationHubs() {
+        return annotationHubs;
     }
 
     /**
@@ -850,8 +859,20 @@ public class Genome {
         return config;
     }
 
-    public Hub getGenomeHub() {
-        return genomeHub;
+    /**
+     * Return the genome's annotation hubs merged into one, loading them if needed.  Long running, do not call on the
+     * event thread.  If any of the hubs fail to load the result is not kept, so they are tried again the next time.
+     */
+    public synchronized Hub loadAnnotationHub() throws IOException {
+        if (annotationHub != null) {
+            return annotationHub;
+        }
+        List<String> hubUrls = HubRegistry.getAnnotationHubUrls(config);
+        MergedHub hub = HubParser.loadAnnotationHubs(hubUrls, getUCSCId());
+        if (hub.getHubs().size() == hubUrls.size()) {
+            annotationHub = hub;
+        }
+        return hub;
     }
 
     public FeatureDB getFeatureDB() {

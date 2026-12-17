@@ -17,6 +17,7 @@ import org.igv.util.ResourceLocator;
 import javax.swing.*;
 import java.awt.event.ActionEvent;
 import java.util.*;
+import java.util.concurrent.Callable;
 import java.util.stream.Collectors;
 
 /**
@@ -29,11 +30,13 @@ public class SelectHubTracksAction extends MenuAction {
     static Logger log = LogManager.getLogger(SelectHubTracksAction.class);
 
     private HubDescriptor hubDescriptor;
+    private Callable<Hub> hubLoader;
     String genomeId;
 
-    public SelectHubTracksAction(String label, HubDescriptor hubDescriptor, String id) {
+    public SelectHubTracksAction(String label, HubDescriptor hubDescriptor, Callable<Hub> hubLoader, String id) {
         super(label, null);
         this.hubDescriptor = hubDescriptor;
+        this.hubLoader = hubLoader;
         this.genomeId = id;
     }
 
@@ -47,7 +50,12 @@ public class SelectHubTracksAction extends MenuAction {
             @Override
             protected Object doInBackground() throws Exception {
                 try {
-                    Hub hub = HubParser.loadHub(hubDescriptor.getUrl());
+                    Hub hub = hubLoader.call();
+                    Genome genome = GenomeManager.getInstance().getCurrentGenome();
+                    if (genome == null || !genomeId.equals(genome.getUCSCId())) {
+                        log.info("Genome changed while loading hub " + hubDescriptor.getUrl());
+                        return null;
+                    }
                     if(hub.getSupportedTrackCount(genomeId) > 0) {
                         selectAndLoadTracks(hub, genomeId);
                     } else {

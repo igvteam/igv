@@ -125,27 +125,29 @@ public class HubRegistry {
     }
 
     /**
-     * Return the url of a genome's annotation hub, the hub its default annotation tracks are selected from, or null
-     * if it has none.  This is the "annotationHub" of its definition.  A definition without one, such as a genome
-     * created from a hub, follows the older convention that the first hub it declares is the annotation hub.
+     * Return the urls of a genome's annotation hubs, the hubs its default annotation tracks are selected from, in
+     * priority order, or an empty list if it has none.  These are the "annotationHubs" of its definition.  For
+     * a definition without any, such as one saved by an earlier version of IGV for a genome created from a hub, it is
+     * the first of its "hubs".
      */
-    public static String getAnnotationHubUrl(GenomeConfig config) {
-        if (config.annotationHub != null) {
-            return config.annotationHub;
+    public static List<String> getAnnotationHubUrls(GenomeConfig config) {
+        if (config.annotationHubs != null && !config.annotationHubs.isEmpty()) {
+            return config.annotationHubs;
         }
         List<String> hubs = config.getHubs();
-        return hubs == null || hubs.isEmpty() ? null : hubs.get(0);
+        return hubs == null || hubs.isEmpty() ? Collections.emptyList() : hubs.subList(0, 1);
     }
 
     /**
-     * Return the hub urls for a genome definition: its annotation hub, those listed for its ID in the genome hub
+     * Return the hub urls for a genome definition: its annotation hubs, those listed for its ID in the genome hub
      * table, then any others the definition declares.  A hub that appears more than once is listed once.
      */
     public static List<String> getHubUrls(GenomeConfig config) {
         List<String> hubUrls = new ArrayList<>();
-        String annotationHub = getAnnotationHubUrl(config);
-        if (annotationHub != null) {
-            hubUrls.add(annotationHub);
+        for (String url : getAnnotationHubUrls(config)) {
+            if (!containsHub(hubUrls, url)) {
+                hubUrls.add(url);
+            }
         }
         for (String url : getGenomeHubUrls(config.id)) {
             if (!containsHub(hubUrls, url)) {

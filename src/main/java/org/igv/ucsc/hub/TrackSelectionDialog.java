@@ -52,7 +52,8 @@ public class TrackSelectionDialog extends JDialog {
 
         TrackSelectionDialog dialog;
         String key = hub.getUrl() + "#" + genomeId;
-        if (hubSelectionDialogs.containsKey(key) && !autoselectDefaults) {
+        // The dialog edits the track configurations of its hub object, so it cannot be reused for another with the same url
+        if (hubSelectionDialogs.containsKey(key) && hubSelectionDialogs.get(key).hub == hub && !autoselectDefaults) {
             dialog = hubSelectionDialogs.get(key);
             dialog.autoselectDefaults = autoselectDefaults;
         } else {
@@ -161,11 +162,13 @@ public class TrackSelectionDialog extends JDialog {
         genomePanel.add(genomeLabel);
         topPanel.add(genomePanel);
 
-        topPanel.add(getLabeledHyperlink("Hub URL: ", hub.getUrl()));
-        String descriptionURL = hub.getDescriptionURL();
+        for (Hub h : hub.getHubs()) {
+            topPanel.add(getLabeledHyperlink("Hub URL: ", h.getUrl()));
+            String descriptionURL = h.getDescriptionURL();
 
-        if (descriptionURL != null) {
-            topPanel.add(getLabeledHyperlink("Description: ", descriptionURL));
+            if (descriptionURL != null) {
+                topPanel.add(getLabeledHyperlink("Description: ", descriptionURL));
+            }
         }
         if (unsupportedTrackCount > 0) {
             JPanel notePanel = new JPanel();

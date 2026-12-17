@@ -63,14 +63,21 @@ public class TrackDbHub {
     public int getSupportedTrackCount() {
         int count = 0;
         for (Stanza t : this.trackStanzas) {
-            if (!filterTracks.contains(t.name) &&
-                    t.hasProperty("bigDataUrl") &&
-                    t.format() != null &&
-                    supportedTypes.contains(t.format().toLowerCase())) {
+            if (isSupported(t)) {
                 count++;
             }
         }
         return count;
+    }
+
+    /**
+     * Return true if the stanza is a data track that IGV can display
+     */
+    static boolean isSupported(Stanza t) {
+        return !filterTracks.contains(t.name) &&
+                t.hasProperty("bigDataUrl") &&
+                t.format() != null &&
+                supportedTypes.contains(t.format().toLowerCase());
     }
 
     public List<TrackConfigContainer> getGroupedTrackConfigurations(String hubName) {
