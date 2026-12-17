@@ -86,7 +86,7 @@ public class Trix {
         if (this.index == null) {
             this.index = readIndex();
         }
-        return this.readIndex();
+        return this.index;
     }
 
     List<IndexEntry> readIndex() throws IOException {
@@ -117,6 +117,8 @@ public class Trix {
                 start = entry.value;
                 end = entry.value + 65536;
             } else {
+                // Read past the next index entry, blocks can be larger than 65536
+                end = entry.value + 65536;
                 break;
             }
         }
