@@ -895,7 +895,7 @@ public class Genome {
                 Iterator<IGVFeature> features = maneFeatureSource.getFeatures(chr, position, position + 1);
                 while (features.hasNext()) {
                     IGVFeature feature = features.next();
-                    if (feature.getStart() <= position && feature.getEnd() >= position && feature instanceof BasicFeature) {
+                    if (feature.getStart() <= position && feature.getEnd() > position && feature instanceof BasicFeature) {
                         return (BasicFeature) feature;
                     }
                 }

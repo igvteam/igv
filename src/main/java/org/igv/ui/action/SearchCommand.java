@@ -175,7 +175,7 @@ public class SearchCommand implements Runnable {
                     break;
                 case ERROR:
                 default: {
-                    message = "Cannot find feature or locus: " + searchString;
+                    message = result.getMessage() != null ? result.getMessage() : "Cannot find feature or locus: " + searchString;
                     success = false;
                     showMessage = true;
                 }
@@ -261,8 +261,8 @@ public class SearchCommand implements Runnable {
      */
     private SearchResult searchFeatures(String token) {
 
-        if(HGVS.isValidHGVS(searchString)) {
-            SearchResult hgvsResult = HGVS.search(searchString, genome);
+        if(HGVS.isValidHGVS(token)) {
+            SearchResult hgvsResult = HGVS.search(token, genome);
             if (hgvsResult != null) {
                 return hgvsResult;
             }
@@ -634,7 +634,7 @@ public class SearchCommand implements Runnable {
             this.locus = Locus.getFormattedLocusString(chr, start, end);
         }
 
-        void setMessage(String message) {
+        public void setMessage(String message) {
             this.message = message;
         }
 
