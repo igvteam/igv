@@ -6,6 +6,7 @@ import org.igv.prefs.IGVPreferences;
 import org.igv.prefs.PreferencesManager;
 import org.igv.track.Track;
 import org.igv.ui.IGV;
+import org.igv.ui.UIConstants;
 
 import javax.swing.*;
 import java.awt.*;
@@ -56,11 +57,13 @@ public class TrackPanelDivider extends JPanel {
     private static final int MIN_BORDER_WIDTH = 1;
 
     /**
-     * Fallback colors used when {@link Constants#TRACK_BORDER_COLOR} has not been set explicitly.
+     * Fallback used when {@link Constants#TRACK_BORDER_COLOR} has not been set explicitly.
      * The preference default (240,240,240) is tuned for the light theme, so in dark mode an
-     * equally subtle dark value is substituted unless the user has chosen a color.
+     * equally subtle value is substituted unless the user has chosen a color.  It is derived from
+     * the panel background, lightened by this amount per channel, because the dark themes differ --
+     * a fixed gray that shows on FlatMacDark (30,30,30) vanishes on FlatDark / Darcula (60,63,65).
      */
-    private static final Color DEFAULT_DARK_COLOR = new Color(60, 60, 60);
+    private static final int DARK_LIGHTEN = 30;
 
     /**
      * Height of the border drawn between track panels, from user preferences.
@@ -75,8 +78,10 @@ public class TrackPanelDivider extends JPanel {
      */
     public static Color getDividerColor() {
         IGVPreferences prefs = PreferencesManager.getPreferences();
-        if (Globals.isDarkMode() && !prefs.hasExplicitValue(Constants.TRACK_BORDER_COLOR)) {
-            return DEFAULT_DARK_COLOR;
+        if (UIConstants.isTrackPanelDark() && !prefs.hasExplicitValue(Constants.TRACK_BORDER_COLOR)) {
+            Color bg = UIConstants.getTrackPanelBackground();
+            return new Color(Math.min(255, bg.getRed() + DARK_LIGHTEN), Math.min(255, bg.getGreen() + DARK_LIGHTEN),
+                    Math.min(255, bg.getBlue() + DARK_LIGHTEN));
         }
         return prefs.getAsColor(Constants.TRACK_BORDER_COLOR);
     }

@@ -6,6 +6,7 @@ import org.igv.prefs.IGVPreferences;
 import org.igv.prefs.PreferencesManager;
 import org.igv.track.RenderContext;
 import org.igv.ui.FontManager;
+import org.igv.ui.UIConstants;
 import org.igv.ui.color.ColorUtilities;
 
 import java.awt.*;
@@ -104,8 +105,13 @@ public class VariantRenderer {
             colorHet = het;
             colorHetAlpha = ColorUtilities.getCompositeColor(colorHet, alphaValue);
         }
-        if (!prefMgr.getAsColor(NOCALL_COLOR).equals(colorNoCall)) {
-            colorNoCall = prefMgr.getAsColor(NOCALL_COLOR);
+        final Color noCall = UIConstants.isTrackPanelDark() && !prefMgr.hasExplicitValue(NOCALL_COLOR)
+                // The stock no-call gray (230,230,230) glares on a dark panel.  Just above the background, so
+                // it recedes below the low end of a genotype color scale
+                ? ColorUtilities.shiftBrightness(UIConstants.getTrackPanelBackground(), 22)
+                : prefMgr.getAsColor(NOCALL_COLOR);
+        if (!noCall.equals(colorNoCall)) {
+            colorNoCall = noCall;
             colorNoCallAlpha = ColorUtilities.getCompositeColor(colorNoCall, alphaValue);
         }
 

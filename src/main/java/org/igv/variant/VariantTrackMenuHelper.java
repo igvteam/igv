@@ -12,8 +12,10 @@ import org.igv.track.DataType;
 import org.igv.track.Track;
 import org.igv.track.TrackClickEvent;
 import org.igv.track.TrackMenuUtils;
+import org.igv.renderer.AbstractColorScale;
 import org.igv.renderer.ContinuousColorScale;
 import org.igv.ui.IGV;
+import org.igv.ui.UIConstants;
 import org.igv.ui.util.MessageUtils;
 
 import htsjdk.variant.vcf.VCFFormatHeaderLine;
@@ -48,7 +50,31 @@ public class VariantTrackMenuHelper {
      * Starting colors offered for a new color scale, pale to saturated.
      */
     private static final Color DEFAULT_SCALE_MIN_COLOR = new Color(255, 255, 204);
+    // The pale end fills the genotype area with near-white when most values are low; in dark mode start dim instead.
+    // Genotype (FORMAT) scales only -- the thin variant marks colored by an INFO field need the brighter start.
+    private static final Color DEFAULT_SCALE_MIN_COLOR_DARK = new Color(125, 118, 65);
     private static final Color DEFAULT_SCALE_MAX_COLOR = new Color(202, 0, 32);
+
+    private static Color defaultScaleMinColor(String key) {
+        return VariantTrack.isFormatKey(key) && UIConstants.isTrackPanelDark()
+                ? DEFAULT_SCALE_MIN_COLOR_DARK : DEFAULT_SCALE_MIN_COLOR;
+    }
+
+    /**
+     * Adjust a scale read from a session to the current theme.  A scale is saved with the default colors of the
+     * theme it was created in; if its colors are still one of those defaults, light or dark, the start color is
+     * replaced by the default for the theme in use now.  The range, and any scale with other colors, is untouched.
+     *
+     * @param key the color-by key the scale is for
+     */
+    static AbstractColorScale toThemeDefault(AbstractColorScale scale, String key) {
+        if (scale instanceof ContinuousColorScale cs && !cs.isUseDoubleGradient()
+                && DEFAULT_SCALE_MAX_COLOR.equals(cs.getMaxColor())
+                && (DEFAULT_SCALE_MIN_COLOR.equals(cs.getMinColor()) || DEFAULT_SCALE_MIN_COLOR_DARK.equals(cs.getMinColor()))) {
+            cs.setMinColor(defaultScaleMinColor(key));
+        }
+        return scale;
+    }
 
     private static final int INFO_FIELD_GROUP_SIZE = 20;
 
@@ -298,7 +324,7 @@ public class VariantTrackMenuHelper {
         }
 
         ContinuousColorScale scale =
-                new ContinuousColorScale(range[0], rangeEnd(range), DEFAULT_SCALE_MIN_COLOR, DEFAULT_SCALE_MAX_COLOR);
+                new ContinuousColorScale(range[0], rangeEnd(range), defaultScaleMinColor(infoKey), DEFAULT_SCALE_MAX_COLOR);
 
         track.setColorScale(infoKey, scale);
         return true;

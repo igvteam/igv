@@ -131,7 +131,7 @@ public class NestedArcRenderer implements BedPERenderer {
 
                     } else {
                         Color fcolor = bedPE.getColor() == null
-                                ? UIConstants.getTrackPanelForeground() : bedPE.getColor();
+                                ? UIConstants.getTrackPanelForeground() : UIConstants.getDisplayColor(bedPE.getColor());
                         g.setColor(fcolor);
                         int h = trackRectangle.height / 2;
                         double ps = ((bedPE.getStart() + bedPE.getEnd()) / 2 - origin) / locScale;

@@ -207,4 +207,20 @@ public class VariantColorByFormatTest extends AbstractHeadlessTest {
     private Color colorOf(int index, String sample) {
         return track.getGenotypeAttributeColor(((Variant) variants.get(index)).getGenotype(sample));
     }
+    /**
+     * A scale saved with the default colors of the other theme takes the start color of the theme in use (light,
+     * in tests); its range is kept, and a scale with colors the user chose is restored as written.
+     */
+    @Test
+    public void testSessionScaleFollowsTheme() {
+        ContinuousColorScale dark = (ContinuousColorScale) VariantTrackMenuHelper.toThemeDefault(
+                new ContinuousColorScale("ContinuousColorScale;0.0;1910.0;125,118,65;202,0,32"), "FORMAT/PL");
+        assertEquals(new Color(255, 255, 204), dark.getMinColor());
+        assertEquals(1910.0, dark.getMaximum(), 0);
+
+        ContinuousColorScale custom = (ContinuousColorScale) VariantTrackMenuHelper.toThemeDefault(
+                new ContinuousColorScale("ContinuousColorScale;0.0;1910.0;125,118,65;0,0,255"), "FORMAT/PL");
+        assertEquals(new Color(125, 118, 65), custom.getMinColor());
+    }
+
 }

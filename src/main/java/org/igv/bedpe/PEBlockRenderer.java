@@ -1,6 +1,7 @@
 package org.igv.bedpe;
 
 import org.igv.track.RenderContext;
+import org.igv.ui.UIConstants;
 
 import java.awt.*;
 import java.util.List;
@@ -32,7 +33,7 @@ public class PEBlockRenderer implements BedPERenderer {
 
             for (BedPE bedPE : features) {
 
-                Color fcolor = bedPE.getColor() == null ? trackColor : bedPE.getColor();
+                Color fcolor = bedPE.getColor() == null ? trackColor : UIConstants.getDisplayColor(bedPE.getColor());
                 if (fcolor != null) {
                     g.setColor(fcolor);
                 }
