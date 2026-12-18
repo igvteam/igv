@@ -410,6 +410,15 @@ public class HGVSTest extends AbstractHeadlessTest {
     }
 
     /**
+     * BRAF has a MANE Select and a MANE Plus Clinical transcript, a gene symbol refers to MANE Select (V600E).
+     */
+    @Test
+    public void testGeneSymbolManeSelect() throws Exception {
+        assertEquals(140753335, HGVS.search("BRAF:c.1799T>A", genome).getStart());
+        assertEquals(140753335, HGVS.search("NM_001374258.1:c.1919T>A", genome).getStart());
+    }
+
+    /**
      * Each term of a search is located separately, and a pasted en dash is read as a minus sign.
      */
     @Test

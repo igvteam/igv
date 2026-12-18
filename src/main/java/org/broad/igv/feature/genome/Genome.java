@@ -821,7 +821,7 @@ public class Genome {
         }
         if (maneFeatureSource != null) {
             NamedFeature feature =  maneFeatureSource.search(name);
-            if (feature != null)  return feature;
+            if (feature != null)  return preferManeSelect(name, feature);
         }
         if (rsDBFeatureSource == null && config.rsdbURL != null) {
             try {
@@ -836,6 +836,31 @@ public class Genome {
             if (feature != null)  return feature;
         }
         return null;
+    }
+
+    /**
+     * A gene symbol can match more than one MANE transcript (MANE Select and MANE Plus Clinical).  Prefer MANE Select.
+     */
+    private NamedFeature preferManeSelect(String name, NamedFeature feature) {
+        if (!(feature instanceof BasicFeature)) return feature;
+        String gene = ((BasicFeature) feature).getAttribute("geneName2");
+        String status = ((BasicFeature) feature).getAttribute("maneStat");
+        if (gene == null || !gene.equalsIgnoreCase(name) || status == null || status.equals("MANE Select")) {
+            return feature;
+        }
+        try {
+            Iterator<BasicFeature> overlapping = maneFeatureSource.getFeatures(feature.getChr(), feature.getStart(), feature.getEnd());
+            while (overlapping.hasNext()) {
+                BasicFeature f = overlapping.next();
+                if (f instanceof BasicFeature && gene.equals(((BasicFeature) f).getAttribute("geneName2")) &&
+                        "MANE Select".equals(((BasicFeature) f).getAttribute("maneStat"))) {
+                    return f;
+                }
+            }
+        } catch (IOException e) {
+            log.error("Error fetching MANE transcript", e);
+        }
+        return feature;
     }
 
 
