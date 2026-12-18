@@ -377,6 +377,9 @@ public class HGVSTest extends AbstractHeadlessTest {
         assertEquals(SearchCommand.ResultType.ERROR, result.getType());
         assertTrue(result.getMessage().contains("reference base"));
 
+        // A gene symbol does not identify the transcript, the message does
+        assertTrue(HGVS.search("TP53:c.215G>C", genome).getMessage().startsWith("TP53:c.215G>C (transcript NM_000546.6):"));
+
         assertEquals(SearchCommand.ResultType.ERROR, HGVS.search("NC_000017.11:g.7676154C>G", genome).getType());
 
         // SHANK3, the transcript has C at c.1568 where the genome has T
@@ -417,5 +420,11 @@ public class HGVSTest extends AbstractHeadlessTest {
         assertEquals(2, results.size());
         assertEquals(7676153, results.get(0).getStart());
         assertEquals(7676273, results.get(1).getStart());
+
+        // The protein change at the end of a ClinVar name is ignored
+        search = "NM_000546.6(TP53):c.215C>G (p.Pro72Arg)";
+        results = new SearchCommand(null, search).runSearch(search);
+        assertEquals(1, results.size());
+        assertEquals(7676153, results.get(0).getStart());
     }
 }

@@ -124,6 +124,9 @@ public class SearchCommand implements Runnable {
         // Normalize unicode dashes (e.g. en dash from pasted text) to a hyphen
         searchString = searchString.replaceAll("[\\u2010-\\u2015\\u2212]", "-");
 
+        // Ignore the protein change at the end of a name copied from ClinVar, e.g. "NM_000546.6(TP53):c.215C>G (p.Pro72Arg)"
+        searchString = searchString.replaceAll("\\s+\\(p\\.[^()]*\\)\\s*$", "");
+
         // If the search string is space delimited see if it looks like a space delimited locus string (e.g. chr 100 200)
         String[] tokens = searchString.split("\\s+");
         if (tokens.length > 1 && tokens.length <= 3) {
