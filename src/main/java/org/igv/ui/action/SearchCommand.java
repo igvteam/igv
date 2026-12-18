@@ -192,8 +192,14 @@ public class SearchCommand implements Runnable {
                     showMessage = true;
                 }
             }
-            GeneList geneList = new GeneList("", loci);
-            IGV.getInstance().getSession().setCurrentGeneList(geneList);
+            if (loci.isEmpty()) {
+                // Nothing was found, leave the view as it is
+                resetFrames = false;
+                success = false;
+            } else {
+                GeneList geneList = new GeneList("", loci);
+                IGV.getInstance().getSession().setCurrentGeneList(geneList);
+            }
         }
         if (resetFrames) {
             IGV.getInstance().resetFrames();

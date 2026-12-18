@@ -94,7 +94,8 @@ public class HGVS {
             case "g": {
                 // Handle both single positions (123) and ranges (123_456)
                 Matcher matcher = Pattern.compile("^(\\d+)(?:_(\\d+))?").matcher(positionPart);
-                if (!matcher.find() || isIncomplete(positionPart, matcher)) return null;
+                if (!matcher.find()) return null;
+                if (isIncomplete(positionPart, matcher)) return incompleteResult(hgvs);
                 int start = Integer.parseInt(matcher.group(1));
                 String endGroup = matcher.group(2);
                 int end = endGroup != null ? Integer.parseInt(endGroup) : start;
@@ -158,7 +159,8 @@ public class HGVS {
 
                 // Each end of the range has an optional intronic offset (e.g., n.123, n.123_456, n.-7080_-1781, n.123+5_200-3)
                 Matcher matcher = Pattern.compile("^(-?\\d+)([+-]\\d+)?(?:_(-?\\d+)([+-]\\d+)?)?").matcher(positionPart);
-                if (!matcher.find() || isIncomplete(positionPart, matcher)) return null;
+                if (!matcher.find()) return null;
+                if (isIncomplete(positionPart, matcher)) return incompleteResult(hgvs);
 
                 // Adjust for transcript bases missing from the genome
                 TreeMap<Integer, Integer> gaps = getTranscriptGaps(genome, accession, transcript, "n");
@@ -190,7 +192,8 @@ public class HGVS {
                 // Each end of the range has an optional 5' UTR (-) or 3' UTR (*) prefix and an optional intronic
                 // offset (e.g., c.215, c.-211-1058, c.*526_*529, c.-5_10, c.96+1_97-1)
                 Matcher matcher = Pattern.compile("^([-*]?)(\\d+)([+-]\\d+)?(?:_([-*]?)(\\d+)([+-]\\d+)?)?").matcher(positionPart);
-                if (!matcher.find() || isIncomplete(positionPart, matcher)) return null;
+                if (!matcher.find()) return null;
+                if (isIncomplete(positionPart, matcher)) return incompleteResult(hgvs);
 
                 for (int i = 1; i <= 4; i += 3) {
                     if (matcher.group(i + 1) == null) continue;
@@ -221,6 +224,12 @@ public class HGVS {
      */
     private static boolean isIncomplete(String positionPart, Matcher matcher) {
         return matcher.end() < positionPart.length() && "_+-?*".indexOf(positionPart.charAt(matcher.end())) >= 0;
+    }
+
+    private static SearchCommand.SearchResult incompleteResult(String hgvs) {
+        SearchCommand.SearchResult result = new SearchCommand.SearchResult();
+        result.setMessage(hgvs + ": the position is uncertain or can not be read");
+        return result;
     }
 
     /**
@@ -279,14 +288,15 @@ public class HGVS {
      */
     private static SearchCommand.SearchResult checkIntronAnchor(String hgvs, BasicFeature transcript, String label,
                                                                 int n, String offset, IntUnaryOperator toGenomic) {
-        if (offset == null) return null;
+        if (offset == null || transcript.getExons() == null) return null;
         boolean last = offset.startsWith("+");
         int position = toGenomic.applyAsInt(n);
         if (position <= 0 || isExonEdge(transcript, position, last)) return null;
 
         // Outside the transcript there are no introns, the offset is a plain count of bases (e.g. c.-211-1058)
         int target = applyOffset(transcript, position, offset);
-        if (target < transcript.getStart() || target >= transcript.getEnd()) return null;
+        if (position < transcript.getStart() || position >= transcript.getEnd() ||
+                target < transcript.getStart() || target >= transcript.getEnd()) return null;
 
         String message = hgvs + ": " + label + n + " is not the " + (last ? "last" : "first") + " base of an exon.";
         // The search is limited to a few bases, a suggestion further away is as likely to be wrong
@@ -307,7 +317,7 @@ public class HGVS {
      * True if the 0-based genomic position is the last, or first, base of an exon in the direction of transcription.
      */
     private static boolean isExonEdge(BasicFeature transcript, int position, boolean last) {
-        boolean end = last == (transcript.getStrand() != Strand.NEGATIVE);
+        boolean end = last == (transcript.getStrand() == Strand.POSITIVE);
         for (Exon exon : transcript.getExons()) {
             if (position == (end ? exon.getEnd() - 1 : exon.getStart())) return true;
         }
@@ -320,7 +330,7 @@ public class HGVS {
     private static int applyOffset(BasicFeature transcript, int position, String offset) {
         if (offset == null) return position;
         int o = Integer.parseInt(offset);
-        return transcript.getStrand() == Strand.NEGATIVE ? position - o : position + o;
+        return transcript.getStrand() == Strand.POSITIVE ? position + o : position - o;
     }
 
     /**
