@@ -226,6 +226,18 @@ public class HGVS {
         return matcher.end() < positionPart.length() && "_+-?*".indexOf(positionPart.charAt(matcher.end())) >= 0;
     }
 
+    /**
+     * For error messages.  Names the transcript used if the notation does not, e.g. "BRAF:c.1799T>A".
+     */
+    private static String withTranscript(String hgvs, BasicFeature transcript) {
+        if (transcript == null) return hgvs;
+        String id = transcript.getIdentifier() != null ? transcript.getIdentifier() : transcript.getName();
+        String ncbiId = transcript.getAttribute("ncbiId");   // MANE transcripts are named by Ensembl id
+        String accession = hgvs.substring(0, hgvs.indexOf(':')).replaceAll("\\(.*", "");
+        if (accession.equalsIgnoreCase(id) || accession.equalsIgnoreCase(ncbiId)) return hgvs;
+        return hgvs + " (transcript " + (ncbiId != null ? ncbiId : id) + ")";
+    }
+
     private static SearchCommand.SearchResult incompleteResult(String hgvs) {
         SearchCommand.SearchResult result = new SearchCommand.SearchResult();
         result.setMessage(hgvs + ": the position is uncertain or can not be read");
@@ -298,7 +310,7 @@ public class HGVS {
         if (position < transcript.getStart() || position >= transcript.getEnd() ||
                 target < transcript.getStart() || target >= transcript.getEnd()) return null;
 
-        String message = hgvs + ": " + label + n + " is not the " + (last ? "last" : "first") + " base of an exon.";
+        String message = withTranscript(hgvs, transcript) + ": " + label + n + " is not the " + (last ? "last" : "first") + " base of an exon.";
         // The search is limited to a few bases, a suggestion further away is as likely to be wrong
         for (int k = 1; k <= 5 && !message.endsWith("?"); k++) {
             for (int candidate : new int[]{n - k, n + k}) {
@@ -353,7 +365,7 @@ public class HGVS {
             if (base == 'U') base = 'T';
             if (base != genomeBase && !isKnownMismatch(genome, accession, transcript, start)) {
                 SearchCommand.SearchResult result = new SearchCommand.SearchResult();
-                result.setMessage(hgvs + ": reference base " + base + " does not match the genome, which has " +
+                result.setMessage(withTranscript(hgvs, transcript) + ": reference base " + base + " does not match the genome, which has " +
                         genomeBase + " at " + chr + ":" + end +
                         (negative ? " (reverse strand)" : ""));
                 return result;
