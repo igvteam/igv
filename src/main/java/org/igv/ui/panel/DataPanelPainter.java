@@ -109,7 +109,7 @@ public class DataPanelPainter {
 
     private void paintExpandedInsertion(InsertionMarker insertionMarker, Track track, RenderContext context) {
         if (track instanceof AlignmentTrack && track.isVisible()) {
-            Rectangle dRect = context.getVisibleRect();
+            Rectangle dRect = context.getTrackRectangle();
 
             ((AlignmentTrack) track).renderExpandedInsertion(insertionMarker, context, dRect);
         }
