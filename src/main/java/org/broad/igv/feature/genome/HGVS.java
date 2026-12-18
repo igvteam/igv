@@ -351,7 +351,37 @@ public class HGVS {
                 return result;
             }
         }
+        // Not a deletion-insertion, which can also be written with the deleted bases ("delAGinsGC")
+        if (variant.matches("(?i)^(del|dup)(?!.*ins).*")) {
+            int shift = leftAlignShift(genome, chr, start, end);
+            start -= shift;
+            end -= shift;
+        }
         return new SearchCommand.SearchResult(SearchCommand.ResultType.LOCUS, chr, start, end);
+    }
+
+    /**
+     * A deletion or duplication in a repeat has the same result at more than one position.  HGVS names the position
+     * furthest along the transcript, alignments and VCF files use the leftmost position on the genome.  Returns the
+     * number of bases the 0-based half-open interval can be moved left with the same result.
+     */
+    private static int leftAlignShift(Genome genome, String chr, int start, int end) {
+        final int chunk = 100;
+        int shift = 0;
+        while (start - shift > 0) {
+            int n = Math.min(chunk, start - shift);
+            byte[] left = genome.getSequence(chr, start - shift - n, start - shift);
+            byte[] right = genome.getSequence(chr, end - shift - n, end - shift);
+            if (left == null || right == null || left.length != n || right.length != n) break;
+            int i = 0;
+            while (i < n && "ACGT".indexOf(Character.toUpperCase((char) left[n - 1 - i])) >= 0 &&
+                    Character.toUpperCase((char) left[n - 1 - i]) == Character.toUpperCase((char) right[n - 1 - i])) {
+                i++;
+            }
+            shift += i;
+            if (i < n) break;
+        }
+        return shift;
     }
 
     /**
