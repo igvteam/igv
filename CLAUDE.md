@@ -57,6 +57,7 @@ After `createDist`, launch with `build/IGV-dist/igv.sh` (Linux), `igv.command` (
 ## Test Notes
 
 - Tests run headless (`java.awt.headless=true`); long-running tests excluded by default
+- Some tests read files from UCSC (`hgdownload.soe.ucsc.edu`), e.g. through `test/data/genomes/hg38.json`. UCSC blocks an IP address that sends many simultaneous requests: do not run bulk or parallel requests against it, and for bulk verification download the file once and use the local copy.
 
 ## Architecture
 
