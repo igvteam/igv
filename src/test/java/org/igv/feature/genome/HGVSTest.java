@@ -201,6 +201,10 @@ public class HGVSTest extends AbstractHeadlessTest {
                 {"NM_000477.7:c.1825_*23+1delinsAAAAT", "chr4", 73420293, 73420322}, // ALB +
                 // Non-coding transcript
                 {"NR_027928.2:n.3441-17_3441del", "chr22", 50571043, 50571060},
+                // In a repeat, the name is of the position furthest along the transcript.  The location is left aligned
+                {"NM_003073.5:c.363-14_363-3del", "chr22", 23800928, 23800939},     // SMARCB1 +
+                // A deletion-insertion is not moved
+                {"NM_003073.5:c.363-14_363-3delinsA", "chr22", 23800930, 23800941},
         };
 
         for (Object[] v : variants) {
@@ -426,9 +430,10 @@ public class HGVSTest extends AbstractHeadlessTest {
         assertTrue(HGVS.isValidHGVS(hgvs));
         SearchCommand.SearchResult result = HGVS.search(hgvs, genome);
         assertEquals("chr11", result.getChr());
-        // The transcript is on the - strand and ends at 1997842, n.-1 is the next base
-        assertEquals(1999622, result.getStart());
-        assertEquals(2004922, result.getEnd());
+        // The transcript is on the - strand and ends at 1997842, n.-1 is the next base.  The deletion is
+        // n.-7080 (2004922) to n.-1781 (1999623), left aligned by one base
+        assertEquals(1999621, result.getStart());
+        assertEquals(2004921, result.getEnd());
 
 
     }
