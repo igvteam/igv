@@ -883,7 +883,10 @@ public class Genome {
                         Math.max(0, transcript.getStart() - 1), transcript.getEnd() + 1);
                 while (features.hasNext()) {
                     BasicFeature feature = features.next();
-                    if (accession.equalsIgnoreCase(feature.getAttribute("txName"))) {
+                    // The accession can be a gene symbol or have no version, also match the transcript found for it
+                    String txName = feature.getAttribute("txName");
+                    if (accession.equalsIgnoreCase(txName) || (txName != null && (txName.equalsIgnoreCase(transcript.getIdentifier()) ||
+                            txName.equalsIgnoreCase(transcript.getName()) || txName.equalsIgnoreCase(transcript.getAttribute("ncbiId"))))) {
                         diffs.add(feature);
                     }
                 }
