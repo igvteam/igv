@@ -119,16 +119,10 @@ public class SearchCommand implements Runnable {
 
         List<SearchResult> results = new ArrayList<>();
 
-        // HGVS notation search
-        if(HGVS.isValidHGVS(searchString)){
-            SearchResult result = HGVS.search(searchString, genome);
-            if(result != null){
-                results.add(result);
-                return results;
-            }
-        }
-
         searchString = searchString.replace("\"", "");
+
+        // Normalize unicode dashes (e.g. en dash from pasted text) to a hyphen
+        searchString = searchString.replaceAll("[\\u2010-\\u2015\\u2212]", "-");
 
         // If the search string is space delimited see if it looks like a space delimited locus string (e.g. chr 100 200)
         String[] tokens = searchString.split("\\s+");
@@ -205,7 +199,7 @@ public class SearchCommand implements Runnable {
                     break;
                 case ERROR:
                 default: {
-                    message = "Cannot find feature or locus: " + searchString;
+                    message = result.getMessage() != null ? result.getMessage() : "Cannot find feature or locus: " + searchString;
                     success = false;
                     showMessage = true;
                 }
@@ -290,6 +284,14 @@ public class SearchCommand implements Runnable {
      * @return searchResult
      */
     private SearchResult parseToken(String token) {
+
+        // HGVS notation search
+        if (HGVS.isValidHGVS(token)) {
+            SearchResult hgvsResult = HGVS.search(token, genome);
+            if (hgvsResult != null) {
+                return hgvsResult;
+            }
+        }
 
         // Check featureDB first -- this is cheap
         NamedFeature feat = FeatureDB.getFeature(token.toUpperCase().trim());
@@ -556,7 +558,7 @@ public class SearchCommand implements Runnable {
             this.locus = Locus.getFormattedLocusString(chr, start, end);
         }
 
-        void setMessage(String message) {
+        public void setMessage(String message) {
             this.message = message;
         }
 

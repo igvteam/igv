@@ -38,6 +38,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 import java.io.BufferedReader;
+import java.util.List;
 
 import static junit.framework.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -180,6 +181,8 @@ public class HGVSTest extends AbstractHeadlessTest {
         assertEquals("chr1", result.getChr());
         assertEquals(11966984, result.getStart());
 
+        // Position confirmed with VariantValidator.  UCSC's older refSeqHistorical.bb file has the wrong coding start
+        assertEquals(7676153, HGVS.search("NM_000546.5:c.215C>G", genome).getStart());
     }
 
 
@@ -237,8 +240,9 @@ public class HGVSTest extends AbstractHeadlessTest {
         assertTrue(HGVS.isValidHGVS(hgvs));
         SearchCommand.SearchResult result = HGVS.search(hgvs, genome);
         assertEquals("chr11", result.getChr());
-        assertEquals(1999623, result.getStart());  // HGVS is 1-based
-        assertEquals(2004923, result.getEnd());
+        // The transcript is on the - strand and ends at 1997842, n.-1 is the next base
+        assertEquals(1999622, result.getStart());
+        assertEquals(2004922, result.getEnd());
 
 
     }
@@ -284,7 +288,125 @@ public class HGVSTest extends AbstractHeadlessTest {
         assertEquals(7669607, HGVS.search("NM_000546.6:c.*1C>G", genome).getStart());
 
         // Last base of exon 1, and the adjacent intron
-        assertEquals(7687376, HGVS.search("NM_000546.6:c.-29C>G", genome).getStart());
-        assertEquals(7687371, HGVS.search("NM_000546.6:c.-29+5C>G", genome).getStart());
+        assertEquals(7687376, HGVS.search("NM_000546.6:c.-29G>C", genome).getStart());
+        assertEquals(7687371, HGVS.search("NM_000546.6:c.-29+5G>C", genome).getStart());
+    }
+
+    /**
+     * Single nucleotide variants with GRCh38 positions (1-based) from the ClinVar variant_summary file, covering both
+     * strands for each region of the transcript.
+     */
+    @Test
+    public void testClinvarPositions() throws Exception {
+
+        Object[][] variants = {
+                // 5' UTR, on the far side of an intron from the coding sequence
+                {"NM_000059.4:c.-40G>A", "chr13", 32315667},     // BRCA2 +
+                {"NM_004985.5:c.-27C>T", "chr12", 25250766},     // KRAS -
+                // 5' UTR intron
+                {"NM_000059.4:c.-39-2A>G", "chr13", 32316420},   // BRCA2 +
+                {"NM_007294.4:c.-20+13C>T", "chr17", 43125258},  // BRCA1 -
+                // 3' UTR intron
+                {"NM_000455.5:c.*16+10G>A", "chr19", 1226673},   // STK11 +
+                {"NM_000256.3:c.*27-44C>A", "chr11", 47331760},  // MYBPC3 -
+                // Downstream of a transcript gap
+                {"NM_015691.5:c.1738C>T", "chrX", 10117422},     // WWC3 +
+                {"NM_152503.8:c.1076A>G", "chr20", 37155091},    // MROH8 -
+                {"NM_012234.7:c.*345G>A", "chr3", 72378041},     // RYBP -
+                // Non-coding transcripts
+                {"NR_046473.1:n.1050-132C>A", "chr14", 100836035},  // +
+                {"NR_047574.1:n.452-10G>A", "chr3", 194589845},     // +, downstream of a gap
+                {"NR_001566.3:n.408C>G", "chr3", 169764653},        // TERC -
+        };
+
+        for (Object[] v : variants) {
+            String hgvs = (String) v[0];
+            int position = (Integer) v[2];
+            SearchCommand.SearchResult result = HGVS.search(hgvs, genome);
+            assertEquals(hgvs, v[1], result.getChr());
+            assertEquals(hgvs, position - 1, result.getStart());
+            assertEquals(hgvs, position, result.getEnd());
+        }
+    }
+
+    /**
+     * Each end of a range is mapped separately.  Ranges (1-based) are from the ClinVar variant_summary file.
+     */
+    @Test
+    public void testRanges() throws Exception {
+
+        Object[][] variants = {
+                // Intron to exon
+                {"NM_000548.5:c.2356-1_2356delinsTT", "chr16", 2074199, 2074200},   // TSC2 +
+                {"NM_007294.4:c.5278-35_5317del", "chr17", 43051078, 43051152},     // BRCA1 -
+                // 5' UTR to coding
+                {"NM_000179.3:c.-1_6delinsACCT", "chr2", 47783233, 47783239},       // MSH6 +
+                // Coding to 3' UTR intron
+                {"NM_000477.7:c.1825_*23+1delinsAAAAT", "chr4", 73420293, 73420322}, // ALB +
+                // Non-coding transcript
+                {"NR_027928.2:n.3441-17_3441del", "chr22", 50571043, 50571060},
+        };
+
+        for (Object[] v : variants) {
+            String hgvs = (String) v[0];
+            SearchCommand.SearchResult result = HGVS.search(hgvs, genome);
+            assertEquals(hgvs, v[1], result.getChr());
+            assertEquals(hgvs, (Integer) v[2] - 1, result.getStart());
+            assertEquals(hgvs, ((Integer) v[3]).intValue(), result.getEnd());
+        }
+
+        // An uncertain range can not be located
+        assertNull(HGVS.search("NM_000546.6:c.96+?_97-?del", genome));
+    }
+
+    /**
+     * A substitution whose reference base differs from the genome is an error, the location is not the one intended.
+     */
+    @Test
+    public void testReferenceBase() throws Exception {
+
+        // TP53 is on the - strand, the genome has G at chr17:7676154
+        assertEquals(7676153, HGVS.search("NM_000546.6:c.215C>G", genome).getStart());
+        SearchCommand.SearchResult result = HGVS.search("NM_000546.6:c.215G>C", genome);
+        assertEquals(SearchCommand.ResultType.ERROR, result.getType());
+        assertTrue(result.getMessage().contains("reference base"));
+
+        assertEquals(SearchCommand.ResultType.ERROR, HGVS.search("NC_000017.11:g.7676154C>G", genome).getType());
+
+        // SHANK3, the transcript has C at c.1568 where the genome has T
+        assertEquals(50697557, HGVS.search("NM_001372044.2:c.1568C>G", genome).getStart());
+    }
+
+    /**
+     * An intronic offset is counted from the last (+) or first (-) base of an exon.  Any other position is an error,
+     * with a suggestion if a valid position is nearby.
+     */
+    @Test
+    public void testIntronAnchor() throws Exception {
+
+        // TP53, c.96 is the last base of an exon and c.97 the first base of the next
+        assertEquals(7676380, HGVS.search("NM_000546.6:c.96+1", genome).getStart());
+        SearchCommand.SearchResult result = HGVS.search("NM_000546.6:c.95+1", genome);
+        assertEquals(SearchCommand.ResultType.ERROR, result.getType());
+        assertTrue(result.getMessage().endsWith("Did you mean c.96+1?"));
+        assertTrue(HGVS.search("NM_000546.6:c.98-2", genome).getMessage().endsWith("Did you mean c.97-2?"));
+        assertTrue(HGVS.search("NM_000546.6:c.-30+5G>C", genome).getMessage().endsWith("Did you mean c.-29+5?"));
+
+        // PHF6, the coding sequence ends at the end of an exon.  ClinVar names the intron c.*1098+1
+        assertEquals(134425330, HGVS.search("NM_001015877.2:c.1098+1G>T", genome).getStart());
+        assertEquals(SearchCommand.ResultType.ERROR, HGVS.search("NM_001015877.2:c.*1098+1G>T", genome).getType());
+    }
+
+    /**
+     * Each term of a search is located separately, and a pasted en dash is read as a minus sign.
+     */
+    @Test
+    public void testSearchCommand() throws Exception {
+
+        String search = "NM_000546.6:c.215C>G NM_000546.6:c.97\u20132";
+        List<SearchCommand.SearchResult> results = new SearchCommand(null, search).runSearch(search);
+        assertEquals(2, results.size());
+        assertEquals(7676153, results.get(0).getStart());
+        assertEquals(7676273, results.get(1).getStart());
     }
 }

@@ -1,6 +1,7 @@
 // Java
 package org.broad.igv.feature.genome;
 
+import htsjdk.samtools.util.SequenceUtil;
 import htsjdk.tribble.NamedFeature;
 import org.broad.igv.feature.BasicFeature;
 import org.broad.igv.feature.Exon;
@@ -19,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.IntUnaryOperator;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -94,13 +96,13 @@ public class HGVS {
             case "g": {
                 // Handle both single positions (123) and ranges (123_456)
                 Matcher matcher = Pattern.compile("^(\\d+)(?:_(\\d+))?").matcher(positionPart);
-                if (!matcher.find()) return null;
+                if (!matcher.find() || isIncomplete(positionPart, matcher)) return null;
                 int start = Integer.parseInt(matcher.group(1));
                 String endGroup = matcher.group(2);
                 int end = endGroup != null ? Integer.parseInt(endGroup) : start;
                 String chr = genome.getCanonicalChrName(accession);
                 // UCSC style: 0-based start, half-open end. HGVS g. is 1-based inclusive.
-                return new SearchCommand.SearchResult(SearchCommand.ResultType.LOCUS, chr, start - 1, end);
+                return createResult(hgvs, positionPart.substring(matcher.end()), genome, accession, null, chr, start - 1, end);
             }
             case "p": {
                 // Protein position mapping: map codon(s) to genomic span.
@@ -156,153 +158,216 @@ public class HGVS {
                 BasicFeature transcript = getTranscript(genome, accession);
                 if (transcript == null) return null;
 
-                // Parse signed position with optional range and intronic offset (e.g., n.123, n.123_456, n.-7080_-1781, n.123+5)
-                Matcher matcher = Pattern.compile("^(-?\\d+)(?:_(-?\\d+))?([+-]\\d+)?").matcher(positionPart);
-                if (!matcher.find()) return null;
-
-                int t1 = Integer.parseInt(matcher.group(1));
-                String t2Str = matcher.group(2);
-
-                // Determine transcript positions for both ends; if single, both are the same
-                int t2 = (t2Str != null) ? Integer.parseInt(t2Str) : t1;
+                // Each end of the range has an optional intronic offset (e.g., n.123, n.123_456, n.-7080_-1781, n.123+5_200-3)
+                Matcher matcher = Pattern.compile("^(-?\\d+)([+-]\\d+)?(?:_(-?\\d+)([+-]\\d+)?)?").matcher(positionPart);
+                if (!matcher.find() || isIncomplete(positionPart, matcher)) return null;
 
                 // Adjust for transcript bases missing from the genome
                 TreeMap<Integer, Integer> gaps = getTranscriptGaps(genome, accession, transcript, "n");
                 if (gaps == null) return null;
-                if (t1 > 0) t1 = removeGaps(t1, gaps);
-                if (t2 > 0) t2 = removeGaps(t2, gaps);
-                if (t1 == MISSING || t2 == MISSING) return null;
 
-                // Map both transcript positions to genomic
-                int g1 = transcriptPositionToGenomicPosition(transcript, t1);
-                int g2 = transcriptPositionToGenomicPosition(transcript, t2);
-                if (g1 <= 0 || g2 <= 0) return null;
-
-                // Apply intronic offset (if any) to BOTH endpoints, strand-aware
-                String offsetStr = matcher.group(3);
-                if (offsetStr != null) {
-                    int offset = Integer.parseInt(offsetStr);
-                    if (transcript.getStrand() == Strand.NEGATIVE) offset = -offset;
-                    g1 += offset;
-                    g2 += offset;
+                for (int i = 1; i <= 3; i += 2) {
+                    if (matcher.group(i) == null || matcher.group(i).startsWith("-")) continue;
+                    SearchCommand.SearchResult error = checkIntronAnchor(hgvs, transcript, "n.",
+                            Integer.parseInt(matcher.group(i)), matcher.group(i + 1),
+                            n -> nonCodingToGenomicPosition(transcript, String.valueOf(n), null, gaps));
+                    if (error != null) return error;
                 }
 
+                // Map both ends to genomic; if single, both are the same
+                int g1 = nonCodingToGenomicPosition(transcript, matcher.group(1), matcher.group(2), gaps);
+                int g2 = matcher.group(3) == null ? g1 :
+                        nonCodingToGenomicPosition(transcript, matcher.group(3), matcher.group(4), gaps);
+                if (g1 <= 0 || g2 <= 0) return null;
+
                 // Normalize to genomic span regardless of strand
-                int regionStart = Math.min(g1, g2);
-                int regionEndInclusive = Math.max(g1, g2);
-                int halfOpenEnd = regionEndInclusive + 1;
-                return new SearchCommand.SearchResult(SearchCommand.ResultType.LOCUS, transcript.getChr(), regionStart, halfOpenEnd);
+                return createResult(hgvs, positionPart.substring(matcher.end()), genome, accession, transcript,
+                        transcript.getChr(), Math.min(g1, g2), Math.max(g1, g2) + 1);
             }
             case "c": {
                 // Coding / UTR mapping
                 BasicFeature transcript = getTranscript(genome, accession);
-                if (transcript != null) {
-                    // UTR 5' c.-N with optional range and intronic offset (e.g., c.-211_-215 or c.-211-1058C>G)
-                    Matcher utr5Matcher = Pattern.compile("^-(\\d+)(?:_-(\\d+))?([+-]\\d+)?").matcher(positionPart);
-                    if (utr5Matcher.find()) {
-                        int n1 = Integer.parseInt(utr5Matcher.group(1));
-                        String n2Str = utr5Matcher.group(2);
-                        Integer n2 = n2Str != null ? Integer.parseInt(n2Str) : null;
-                        TreeMap<Integer, Integer> gaps = getTranscriptGaps(genome, accession, transcript, "n");
-                        if (gaps == null) return null;
-                        int firstCoding = firstCodingBase(genome, accession, transcript, gaps);
-                        if (firstCoding != MISSING) {
-                            int g1 = utrToGenomicPosition(transcript, firstCoding - n1, gaps);
-                            int g2 = n2 != null ? utrToGenomicPosition(transcript, firstCoding - n2, gaps) : g1;
-                            if (g1 <= 0 || g2 <= 0) return null;
-                            // Apply intronic offset (single value) to both ends if present
-                            String offsetStr = utr5Matcher.group(3);
-                            if (offsetStr != null) {
-                                int offset = Integer.parseInt(offsetStr);
-                                if (transcript.getStrand() == Strand.NEGATIVE) offset = -offset;
-                                g1 += offset;
-                                g2 += offset;
-                            }
-                            int start = Math.min(g1, g2);
-                            int endInclusive = Math.max(g1, g2);
-                            int endExclusive = endInclusive + 1;
-                            return new SearchCommand.SearchResult(SearchCommand.ResultType.LOCUS, transcript.getChr(), start, endExclusive);
-                        }
-                        return null;
-                    }
+                if (transcript == null) return null;
 
-                    // UTR 3' c.*N with optional range and intronic offset (e.g., c.*526_*529delATCA or c.*123+45)
-                    Matcher utr3Matcher = Pattern.compile("^\\*(\\d+)(?:_\\*(\\d+))?([+-]\\d+)?").matcher(positionPart);
-                    if (utr3Matcher.find()) {
-                        int n1 = Integer.parseInt(utr3Matcher.group(1));
-                        String n2Str = utr3Matcher.group(2);
-                        Integer n2 = n2Str != null ? Integer.parseInt(n2Str) : null;
-                        TreeMap<Integer, Integer> gaps = getTranscriptGaps(genome, accession, transcript, "n");
-                        if (gaps == null) return null;
-                        int lastCoding = lastCodingBase(transcript, gaps);
-                        if (lastCoding != MISSING) {
-                            int g1 = utrToGenomicPosition(transcript, lastCoding + n1, gaps);
-                            int g2 = n2 != null ? utrToGenomicPosition(transcript, lastCoding + n2, gaps) : g1;
-                            if (g1 <= 0 || g2 <= 0) return null;
-                            // Apply intronic offset (single value) to both ends if present
-                            String offsetStr = utr3Matcher.group(3);
-                            if (offsetStr != null) {
-                                int offset = Integer.parseInt(offsetStr);
-                                if (transcript.getStrand() == Strand.NEGATIVE) offset = -offset;
-                                g1 += offset;
-                                g2 += offset;
-                            }
-                            int start = Math.min(g1, g2);
-                            int endInclusive = Math.max(g1, g2);
-                            int endExclusive = endInclusive + 1;
-                            return new SearchCommand.SearchResult(SearchCommand.ResultType.LOCUS, transcript.getChr(), start, endExclusive);
-                        }
-                        return null;
-                    }
+                // Each end of the range has an optional 5' UTR (-) or 3' UTR (*) prefix and an optional intronic
+                // offset (e.g., c.215, c.-211-1058, c.*526_*529, c.-5_10, c.96+1_97-1)
+                Matcher matcher = Pattern.compile("^([-*]?)(\\d+)([+-]\\d+)?(?:_([-*]?)(\\d+)([+-]\\d+)?)?").matcher(positionPart);
+                if (!matcher.find() || isIncomplete(positionPart, matcher)) return null;
 
-                    // CDS position with optional range
-                    // First parse endpoints c.X(_Y)? ignoring intronic offsets
-                    Matcher cpos = Pattern.compile("^(\\d+)(?:_(\\d+))?").matcher(positionPart);
-                    if (!cpos.find()) return null;
-                    int c1 = Integer.parseInt(cpos.group(1));
-                    String c2Str = cpos.group(2);
-                    int c2 = c2Str != null ? Integer.parseInt(c2Str) : c1;
-
-                    // Map both coding positions to genomic, adjusting for transcript bases missing from the genome
-                    TreeMap<Integer, Integer> gaps = getTranscriptGaps(genome, accession, transcript, "c");
-                    if (gaps == null) return null;
-                    int g1 = transcript.codingToGenomePosition(removeGaps(c1, gaps));
-                    int g2 = transcript.codingToGenomePosition(removeGaps(c2, gaps));
-                    if (g1 <= 0 || g2 <= 0) return null;
-
-                    // Now parse optional intronic offsets for each endpoint separately
-                    // Patterns like: 123+5 or 123-2 at the beginning, optionally followed by _ and second with offset
-                    Matcher offs = Pattern.compile("^(\\d+)([+-]\\d+)?(?:_(\\d+)([+-]\\d+)?)?").matcher(positionPart);
-                    if (offs.find()) {
-                        String off1Str = offs.group(2);
-                        String off2Str = offs.group(4);
-                        if (off1Str != null) {
-                            int off1 = Integer.parseInt(off1Str);
-                            if (transcript.getStrand() == Strand.NEGATIVE) off1 = -off1;
-                            g1 += off1;
-                        }
-                        if (off2Str != null) {
-                            int off2 = Integer.parseInt(off2Str);
-                            if (transcript.getStrand() == Strand.NEGATIVE) off2 = -off2;
-                            g2 += off2;
-                        }
-                    }
-
-                    // If there is no explicit second coding position, ensure single-site locus
-                    if (c2Str == null) {
-                        g2 = g1;
-                    }
-
-                    int start = Math.min(g1, g2);
-                    int endInclusive = Math.max(g1, g2);
-                    int endExclusive = endInclusive + 1;
-                    return new SearchCommand.SearchResult(SearchCommand.ResultType.LOCUS, transcript.getChr(), start, endExclusive);
+                for (int i = 1; i <= 4; i += 3) {
+                    if (matcher.group(i + 1) == null) continue;
+                    String prefix = matcher.group(i);
+                    String acc = accession;
+                    SearchCommand.SearchResult error = checkIntronAnchor(hgvs, transcript, "c." + prefix,
+                            Integer.parseInt(matcher.group(i + 1)), matcher.group(i + 2),
+                            n -> codingToGenomicPosition(genome, acc, transcript, prefix, String.valueOf(n), null));
+                    if (error != null) return error;
                 }
-                return null;
+
+                int g1 = codingToGenomicPosition(genome, accession, transcript, matcher.group(1), matcher.group(2), matcher.group(3));
+                int g2 = matcher.group(5) == null ? g1 :
+                        codingToGenomicPosition(genome, accession, transcript, matcher.group(4), matcher.group(5), matcher.group(6));
+                if (g1 <= 0 || g2 <= 0) return null;
+
+                return createResult(hgvs, positionPart.substring(matcher.end()), genome, accession, transcript,
+                        transcript.getChr(), Math.min(g1, g2), Math.max(g1, g2) + 1);
             }
             default:
                 return null;
         }
+    }
+
+    /**
+     * True if only part of the position could be parsed, for example the uncertain range "c.96+?_97-?".  The
+     * location would be misleading.
+     */
+    private static boolean isIncomplete(String positionPart, Matcher matcher) {
+        return matcher.end() < positionPart.length() && "_+-?*".indexOf(positionPart.charAt(matcher.end())) >= 0;
+    }
+
+    /**
+     * Convert one end of a coding (c.) position to a 0-based genomic position.  Returns -1 if it can not be mapped.
+     *
+     * @param prefix "-" for the 5' UTR, "*" for the 3' UTR, otherwise empty
+     * @param offset intronic offset, or null
+     */
+    private static int codingToGenomicPosition(Genome genome, String accession, BasicFeature transcript,
+                                               String prefix, String number, String offset) {
+        int n = Integer.parseInt(number);
+        int position;
+        if (prefix.isEmpty()) {
+            // Adjust for transcript bases missing from the genome
+            TreeMap<Integer, Integer> gaps = getTranscriptGaps(genome, accession, transcript, "c");
+            if (gaps == null) return -1;
+            position = transcript.codingToGenomePosition(removeGaps(n, gaps));
+        } else {
+            // UTR positions are counted along the exons from the first or last coding base
+            boolean utr5 = "-".equals(prefix);
+            TreeMap<Integer, Integer> gaps = getTranscriptGaps(genome, accession, transcript, "n");
+            if (gaps == null) return -1;
+            int codingBase = utr5 ? firstCodingBase(genome, accession, transcript, gaps) : lastCodingBase(transcript, gaps);
+            if (codingBase == MISSING) return -1;
+            position = utrToGenomicPosition(transcript, utr5 ? codingBase - n : codingBase + n, gaps);
+        }
+        if (position <= 0) return -1;
+        return applyOffset(transcript, position, offset);
+    }
+
+    /**
+     * Convert one end of a non-coding (n.) position to a 0-based genomic position.  Returns -1 if it can not be mapped.
+     *
+     * @param offset intronic offset, or null
+     */
+    private static int nonCodingToGenomicPosition(BasicFeature transcript, String number, String offset,
+                                                  TreeMap<Integer, Integer> gaps) {
+        int t = Integer.parseInt(number);
+        if (t > 0) t = removeGaps(t, gaps);
+        if (t == MISSING) return -1;
+        int position = transcriptPositionToGenomicPosition(transcript, t);
+        if (position <= 0) return -1;
+        return applyOffset(transcript, position, offset);
+    }
+
+    /**
+     * An intronic offset is counted from the last base of an exon (+) or the first base of an exon (-).  Returns an
+     * error result if the position the offset is counted from is neither, the notation is not valid and the
+     * location would not be the one intended.  A valid position is suggested if there is one nearby.
+     *
+     * @param label     notation up to the position, for example "c." or "c.*"
+     * @param n         the position the offset is counted from
+     * @param offset    intronic offset, or null
+     * @param toGenomic converts a position to a 0-based genomic position
+     * @return an error result, or null if the notation is valid
+     */
+    private static SearchCommand.SearchResult checkIntronAnchor(String hgvs, BasicFeature transcript, String label,
+                                                                int n, String offset, IntUnaryOperator toGenomic) {
+        if (offset == null) return null;
+        boolean last = offset.startsWith("+");
+        int position = toGenomic.applyAsInt(n);
+        if (position <= 0 || isExonEdge(transcript, position, last)) return null;
+
+        // Outside the transcript there are no introns, the offset is a plain count of bases (e.g. c.-211-1058)
+        int target = applyOffset(transcript, position, offset);
+        if (target < transcript.getStart() || target >= transcript.getEnd()) return null;
+
+        String message = hgvs + ": " + label + n + " is not the " + (last ? "last" : "first") + " base of an exon.";
+        // The search is limited to a few bases, a suggestion further away is as likely to be wrong
+        for (int k = 1; k <= 5 && !message.endsWith("?"); k++) {
+            for (int candidate : new int[]{n - k, n + k}) {
+                if (candidate > 0 && isExonEdge(transcript, toGenomic.applyAsInt(candidate), last)) {
+                    message += "  Did you mean " + label + candidate + offset + "?";
+                    break;
+                }
+            }
+        }
+        SearchCommand.SearchResult result = new SearchCommand.SearchResult();
+        result.setMessage(message);
+        return result;
+    }
+
+    /**
+     * True if the 0-based genomic position is the last, or first, base of an exon in the direction of transcription.
+     */
+    private static boolean isExonEdge(BasicFeature transcript, int position, boolean last) {
+        boolean end = last == (transcript.getStrand() != Strand.NEGATIVE);
+        for (Exon exon : transcript.getExons()) {
+            if (position == (end ? exon.getEnd() - 1 : exon.getStart())) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Apply an intronic offset, which is in the direction of transcription.
+     */
+    private static int applyOffset(BasicFeature transcript, int position, String offset) {
+        if (offset == null) return position;
+        int o = Integer.parseInt(offset);
+        return transcript.getStrand() == Strand.NEGATIVE ? position - o : position + o;
+    }
+
+    /**
+     * Create the search result for a location, 0-based and half-open.  If the notation is a substitution, for
+     * example "c.215C>G", its reference base is compared to the genome.  A difference means the location is not the
+     * one intended, the result is an error.
+     *
+     * @param variant    the notation following the position, e.g. "C>G"
+     * @param transcript the transcript for "c" and "n" notations, otherwise null
+     */
+    private static SearchCommand.SearchResult createResult(String hgvs, String variant, Genome genome, String accession,
+                                                           BasicFeature transcript, String chr, int start, int end) {
+
+        Matcher matcher = Pattern.compile("^([ACGTU])>", Pattern.CASE_INSENSITIVE).matcher(variant);
+        byte[] sequence = end - start == 1 && matcher.find() ? genome.getSequence(chr, start, end) : null;
+        if (sequence != null && sequence.length == 1) {
+            boolean negative = transcript != null && transcript.getStrand() == Strand.NEGATIVE;
+            char genomeBase = Character.toUpperCase((char) (negative ? SequenceUtil.complement(sequence[0]) : sequence[0]));
+            char base = Character.toUpperCase(matcher.group(1).charAt(0));
+            if (base == 'U') base = 'T';
+            if (base != genomeBase && !isKnownMismatch(genome, accession, transcript, start)) {
+                SearchCommand.SearchResult result = new SearchCommand.SearchResult();
+                result.setMessage(hgvs + ": reference base " + base + " does not match the genome, which has " +
+                        genomeBase + " at " + chr + ":" + end +
+                        (negative ? " (reverse strand)" : ""));
+                return result;
+            }
+        }
+        return new SearchCommand.SearchResult(SearchCommand.ResultType.LOCUS, chr, start, end);
+    }
+
+    /**
+     * True if the transcript is known to differ from the genome at the position.
+     */
+    private static boolean isKnownMismatch(Genome genome, String accession, BasicFeature transcript, int position) {
+        List<BasicFeature> diffs = transcript == null ? null : genome.getRefseqDiffs(accession, transcript);
+        if (diffs != null) {
+            for (BasicFeature diff : diffs) {
+                if (diff.getName() != null && diff.getName().startsWith("Mismatch") &&
+                        diff.getStart() <= position && position < diff.getEnd()) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /**
@@ -313,7 +378,7 @@ public class HGVS {
         // Handle positions upstream of transcript start (negative n. values)
         if (transcriptPos <= 0) {
             int d = Math.abs(transcriptPos);
-            return transcript.getStrand() == Strand.POSITIVE ? (transcript.getStart() - d) : (transcript.getEnd() + d);
+            return transcript.getStrand() == Strand.POSITIVE ? (transcript.getStart() - d) : (transcript.getEnd() + d - 1);
         }
 
         List<Exon> exons = transcript.getExons();
