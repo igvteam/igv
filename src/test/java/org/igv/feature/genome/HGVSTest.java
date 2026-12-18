@@ -299,6 +299,7 @@ public class HGVSTest extends AbstractHeadlessTest {
     public void testGeneSymbolManeSelect() throws Exception {
         assertEquals(140753335, HGVS.search("BRAF:c.1799T>A", genome).getStart());
         assertEquals(140753335, HGVS.search("NM_001374258.1:c.1919T>A", genome).getStart());
+        assertTrue(HGVS.createHGVSAnnotation(genome, "chr7", 140753335, (byte) 'A', (byte) 'T').startsWith("NM_004333.6:c.1799"));
     }
 
     // Test case adapted from ClinVar entry

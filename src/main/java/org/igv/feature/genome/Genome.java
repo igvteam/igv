@@ -892,13 +892,20 @@ public class Genome {
         }
         if (maneFeatureSource != null) {
             try {
+                // Prefer MANE Select where a MANE Plus Clinical transcript also overlaps the position
+                BasicFeature transcript = null;
                 Iterator<IGVFeature> features = maneFeatureSource.getFeatures(chr, position, position + 1);
                 while (features.hasNext()) {
                     IGVFeature feature = features.next();
                     if (feature.getStart() <= position && feature.getEnd() > position && feature instanceof BasicFeature) {
-                        return (BasicFeature) feature;
+                        if ("MANE Select".equals(((BasicFeature) feature).getAttribute("maneStat"))) {
+                            return (BasicFeature) feature;
+                        } else if (transcript == null) {
+                            transcript = (BasicFeature) feature;
+                        }
                     }
                 }
+                return transcript;
             } catch (IOException e) {
                 log.error("Error fetching MANE transcript", e);
             }
