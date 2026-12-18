@@ -2241,7 +2241,7 @@ public class VariantTrack extends FeatureTrack implements IGVEventObserver {
         if (json.has("colorByScale") && getColorBy() != null) {
             try {
                 setColorScale(getColorBy(), VariantTrackMenuHelper.toThemeDefault(
-                        (AbstractColorScale) ColorScaleFactory.getScaleFromString(json.getString("colorByScale"))));
+                        (AbstractColorScale) ColorScaleFactory.getScaleFromString(json.getString("colorByScale")), getColorBy()));
             } catch (Exception e) {
                 log.error("Unrecognized colorByScale: " + json.getString("colorByScale"));
             }
@@ -2256,7 +2256,7 @@ public class VariantTrack extends FeatureTrack implements IGVEventObserver {
             if (json.has("genotypeColorByScale")) {
                 try {
                     setColorScale(key, VariantTrackMenuHelper.toThemeDefault(
-                            (AbstractColorScale) ColorScaleFactory.getScaleFromString(json.getString("genotypeColorByScale"))));
+                            (AbstractColorScale) ColorScaleFactory.getScaleFromString(json.getString("genotypeColorByScale")), key));
                 } catch (Exception e) {
                     log.error("Unrecognized genotypeColorByScale: " + json.getString("genotypeColorByScale"));
                 }
