@@ -277,7 +277,6 @@ public class AlignmentTrack extends AbstractTrack implements IGVEventObserver {
     private int collapsedHeight = 9;
     private final int minHeight = 50;
 
-    private Rectangle downsampleRect;
     private ColorTable readNamePalette;
     private final HashMap<String, Color> selectedReadNames = new HashMap<>();
 
@@ -570,18 +569,12 @@ public class AlignmentTrack extends AbstractTrack implements IGVEventObserver {
         }
 
         // Top gap.
-        boolean downsampled = false;
-        if (clipBounds.y < yOffset + DS_MARGIN_0 + DOWNSAMPLED_ROW_HEIGHT) {
-            Rectangle dsRect = new Rectangle(trackRect);
-            dsRect.y = yOffset + DS_MARGIN_0;
-            dsRect.height = DOWNSAMPLED_ROW_HEIGHT;
-            downsampled = renderDownsampledIntervals(context, dsRect);
-        }
+        Rectangle dsRect = new Rectangle(trackRect);
+        dsRect.y = yOffset + DS_MARGIN_0;
+        dsRect.height = DOWNSAMPLED_ROW_HEIGHT;
+        boolean downsampled = renderDownsampledIntervals(context, dsRect);
         if (downsampled) {
             yOffset += DS_MARGIN_0 + DOWNSAMPLED_ROW_HEIGHT;
-            this.downsampleRect = downsampleRect;
-        } else {
-            this.downsampleRect = null;
         }
         yOffset += DS_MARGIN_0;
 
@@ -595,7 +588,7 @@ public class AlignmentTrack extends AbstractTrack implements IGVEventObserver {
 
         // Might be offscreen
 
-        final AlignmentInterval loadedInterval = dataManager.getLoadedInterval(context.getReferenceFrame());
+        final AlignmentInterval loadedInterval = dataManager.getLoadedInterval(context.getReferenceFrame(), true);
         if (loadedInterval == null) return false;
 
         Graphics2D g = context.getGraphic2DForColor(darkMode ? Color.white : Color.black);
@@ -719,7 +712,6 @@ public class AlignmentTrack extends AbstractTrack implements IGVEventObserver {
     public void renderExpandedInsertion(InsertionMarker insertionMarker, RenderContext context, Rectangle inputRect) {
 
         int margin = AlignmentRenderer.rowMargin(rowHeight);
-        inputRect.y += DS_MARGIN_0 + DOWNSAMPLED_ROW_HEIGHT + DS_MARGIN_0;
 
         final AlignmentInterval loadedInterval = dataManager.getLoadedInterval(context.getReferenceFrame(), true);
         PackedAlignments groups = dataManager.getGroups(loadedInterval, renderOptions);
@@ -730,9 +722,16 @@ public class AlignmentTrack extends AbstractTrack implements IGVEventObserver {
 
         Rectangle clipBounds = context.getClipBounds();
 
+        // Top offset of the alignment rows, this must match the offset computed in render()
+        int yOffset = sequenceTrack == null ? 0 : sequenceTrack.getHeight();
+        if (loadedInterval != null && loadedInterval.getDownsampledIntervals().size() > 0) {
+            yOffset += DS_MARGIN_0 + DOWNSAMPLED_ROW_HEIGHT;
+        }
+        yOffset += DS_MARGIN_0;
+
         // Divide rectangle into equal height levels
-        double y = inputRect.getY() - 3;
-        int intH = getDisplayMode() == DisplayMode.COLLAPSED ? collapsedHeight : Math.max(1, rowHeight);
+        double y = inputRect.getY() + yOffset;
+        int intH = Math.max(1, rowHeight);
 
         for (Map.Entry<String, List<Row>> entry : groups.entrySet()) {
             // Loop through the alignment rows for this group
@@ -843,18 +842,17 @@ public class AlignmentTrack extends AbstractTrack implements IGVEventObserver {
 
     public String getValueStringAt(String chr, double position, int mouseX, int mouseY, ReferenceFrame frame) {
 
-        if (downsampleRect != null && mouseY > downsampleRect.y && mouseY <= downsampleRect.y + downsampleRect.height) {
-            AlignmentInterval loadedInterval = dataManager.getLoadedInterval(frame);
-            if (loadedInterval == null) {
-                return null;
-            } else {
-                List<DownsampledInterval> intervals = loadedInterval.getDownsampledIntervals();
-                DownsampledInterval interval = FeatureUtils.getFeatureAt(position, 0, intervals);
-                if (interval != null) {
-                    return interval.getValueString();
-                }
-                return null;
+        // The downsampled row, drawn above the alignments if the frame has downsampled intervals.  See render()
+        AlignmentInterval loadedInterval = dataManager.getLoadedInterval(frame, true);
+        int dsY = (sequenceTrack == null ? 0 : sequenceTrack.getHeight()) + DS_MARGIN_0;
+        if (loadedInterval != null && loadedInterval.getDownsampledIntervals().size() > 0 &&
+                mouseY > dsY && mouseY <= dsY + DOWNSAMPLED_ROW_HEIGHT) {
+            List<DownsampledInterval> intervals = loadedInterval.getDownsampledIntervals();
+            DownsampledInterval interval = FeatureUtils.getFeatureAt(position, 0, intervals);
+            if (interval != null) {
+                return interval.getValueString();
             }
+            return null;
         } else {
             Alignment feature = getAlignmentAt(position, mouseY, frame);
             if (feature != null) {
