@@ -239,6 +239,8 @@ public class HGVSTest extends AbstractHeadlessTest {
 
         // SHANK3, the transcript has C at c.1568 where the genome has T
         assertEquals(50697557, HGVS.search("NM_001372044.2:c.1568C>G", genome).getStart());
+        // The same by gene symbol, the transcript found for it has the differences
+        assertEquals(50697557, HGVS.search("SHANK3:c.1568C>G", genome).getStart());
     }
 
     /**
