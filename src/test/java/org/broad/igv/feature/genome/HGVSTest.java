@@ -361,7 +361,8 @@ public class HGVSTest extends AbstractHeadlessTest {
         }
 
         // An uncertain range can not be located
-        assertNull(HGVS.search("NM_000546.6:c.96+?_97-?del", genome));
+        assertEquals(SearchCommand.ResultType.ERROR, HGVS.search("NM_000546.6:c.96+?_97-?del", genome).getType());
+        assertEquals(SearchCommand.ResultType.ERROR, HGVS.search("NC_000017.11:g.7676154_?del", genome).getType());
     }
 
     /**
@@ -396,6 +397,9 @@ public class HGVSTest extends AbstractHeadlessTest {
         assertTrue(result.getMessage().endsWith("Did you mean c.96+1?"));
         assertTrue(HGVS.search("NM_000546.6:c.98-2", genome).getMessage().endsWith("Did you mean c.97-2?"));
         assertTrue(HGVS.search("NM_000546.6:c.-30+5G>C", genome).getMessage().endsWith("Did you mean c.-29+5?"));
+
+        // A position upstream of the transcript is not in an exon, the offset is a plain count of bases
+        assertEquals(SearchCommand.ResultType.LOCUS, HGVS.search("NM_000546.6:c.-300+200", genome).getType());
 
         // PHF6, the coding sequence ends at the end of an exon.  ClinVar names the intron c.*1098+1
         assertEquals(134425330, HGVS.search("NM_001015877.2:c.1098+1G>T", genome).getStart());
