@@ -147,6 +147,11 @@ public class CytobandRenderer {
                     g2D.fillRect(s, y, (e - s), height);
                     g2D.setColor(darkMode ? Color.GRAY : Color.BLACK);
                     g2D.drawRect(s, y, (e - s), height);
+                    if (darkMode) {
+                        // Thicken the top and bottom edges; a 1 px outline is easy to miss around a black band
+                        g2D.drawLine(s, y - 1, e, y - 1);
+                        g2D.drawLine(s, y + height + 1, e, y + height + 1);
+                    }
                 }
             }
             lastPX = e;

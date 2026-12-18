@@ -79,7 +79,7 @@ public class ProportionalArcRenderer implements BedPERenderer {
 
                         BedPE feature = bedPE;
 
-                        Color fcolor = feature.getColor() == null ? trackColor : feature.getColor();
+                        Color fcolor = feature.getColor() == null ? trackColor : UIConstants.getDisplayColor(feature.getColor());
                         if (fcolor != null) {
                             g.setColor(fcolor);
                         }
@@ -114,7 +114,7 @@ public class ProportionalArcRenderer implements BedPERenderer {
 
                     } else {
                         Color fcolor = bedPE.getColor() == null
-                                ? UIConstants.getTrackPanelForeground() : bedPE.getColor();
+                                ? UIConstants.getTrackPanelForeground() : UIConstants.getDisplayColor(bedPE.getColor());
                         g.setColor(fcolor);
                         double ps = ((bedPE.getStart() + bedPE.getEnd()) / 2 - origin) / locScale;
                         int yBase = direction == UP ? trackRectangle.y + trackRectangle.height - h : trackRectangle.y + gap;

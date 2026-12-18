@@ -83,7 +83,7 @@ public class Region extends AbstractMapping
 
     pw.print(getFromChr() + "\t" + getFromStart() + "\t" + getFromEnd() + "\t" + name + "\t1000\t" +
             (getDirection() ? "+" : "-") + "\t" + getFromStart() + "\t" + getFromEnd() + "\t" +
-            convertColorToRGBString(ChromosomeColors.getColor(getToChr())) + "\t" + blockCount + "\t" +
+            convertColorToRGBString(ChromosomeColors.getBaseColor(getToChr())) + "\t" + blockCount + "\t" +
             blockSizes + "\t" + blockStarts);
 
     return sw.toString();

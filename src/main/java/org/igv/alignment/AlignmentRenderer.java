@@ -62,6 +62,7 @@ public class AlignmentRenderer {
     private static final Color RR_COLOR = new Color(20, 50, 200);
     private static final Color LL_COLOR = new Color(0, 150, 150);
     private static final Color smallISizeColor = new Color(0, 0, 150);
+    private static final Color smallISizeColorDark = Globals.DARK_MODE_BLUE;  // (0,0,150) vanishes on a dark panel
     private static final Color largeISizeColor = new Color(200, 0, 0);
     private static final Color OUTLINE_COLOR = new Color(185, 185, 185);
 
@@ -1288,7 +1289,7 @@ public class AlignmentRenderer {
                             }
 
                             if (readDistance < minThreshold) {
-                                c = smallISizeColor;
+                                c = Globals.isDarkMode() ? smallISizeColorDark : smallISizeColor;
                             } else if (readDistance > maxThreshold) {
                                 c = largeISizeColor;
                             }

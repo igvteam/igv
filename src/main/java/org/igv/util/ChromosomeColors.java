@@ -1,5 +1,6 @@
 package org.igv.util;
 
+import org.igv.Globals;
 import org.igv.ui.color.ColorUtilities;
 
 import java.awt.*;
@@ -10,8 +11,39 @@ public class ChromosomeColors {
 
     private static Map<String, Color> colorMap ;
 
+    /**
+     * Dark mode replacements for the few colors that are close to unreadable against a dark panel background.
+     * Chromosomes not listed here use the same color in both modes.
+     */
+    private static final Map<String, Color> darkColorMap = Map.of(
+            "chrUn", new Color(160, 160, 160),
+            "chr8", new Color(205, 90, 170),
+            "chr17", new Color(150, 110, 220),
+            "chr19", new Color(200, 120, 230),
+            "chr33", new Color(230, 70, 110),
+            "chr34", new Color(230, 90, 60),
+            "chr41", new Color(70, 120, 230),
+            "chr42", new Color(110, 90, 240),
+            "chr43", new Color(170, 90, 235),
+            "chr44", new Color(225, 80, 200));
 
-    public static synchronized Color getColor(String chr) {
+
+    /**
+     * The color to draw with: the dark mode replacement, if there is one and a dark theme is in use, otherwise
+     * the base color.
+     */
+    public static Color getColor(String chr) {
+        String key = chr.startsWith("chr") ? chr : "chr" + chr;
+        if (Globals.isDarkMode() && darkColorMap.containsKey(key)) {
+            return darkColorMap.get(key);
+        }
+        return getBaseColor(chr);
+    }
+
+    /**
+     * The color independent of the theme, for values written to files.
+     */
+    public static synchronized Color getBaseColor(String chr) {
         if (!chr.startsWith("chr")) {
             chr = "chr" + chr;
         }

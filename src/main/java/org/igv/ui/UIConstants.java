@@ -103,6 +103,28 @@ public class UIConstants {
     }
 
     /**
+     * A feature color read from a file, adjusted for display.  Black is the usual "no color" value in feature files
+     * (BED itemRgb of 0, for example) and is invisible against a dark panel background, so there it is replaced
+     * by a mid gray -- light enough to stand out, not so bright that filled features glare or hide the white
+     * strand arrows drawn on them.  All other colors, and light mode, are returned unchanged.
+     */
+    public static Color getDisplayColor(Color featureColor) {
+        return Color.black.equals(featureColor) && isTrackPanelDark() ? DARK_MODE_BLACK : featureColor;
+    }
+
+    private static final Color DARK_MODE_BLACK = new Color(160, 160, 160);
+
+    /**
+     * True if a dark theme is in use and the track panel background is actually dark.  The background can be set
+     * explicitly by preference, so a dark theme alone does not imply a dark panel.
+     */
+    public static boolean isTrackPanelDark() {
+        if (!Globals.isDarkMode()) return false;
+        Color bg = getTrackPanelBackground();
+        return bg.getRed() + bg.getGreen() + bg.getBlue() < 3 * 128;
+    }
+
+    /**
      * Background for the track panels and the fixed strips beside them (selection checkboxes, drag handles).
      * <p>
      * The BACKGROUND_COLOR preference default is tuned for light mode, so in dark mode it is honored only if the

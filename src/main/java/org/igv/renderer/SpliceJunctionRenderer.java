@@ -12,6 +12,7 @@
  import org.igv.track.FeatureTrack;
  import org.igv.track.RenderContext;
  import org.igv.track.Track;
+ import org.igv.ui.UIConstants;
  import org.igv.ui.color.ColorUtilities;
 
  import java.awt.*;
@@ -126,7 +127,7 @@
 
          Strand strand = junctionFeature.getStrand();
          float depth = junctionFeature.getJunctionDepth();
-         Color featureColor = junctionFeature.getColor();
+         Color featureColor = UIConstants.getDisplayColor(junctionFeature.getColor());
 
 
          boolean isPositiveStrand = true;

@@ -59,6 +59,8 @@ public class VariantRenderer {
     private Color colorHomVarAlpha;
     private Color colorHet;
     private Color colorHetAlpha;
+    // The stock no-call gray (230,230,230) glares on a dark panel
+    private static final Color DARK_MODE_NOCALL = new Color(100, 100, 100);
     private Color colorNoCall;
     private Color colorNoCallAlpha;
 
@@ -104,8 +106,9 @@ public class VariantRenderer {
             colorHet = het;
             colorHetAlpha = ColorUtilities.getCompositeColor(colorHet, alphaValue);
         }
-        if (!prefMgr.getAsColor(NOCALL_COLOR).equals(colorNoCall)) {
-            colorNoCall = prefMgr.getAsColor(NOCALL_COLOR);
+        final Color noCall = prefMgr.getAsColor(NOCALL_COLOR, DARK_MODE_NOCALL);
+        if (!noCall.equals(colorNoCall)) {
+            colorNoCall = noCall;
             colorNoCallAlpha = ColorUtilities.getCompositeColor(colorNoCall, alphaValue);
         }
 

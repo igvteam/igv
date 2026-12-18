@@ -21,6 +21,7 @@ import org.igv.session.SessionAttribute;
 import org.igv.ui.FontManager;
 import org.igv.ui.IGV;
 import org.igv.ui.TooltipTextFrame;
+import org.igv.ui.UIConstants;
 import org.igv.ui.color.ColorUtilities;
 import org.igv.ui.panel.*;
 import org.igv.ui.util.UIUtilities;
@@ -1061,7 +1062,7 @@ public abstract class AbstractTrack implements Track {
 
         // No explicitly set color, try the feature itself
         if (featureColor == null) {
-            featureColor = feature.getColor();
+            featureColor = UIConstants.getDisplayColor(feature.getColor());
         }
 
         // If still no color use defaults

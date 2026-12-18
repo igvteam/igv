@@ -5,6 +5,7 @@ import org.igv.track.RenderContext;
 import org.igv.track.Track;
 import org.igv.ui.FontManager;
 import org.igv.ui.IGV;
+import org.igv.ui.UIConstants;
 
 import java.awt.*;
 import java.awt.geom.Arc2D;
@@ -56,7 +57,7 @@ public class ArcRenderer extends FeatureRenderer {
 
                 // Set color used to draw the feature
 
-                Color color = feature.getColor();
+                Color color = UIConstants.getDisplayColor(feature.getColor());
                 if(color == null) {
                     color = track.getColor();
                 }
