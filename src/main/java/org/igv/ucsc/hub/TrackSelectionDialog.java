@@ -86,7 +86,28 @@ public class TrackSelectionDialog extends JDialog {
         this.autoselectDefaults = autoselectDefaults;
         this.hub = hub;
         init(trackConfigContainers, unsupportedTrackCount, unsupportedTrackTypes);
-        setLocationRelativeTo(owner);
+        fitToScreen(this, getOwner(), 1200, 1000);
+    }
+
+    /**
+     * Size a dialog to its owner, up to the given maximum, and center it on the owner.  The dialog is kept within the
+     * usable area of the owner's screen, which excludes the taskbar, so that the buttons at the bottom can be reached.
+     * The owner itself can extend beyond that area.
+     */
+    static void fitToScreen(Window dialog, Window owner, int maxWidth, int maxHeight) {
+        GraphicsConfiguration gc = owner.getGraphicsConfiguration();
+        Rectangle screen = gc.getBounds();
+        Insets insets = Toolkit.getDefaultToolkit().getScreenInsets(gc);
+        screen = new Rectangle(screen.x + insets.left, screen.y + insets.top,
+                screen.width - insets.left - insets.right, screen.height - insets.top - insets.bottom);
+
+        Rectangle ownerBounds = owner.getBounds();
+        dialog.setSize(new Dimension(Math.min(Math.min(ownerBounds.width, screen.width), maxWidth),
+                Math.min(Math.min(ownerBounds.height, screen.height), maxHeight)));
+        dialog.setLocationRelativeTo(owner);
+        Point location = dialog.getLocation();
+        dialog.setLocation(Math.max(screen.x, Math.min(location.x, screen.x + screen.width - dialog.getWidth())),
+                Math.max(screen.y, Math.min(location.y, screen.y + screen.height - dialog.getHeight())));
     }
 
     /**
@@ -133,9 +154,6 @@ public class TrackSelectionDialog extends JDialog {
     void init(List<TrackConfigContainer> trackConfigContainers, int unsupportedTrackCount, Set<String> unsupportedTrackTypes) {
 
         setTitle(this.hub.getLongLabel());
-
-        Rectangle ownerBounds = getOwner().getBounds();
-        setSize(new Dimension(Math.min(ownerBounds.width, 1200), Math.min(ownerBounds.height, 1000)));
 
         categoryPanels = new ArrayList<>();
 
@@ -477,9 +495,7 @@ public class TrackSelectionDialog extends JDialog {
                     label);
 
             if (owner != null) {
-                Rectangle ownerBounds = owner.getBounds();
-                chooser.setSize(new Dimension(Math.min(ownerBounds.width, 1200), Math.min(ownerBounds.height, 800)));
-                chooser.setLocationRelativeTo(owner);
+                fitToScreen(chooser, owner, 1200, 800);
             }
             chooser.setVisible(true);
 
