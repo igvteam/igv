@@ -221,17 +221,22 @@ public class IGV implements IGVEventObserver {
 
         // Set the application's previous location and size
         // get the current main screen bounds
-        Dimension screenBounds = Toolkit.getDefaultToolkit().getScreenSize();
+        // The default bounds are limited to the usable area of the screen, which excludes the taskbar
+        Rectangle screenBounds = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
         Rectangle applicationBounds = preferences.getApplicationFrameBounds();
 
         // get info of all screens and store them into the array
         GraphicsEnvironment graphEnv = GraphicsEnvironment.getLocalGraphicsEnvironment();
         GraphicsDevice[] graphDev = graphEnv.getScreenDevices();
         Rectangle[] boundsArr = new Rectangle[graphDev.length];
+        Rectangle[] usableBoundsArr = new Rectangle[graphDev.length];
 
         for (int i = 0; i < graphDev.length; ++i) {
             GraphicsConfiguration curCon = graphDev[i].getDefaultConfiguration();
             boundsArr[i] = curCon.getBounds();
+            Insets insets = Toolkit.getDefaultToolkit().getScreenInsets(curCon);
+            usableBoundsArr[i] = new Rectangle(boundsArr[i].x + insets.left, boundsArr[i].y + insets.top,
+                    boundsArr[i].width - insets.left - insets.right, boundsArr[i].height - insets.top - insets.bottom);
         }
 
         //set a flag which indicates if the user preference is empty, or if the (x,y) in the user preference is not contained in any screen
@@ -244,11 +249,13 @@ public class IGV implements IGVEventObserver {
             int userY = applicationBounds.y;
             double userMaxX = applicationBounds.getMaxX();
             double userMaxY = applicationBounds.getMaxY();
-            for (Rectangle curScreen : boundsArr) {
+            for (int i = 0; i < boundsArr.length; i++) {
+                Rectangle curScreen = boundsArr[i];
                 if (curScreen.contains(userX, userY)) {
                     isNullOrNotContained = false;
                     if (userMaxX >= curScreen.getMaxX() || userMaxY >= curScreen.getMaxY()) {
-                        applicationBounds = new Rectangle(curScreen.x, curScreen.y, Math.min(1150, curScreen.width), Math.min(800, curScreen.height));
+                        Rectangle usable = usableBoundsArr[i];
+                        applicationBounds = new Rectangle(usable.x, usable.y, Math.min(1150, usable.width), Math.min(800, usable.height));
                     }
                     break;
                 }
@@ -257,7 +264,7 @@ public class IGV implements IGVEventObserver {
         if (isNullOrNotContained) {
             // user's preference is null or the (x,y) in user's preference is not contained in any screen
             // set the application to the main screen
-            applicationBounds = new Rectangle(0, 0, Math.min(1150, screenBounds.width), Math.min(800, screenBounds.height));
+            applicationBounds = new Rectangle(screenBounds.x, screenBounds.y, Math.min(1150, screenBounds.width), Math.min(800, screenBounds.height));
         }
         mainFrame.setBounds(applicationBounds);
 
