@@ -32,6 +32,8 @@ import java.util.stream.Collectors;
 
 public class ContactMapView extends JPanel implements IGVEventObserver, Paintable {
 
+    private static final int DEFAULT_SIZE = 800;  // Initial width and height of the map, in pixels
+
     private InteractionTrack track;
     private HicFile hicFile;
     private String normalization;
@@ -99,7 +101,8 @@ public class ContactMapView extends JPanel implements IGVEventObserver, Paintabl
         frame.setWidthInPixels(nBins);
 
         // Set initial preferred size but don't constrain min/max to allow resizing
-        setPreferredSize(new Dimension(nBins, nBins));
+        // The initial size is fixed, independent of the number of bins in view
+        setPreferredSize(new Dimension(DEFAULT_SIZE, DEFAULT_SIZE));
 
         // Add component listener to handle resize events
         this.addComponentListener(new ComponentAdapter() {
@@ -709,7 +712,17 @@ public class ContactMapView extends JPanel implements IGVEventObserver, Paintabl
 
             jf.getContentPane().add(mainPanel);
             jf.pack();
-            jf.setLocationRelativeTo(null);
+
+            // Keep the window within the usable area of the screen, which excludes the taskbar
+            Rectangle screen = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
+            int excess = Math.max(jf.getWidth() - screen.width, jf.getHeight() - screen.height);
+            if (excess > 0) {
+                int size = contactMapView.getPreferredSize().width - excess;
+                contactMapView.setPreferredSize(new Dimension(size, size));
+                rulerPanel.setPreferredSize(new Dimension(size, 50));
+                jf.pack();
+            }
+            jf.setLocation(screen.x + (screen.width - jf.getWidth()) / 2, screen.y + (screen.height - jf.getHeight()) / 2);
             jf.setVisible(true);
         });
     }
