@@ -55,11 +55,11 @@ jobs:
         "MAKENSIS=$makensis" >> $env:GITHUB_ENV
 
     - name: Build the installer
-      run: ./gradlew createWinWithJavaExeDist "-PjdkBundleWindows=$env:JRE_DIR" "-PmakensisCommand=$env:MAKENSIS"
+      run: ./gradlew createWinExeDist "-PjdkBundleWindows=$env:JRE_DIR" "-PmakensisCommand=$env:MAKENSIS"
 
     - name: Install
       run: |
-        $installer = Get-ChildItem build\IGV-WinExe-WithJava-dist\*-installer.exe
+        $installer = Get-ChildItem build\IGV-WinExe-dist\*-installer.exe
         $p = Start-Process $installer.FullName -ArgumentList '/S' -Wait -PassThru
         if ($p.ExitCode -ne 0) { throw "Installer exited with code $($p.ExitCode)" }
         $dir = "$env:ProgramFiles\IGV_user"

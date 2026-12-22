@@ -22,10 +22,11 @@ IGV (Integrative Genomics Viewer) is a desktop Java application for visualizing 
 # Build jar only
 ./gradlew jar
 
-# Platform-specific distributions
-./gradlew createMacDistZip
+# Platform-specific distributions, with bundled Java (require -PjdkBundleMac, -PjdkBundleMacIntel, -PjdkBundleLinux, -PjdkBundleWindows)
+./gradlew createMacAppDistZip
+./gradlew createMacAppIntelDistZip
 ./gradlew createLinuxDistZip
-./gradlew createWinDist
+./gradlew createWinExeDist
 ```
 
 After `createDist`, launch with `build/IGV-dist/igv.sh` (Linux), `igv.command` (Mac), or `igv.bat` (Windows).

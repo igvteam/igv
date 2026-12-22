@@ -232,23 +232,10 @@ tasks.register('createDistZip', Zip) {
     into "IGV_${version}"
 }
 
-// Create a linux distribution for IGV , excluding igvtools.  Basically identical to generic dist without window and mac scripts
+// Create a linux distrubtion with bundled Java
 tasks.register('createLinuxDistZip', Zip) {
     dependsOn createDist
     archiveFileName = "IGV_Linux_${version}.zip"
-    from("${buildDir}/IGV-dist") {
-        exclude "*.bat"
-        exclude "*.command"
-        exclude 'igvtools*'
-        exclude 'lib/genomes'
-    }
-    into "IGV_Linux_${version}"
-}
-
-// Create a linux distrubtion with bundled Java
-tasks.register('createLinuxWithJavaDistZip', Zip) {
-    dependsOn createDist
-    archiveFileName = "IGV_Linux_${version}_WithJava.zip"
     with copySpec { from jdkBundleLinux into "jdk-21" }
     from("${buildDir}/IGV-dist") {
         exclude "*.bat"
@@ -256,39 +243,10 @@ tasks.register('createLinuxWithJavaDistZip', Zip) {
         exclude 'igvtools*'
         exclude 'lib/genomes'
     }
-    into "IGV_Linux_${version}"
+    into "IGV_${version}"
     doLast {
         if (jdkBundleLinux == "") {
             throw new GradleException("Required property not set: jdkBundleLinux");
-        }
-    }
-}
-
-tasks.register('createMacDistZip', Zip) {
-    dependsOn createDist
-    archiveFileName = "IGV_MacApp_${version}.zip"
-    from("${buildDir}/IGV-dist") {
-        exclude "*.bat"
-        exclude "igvtools*"
-        exclude 'lib/genomes'
-    }
-
-    into "IGV_MacApp_${version}"
-}
-
-tasks.register('createMacWithJavaDistZip', Zip) {
-    dependsOn createDist
-    archiveFileName = "IGV_MacApp_${version}_WithJava.zip"
-    with copySpec { from jdkBundleMac into "jdk-21" }
-    from("${buildDir}/IGV-dist") {
-        exclude "*.bat"
-        exclude "igvtools*"
-        exclude 'lib/genomes'
-    }
-    into "IGV_MacApp_${version}"
-    doLast {
-        if (jdkBundleMac == "") {
-            throw new GradleException("Required property not set: jdkBundleMac");
         }
     }
 }
@@ -336,17 +294,7 @@ tasks.register('createMacAppDist', Copy) {
 
 tasks.register('createMacAppDistZip', Zip) {
     dependsOn createMacAppDist
-    archiveFileName = "IGV_MacApp_${version}.zip"
-    from("${buildDir}/IGV-MacApp-dist")
-
-    doLast {
-        //project.exec { commandLine('chmod', '775', createMacAppDistZip.archiveFileName) }
-    }
-}
-
-tasks.register('createMacAppWithJavaDistZip', Zip) {
-    dependsOn createMacAppDist
-    archiveFileName = "IGV_MacApp_${version}_WithJava.zip"
+    archiveFileName = "IGV_Mac_${version}.zip"
     with copySpec { from jdkBundleMac into "IGV_${version}.app/Contents/jdk-21" }
     from("${buildDir}/IGV-MacApp-dist")
 
@@ -354,13 +302,13 @@ tasks.register('createMacAppWithJavaDistZip', Zip) {
         if (jdkBundleMac == "") {
             throw new GradleException("Required property not set: jdkBundleMac");
         }
-        //project.exec { commandLine('chmod', '775', createMacAppWithJavaDistZip.archiveFileName) }
+        //project.exec { commandLine('chmod', '775', createMacAppDistZip.archiveFileName) }
     }
 }
 
-tasks.register('createMacAppIntelWithJavaDistZip', Zip) {
+tasks.register('createMacAppIntelDistZip', Zip) {
     dependsOn createMacAppDist
-    archiveFileName = "IGV_MacAppIntel_${version}_WithJava.zip"
+    archiveFileName = "IGV_MacIntel_${version}.zip"
     with copySpec { from jdkBundleMacIntel into "IGV_${version}.app/Contents/jdk-21" }
     from("${buildDir}/IGV-MacApp-dist")
 
@@ -368,12 +316,13 @@ tasks.register('createMacAppIntelWithJavaDistZip', Zip) {
         if (jdkBundleMacIntel == "") {
             throw new GradleException("Required property not set: jdkBundleMacIntel");
         }
-        //project.exec { commandLine('chmod', '775', createMacAppWithJavaDistZip.archiveFileName) }
+        //project.exec { commandLine('chmod', '775', createMacAppDistZip.archiveFileName) }
     }
 }
 
 tasks.register('createWinDist', Copy) {
     dependsOn createDist
+    with copySpec { from jdkBundleWindows into "IGV_${version}/jdk-21" }
     with copySpec {
         from("${buildDir}/IGV-dist") {
             exclude "*.sh"
@@ -388,25 +337,10 @@ tasks.register('createWinDist', Copy) {
     with copySpec {
         // Create a build-specific NSIS installer script.
         from("scripts/nsis/installer.nsi")
-        filter(ReplaceTokens, tokens: [VERSION: version, JVM_INCL: ''])
+        filter(ReplaceTokens, tokens: [VERSION: version])
     }
     from("scripts/nsis") { include "license_win.txt" }
     into "${buildDir}/IGV-WinExe-dist"
-}
-
-tasks.register('createWinWithJavaDist', Copy) {
-    dependsOn createWinDist
-    with copySpec { from jdkBundleWindows into "IGV_${version}/jdk-21" }
-    with copySpec {
-        from("${buildDir}/IGV-WinExe-dist/IGV_${version}") { exclude 'installer.nsi' }
-        into "IGV_${version}"
-    }
-    with copySpec {
-        from("scripts/nsis/installer.nsi")
-        filter(ReplaceTokens, tokens: [VERSION: version, JVM_INCL: '-WithJava'])
-    }
-    from("scripts/nsis") { include "license_win.txt" }
-    into "${buildDir}/IGV-WinExe-WithJava-dist"
 
     doLast {
         if (jdkBundleWindows == "") {
@@ -417,19 +351,8 @@ tasks.register('createWinWithJavaDist', Copy) {
 
 tasks.register('createWinExeDist', Exec) {
     dependsOn createWinDist
-    commandLine(makensisCommand, "-O${buildDir}/tmp/nsis-WithJava-build.log",
-            "${buildDir}/IGV-WinExe-dist/installer.nsi")
-    doLast {
-        if (makensisCommand == "") {
-            throw new GradleException("Required property not set: makensisCommand");
-        }
-    }
-}
-
-tasks.register('createWinWithJavaExeDist', Exec) {
-    dependsOn createWinWithJavaDist
     commandLine(makensisCommand, "-O${buildDir}/tmp/nsis-build.log",
-            "${buildDir}/IGV-WinExe-WithJava-dist/installer.nsi")
+            "${buildDir}/IGV-WinExe-dist/installer.nsi")
     doLast {
         if (makensisCommand == "") {
             throw new GradleException("Required property not set: makensisCommand");
@@ -452,22 +375,3 @@ tasks.register('signWinExeDist', Exec) {
         }
     }
 }
-
-tasks.register('signWinExeWithJavaDist', Exec) {
-    dependsOn createWinWithJavaExeDist
-    standardInput = new ByteArrayInputStream(keyPassword.getBytes());
-    commandLine(signcodeCommand, "-spc", spcFile, "-v", pvkFile, "-a", "sha512",
-            "-\$", "commercial", "-n", "IGV ${version}", "-i", "http://www.igv.org/",
-            "-t", tsaurl, "-tr", "10", "${buildDir}/IGV-WinExe-WithJava-dist/IGV_Win_${version}-WithJava-installer.exe")
-    doLast {
-        if (signcodeCommand == "") {
-            throw new GradleException("Required property not set: signcodeCommand");
-        }
-    }
-}
-
-//build.dependsOn createDistZip,createLinuxDistZip,createMacDistZip,createMacAppDistZip
-
-//if (!makensisCommand == "" && !signcodeCommand == "") {
-//    dependsOn signWinExeDist
-//}
