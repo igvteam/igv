@@ -15,7 +15,7 @@ AutoCloseWindow true
 !define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\IGV_@VERSION@"
 
 # Finish page.  IGV is started through Explorer so that it runs as the logged-in user, not with the
-# administrator rights of the installer.
+# administrator rights of the installer, and from the Start menu shortcut so that it runs minimized.
 !define MUI_FINISHPAGE_TEXT "IGV @VERSION@ has been installed.$\r$\n$\r$\nTo start IGV use the IGV_@VERSION@ shortcut on the desktop or in the Start menu."
 !define MUI_FINISHPAGE_RUN
 !define MUI_FINISHPAGE_RUN_TEXT "Start IGV now"
@@ -30,7 +30,8 @@ AutoCloseWindow true
 !insertmacro MUI_LANGUAGE "English"
 
 Function LaunchIGV
-    Exec '"$WINDIR\explorer.exe" "$INSTDIR\igv-launcher.bat"'
+    SetShellVarContext all
+    Exec '"$WINDIR\explorer.exe" "$SMPROGRAMS\IGV_@VERSION@\IGV.lnk"'
 FunctionEnd
 
 
@@ -38,9 +39,10 @@ section
      SetShellVarContext all
      setOutPath "$INSTDIR"
      File /a /r IGV_@VERSION@\*.*
-     createShortCut "$DESKTOP\IGV_@VERSION@.lnk" "$INSTDIR\igv-launcher.bat" "" "$INSTDIR\IGV_64.ico"
+     # The shortcuts run minimized so that the console window of the launcher script does not appear.
+     createShortCut "$DESKTOP\IGV_@VERSION@.lnk" "$INSTDIR\igv-launcher.bat" "" "$INSTDIR\IGV_64.ico" 0 SW_SHOWMINIMIZED
      createDirectory "$SMPROGRAMS\IGV_@VERSION@"
-     createShortCut "$SMPROGRAMS\IGV_@VERSION@\IGV.lnk" "$INSTDIR\igv-launcher.bat" "" "$INSTDIR\IGV_64.ico"
+     createShortCut "$SMPROGRAMS\IGV_@VERSION@\IGV.lnk" "$INSTDIR\igv-launcher.bat" "" "$INSTDIR\IGV_64.ico" 0 SW_SHOWMINIMIZED
      #createShortCut "$SMPROGRAMS\IGV_@VERSION@\IGVTools.lnk" "$INSTDIR\igvtools_gui.bat"
      
      WriteUninstaller $INSTDIR\uninstaller.exe
