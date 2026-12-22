@@ -1,3 +1,5 @@
+!include "MUI2.nsh"
+
 Name "IGV"
 
 OutFile "IGV_Win_@VERSION@-installer.exe"
@@ -7,16 +9,30 @@ ShowInstDetails nevershow
 ShowUninstDetails nevershow
 SetCompressor lzma
 AutoCloseWindow true
-Icon "IGV_@VERSION@\IGV_64.ico"
-LicenseData license_win.txt
-LicenseForceSelection radiobuttons
+!define MUI_ICON "IGV_@VERSION@\IGV_64.ico"
+!define MUI_LICENSEPAGE_RADIOBUTTONS
 
 !define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\IGV_@VERSION@"
 
-Page license
-Page directory
-Page instfiles
-UninstPage instfiles
+# Finish page.  IGV is started through Explorer so that it runs as the logged-in user, not with the
+# administrator rights of the installer.
+!define MUI_FINISHPAGE_TEXT "IGV @VERSION@ has been installed.$\r$\n$\r$\nTo start IGV use the IGV_@VERSION@ shortcut on the desktop or in the Start menu."
+!define MUI_FINISHPAGE_RUN
+!define MUI_FINISHPAGE_RUN_TEXT "Start IGV now"
+!define MUI_FINISHPAGE_RUN_FUNCTION LaunchIGV
+
+!insertmacro MUI_PAGE_LICENSE "license_win.txt"
+!insertmacro MUI_PAGE_DIRECTORY
+!insertmacro MUI_PAGE_INSTFILES
+!insertmacro MUI_PAGE_FINISH
+!insertmacro MUI_UNPAGE_INSTFILES
+
+!insertmacro MUI_LANGUAGE "English"
+
+Function LaunchIGV
+    Exec '"$WINDIR\explorer.exe" "$INSTDIR\igv-launcher.bat"'
+FunctionEnd
+
 
 section
      SetShellVarContext all
