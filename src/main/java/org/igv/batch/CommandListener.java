@@ -128,7 +128,7 @@ public class CommandListener implements Runnable {
                 }
             }
         } catch (java.net.BindException e) {
-            log.error(e);
+            log.info("Port " + port + " is already in use, possibly by another IGV instance.  Not listening for batch commands.");
             currentListenerPort = -1;
             listener = null;
         } catch (ClosedByInterruptException e) {
