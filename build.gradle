@@ -232,6 +232,19 @@ tasks.register('createDistZip', Zip) {
     into "IGV_${version}"
 }
 
+// Fail with a clear message when a packaging task is requested without its Java runtime.  This cannot be done
+// inside the tasks, as Gradle rejects the empty path before any task action runs.
+gradle.taskGraph.whenReady { graph ->
+    [createLinuxDistZip      : 'jdkBundleLinux',
+     createMacAppDistZip     : 'jdkBundleMac',
+     createMacAppIntelDistZip: 'jdkBundleMacIntel',
+     createWinDist           : 'jdkBundleWindows'].each { task, property ->
+        if (graph.hasTask(":${task}") && project.property(property) == "") {
+            throw new GradleException("Required property not set: ${property}")
+        }
+    }
+}
+
 // Create a linux distrubtion with bundled Java
 tasks.register('createLinuxDistZip', Zip) {
     dependsOn createDist
