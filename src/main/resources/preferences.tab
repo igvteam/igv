@@ -16,7 +16,6 @@ NEXT_FIT_TO_WINDOW	Fit feature to window (with optional padding).	boolean	FALSE
 NEXT_FLANKING_REGION	Padding region in bp, < 0 is interpreted as a percentage.	integer	0
 
 ##Appearance
-BACKGROUND_COLOR	Background color	color	250,250,250
 UI_SCALE	UI scale factor (Linux only).  ** REQUIRES RESTART **	integer	1
 ENABLE_ANTIALIASING	Enable anti-aliasing	boolean	TRUE
 USER_THEME	Select Theme (Requires Restart)	select SYSTEM|FLATLIGHT|FLATDARK|FLATINTELLIJ|FLATINTELLIJDARK|NIMBUS|METAL|CROSS	FLATLIGHT

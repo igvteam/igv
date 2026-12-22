@@ -28,7 +28,7 @@ public class ColorPanel extends JPanel implements Serializable {
 
     public ColorPanel() {
 
-        setBackground(Color.white); //IGVPreferences.getInstance().getAsColor(IGVPreferences.BACKGROUND_COLOR));
+        setBackground(Color.white);
 
         addMouseListener(new IGVMouseInputAdapter() {
             @Override

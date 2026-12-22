@@ -2,9 +2,6 @@ package org.igv.ui;
 
 import org.igv.logging.*;
 import org.igv.Globals;
-import org.igv.prefs.Constants;
-import org.igv.prefs.IGVPreferences;
-import org.igv.prefs.PreferencesManager;
 import org.igv.track.DataType;
 
 import javax.swing.*;
@@ -113,6 +110,7 @@ public class UIConstants {
     }
 
     private static final Color DARK_MODE_BLACK = new Color(160, 160, 160);
+    private static final Color LIGHT_MODE_BACKGROUND = new Color(250, 250, 250);
 
     /**
      * True if a dark theme is in use and the track panel background is actually dark.  The background can be set
@@ -127,18 +125,16 @@ public class UIConstants {
     /**
      * Background for the track panels and the fixed strips beside them (selection checkboxes, drag handles).
      * <p>
-     * The BACKGROUND_COLOR preference default is tuned for light mode, so in dark mode it is honored only if the
-     * user set it explicitly; otherwise we follow the look and feel.
+     * In dark mode we follow the look and feel.
      */
     public static Color getTrackPanelBackground() {
-        IGVPreferences prefs = PreferencesManager.getPreferences();
-        if (Globals.isDarkMode() && !prefs.hasExplicitValue(Constants.BACKGROUND_COLOR)) {
+        if (Globals.isDarkMode()) {
             Color background = UIManager.getColor("Panel.background");
             if (background != null) {
                 return background;
             }
         }
-        return prefs.getAsColor(Constants.BACKGROUND_COLOR);
+        return LIGHT_MODE_BACKGROUND;
     }
 
 }

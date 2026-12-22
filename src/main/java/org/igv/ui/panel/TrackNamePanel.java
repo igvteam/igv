@@ -16,6 +16,7 @@ import org.igv.prefs.PreferencesManager;
 import org.igv.track.Track;
 import org.igv.track.TrackClickEvent;
 import org.igv.ui.IGV;
+import org.igv.ui.UIConstants;
 import org.igv.ui.util.IGVMouseInputAdapter;
 import org.jdesktop.layout.GroupLayout;
 
@@ -67,7 +68,7 @@ public class TrackNamePanel extends TrackPanelComponent implements Paintable {
 
                 final Color backgroundColor = darkMode ?
                         UIManager.getColor("Panel.background") :
-                        PreferencesManager.getPreferences().getAsColor(Constants.BACKGROUND_COLOR);
+                        UIConstants.getTrackPanelBackground();
                 fontGraphics.setBackground(backgroundColor);
                 fontGraphics.setColor(backgroundColor);
                 fontGraphics.fillRect(visibleRect.x, visibleRect.y, visibleRect.width, visibleRect.height);

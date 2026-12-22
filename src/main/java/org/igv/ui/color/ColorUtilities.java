@@ -303,7 +303,7 @@ public class ColorUtilities {
      * filtered variants the brightest thing on a dark panel.
      * <p>
      * Cached because this sits in per-feature rendering paths.  That matches how the background behaves
-     * elsewhere -- the panels read BACKGROUND_COLOR once at construction, and the theme preference requires a
+     * elsewhere -- the panels read the background once at construction, and the theme preference requires a
      * restart -- so there is nothing to invalidate.
      */
     private static Color compositeBackground() {

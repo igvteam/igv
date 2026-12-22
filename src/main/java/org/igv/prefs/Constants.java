@@ -23,7 +23,6 @@ final public class Constants {
     public static final String ENABLE_ANTIALISING = "ENABLE_ANTIALIASING";
     public static final String UI_SCALE = "UI_SCALE";
     public static final String NAME_PANEL_WIDTH = "NAME_PANEL_WIDTH";
-    public static final String BACKGROUND_COLOR = "BACKGROUND_COLOR";
     public static final String SHOW_ATTRIBUTE_VIEWS_KEY = "IGV.track.show.attribute.views";
     public static final String LEGACY_PANEL_LAYOUT_KEY = "IGV.legacy.panel.layout";
     public static final String DETAILS_BEHAVIOR_KEY = "DETAILS_BEHAVIOR";
@@ -409,7 +408,6 @@ final public class Constants {
      * List of keys that require a restart
      */
     static java.util.List<String> RESTART_KEYS = Arrays.asList(
-            BACKGROUND_COLOR,
             UI_SCALE
     );
 }
