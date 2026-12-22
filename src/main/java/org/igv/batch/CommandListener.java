@@ -128,7 +128,7 @@ public class CommandListener implements Runnable {
                 }
             }
         } catch (java.net.BindException e) {
-            log.info("Port " + port + " is already in use, possibly by another IGV instance.  Not listening for batch commands.");
+            log.info("Port " + port + " is already in use by another IGV instance or another application.  Not listening for batch commands.");
             currentListenerPort = -1;
             listener = null;
         } catch (ClosedByInterruptException e) {
@@ -139,6 +139,8 @@ public class CommandListener implements Runnable {
             if (!halt) {
                 log.error("IO Error on port socket ", e);
             }
+        } finally {
+            closeSockets();
         }
     }
 
@@ -270,7 +272,7 @@ public class CommandListener implements Runnable {
         }
     }
 
-    private void closeSockets() {
+    private synchronized void closeSockets() {
         if (clientSocket != null) {
             try {
                 clientSocket.close();
