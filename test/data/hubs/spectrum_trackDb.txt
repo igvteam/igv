@@ -1,0 +1,22 @@
+track shaded
+bigDataUrl http://example.com/shaded.bb
+shortLabel Shaded
+longLabel bigBed shaded by score
+type bigBed 9
+spectrum on
+scoreMin 100
+scoreMax 500
+
+track legacyShaded
+bigDataUrl http://example.com/legacy.bb
+shortLabel Legacy shaded
+longLabel bigBed shaded by score, older setting
+type bigBed 9
+useScore 1
+viewLimits 0:10
+
+track flat
+bigDataUrl http://example.com/flat.bb
+shortLabel Flat
+longLabel bigBed with no score shading
+type bigBed 9

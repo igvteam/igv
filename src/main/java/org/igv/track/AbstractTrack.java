@@ -678,6 +678,17 @@ public abstract class AbstractTrack implements Track {
         if (properties.getMaxValue() != null) {
             this.viewLimitMax = properties.getMaxValue();
         }
+        // Score shading from a track hub or json configuration, annotation tracks only.  An explicit score range
+        // (scoreMin, scoreMax) replaces the view limits.
+        if (getType() == TrackType.annotation) {
+            if (properties.isSpectrum() != null) {
+                this.useScore = properties.isSpectrum();
+            }
+            if (properties.getScoreMin() != null || properties.getScoreMax() != null) {
+                this.viewLimitMin = properties.getScoreMin() != null ? properties.getScoreMin() : 0;
+                this.viewLimitMax = properties.getScoreMax() != null ? properties.getScoreMax() : 1000;
+            }
+        }
 
         if (properties.getMaxValue() != null) {
 
@@ -1080,7 +1091,7 @@ public abstract class AbstractTrack implements Track {
             if (!Float.isNaN(score)) {
                 float binWidth = (viewLimitMax - viewLimitMin) / 9;
                 int binNumber = (int) ((score - viewLimitMin) / binWidth);
-                alpha = Math.min(1.0f, 0.2f + (binNumber * 0.8f) / 9);
+                alpha = Math.max(0.2f, Math.min(1.0f, 0.2f + (binNumber * 0.8f) / 9));
             }
             featureColor = ColorUtilities.getCompositeColor(featureColor, alpha);
         }
@@ -1446,6 +1457,14 @@ public abstract class AbstractTrack implements Track {
         if (altColor != null) {
             jsonObject.put(SessionAttribute.ALT_COLOR, ColorUtilities.colorToString(altColor));
         }
+        if (useScore && getType() == TrackType.annotation) {
+            jsonObject.put("useScore", useScore);
+            // The range for shading by score, if not the default
+            if (viewLimitMin != 0 || viewLimitMax != 1000) {
+                jsonObject.put("scoreMin", viewLimitMin);
+                jsonObject.put("scoreMax", viewLimitMax);
+            }
+        }
         if (visibilityWindow != VISIBILITY_WINDOW) {
             jsonObject.put("visibilityWindow", visibilityWindow);
         }
@@ -1524,6 +1543,12 @@ public abstract class AbstractTrack implements Track {
                 log.error("Unrecognized displayMode: " + jsonObject.getString("displayMode"));
                 this.displayMode = DisplayMode.COLLAPSED;
             }
+        }
+
+        if (jsonObject.has("useScore") && getType() == TrackType.annotation) {
+            this.useScore = jsonObject.getBoolean("useScore");
+            viewLimitMin = jsonObject.optFloat("scoreMin", viewLimitMin);
+            viewLimitMax = jsonObject.optFloat("scoreMax", viewLimitMax);
         }
 
         if (jsonObject.has("color")) {

@@ -29,6 +29,9 @@ public class TrackConfig implements Cloneable {
     public Integer minHeight;
     public String color;
     public String altColor;
+    public Boolean useScore;
+    public Float scoreMin;
+    public Float scoreMax;
     public Float min;
     public Float max;
     public Boolean visible;
@@ -75,6 +78,9 @@ public class TrackConfig implements Cloneable {
         config.minHeight = jsonObject.has("minHeight") ? jsonObject.optInt("minHeight") : null;
         config.color = jsonObject.optString("color", null);
         config.altColor = jsonObject.optString("altColor", null);
+        config.useScore = jsonObject.has("useScore") ? jsonObject.optBoolean("useScore") : null;
+        config.scoreMin = jsonObject.has("scoreMin") ? (float) jsonObject.optDouble("scoreMin") : null;
+        config.scoreMax = jsonObject.has("scoreMax") ? (float) jsonObject.optDouble("scoreMax") : null;
         config.min = jsonObject.has("min") ? (float) jsonObject.optDouble("min") : null;
         config.max = jsonObject.has("max") ? (float) jsonObject.optDouble("max") : null;
         config.visible = jsonObject.has("visible") ? jsonObject.optBoolean("visible") : null;
@@ -139,6 +145,9 @@ public class TrackConfig implements Cloneable {
         if (minHeight != null) jsonObject.put("minHeight", minHeight);
         if (color != null) jsonObject.put("color", color);
         if (altColor != null) jsonObject.put("altColor", altColor);
+        if (useScore != null) jsonObject.put("useScore", useScore);
+        if (scoreMin != null) jsonObject.put("scoreMin", scoreMin);
+        if (scoreMax != null) jsonObject.put("scoreMax", scoreMax);
         if (min != null) jsonObject.put("min", min);
         if (max != null) jsonObject.put("max", max);
         if (visible != null) jsonObject.put("visible", visible);
