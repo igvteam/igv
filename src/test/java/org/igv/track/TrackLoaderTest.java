@@ -68,6 +68,18 @@ public class TrackLoaderTest extends AbstractHeadlessTest {
     }
 
 
+    /**
+     * A track line in a bedpe file is applied to the track
+     */
+    @Test
+    public void testBedpeTrackLine() throws Exception {
+        String filepath = TestUtils.DATA_DIR + "bedpe/trackline.bedpe";
+        List<Track> tracks = trackLoader.load(new ResourceLocator(filepath), genome);
+        assertEquals(1, tracks.size());
+        assertEquals("Loops", tracks.get(0).getName());
+        assertTrue(tracks.get(0).isUseScore());
+    }
+
     @Test
     public void testBEDCodec1() throws Exception {
         // This file has an extra tab in the second to last line.  Should have no effect, but earlier versions
