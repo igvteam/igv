@@ -6,6 +6,7 @@ import org.igv.feature.genome.Genome;
 import org.igv.feature.genome.GenomeManager;
 import org.igv.alignment.*;
 import org.igv.track.RenderContext;
+import org.igv.ultima.FlowUtil;
 
 import java.awt.*;
 
@@ -13,7 +14,6 @@ public class FlowIndelRendering {
 
     // constants
     private static final String TAG_T0 = "t0";
-    private static final String ATTR_TP = "tp";
     private static final String RG_ATTR_PL = "PL";
     private static final String RG_ATTR_MC = "mc";
     private static final String RG_ATTR_PL_ULTIMA = "ULTIMA";
@@ -52,7 +52,7 @@ public class FlowIndelRendering {
         if ( !RG_ATTR_PL_ULTIMA.equals(readGroup.getAttribute(RG_ATTR_PL))
                 &&  (readGroup.getAttribute(RG_ATTR_MC) == null) )
             return false;
-        if ( !record.hasAttribute(ATTR_TP)  )
+        if ( !FlowUtil.hasTp(record) )
             return false;
 
         return true;
@@ -296,12 +296,12 @@ public class FlowIndelRendering {
     private double getQualityFromTP(SAMRecord record, Hmer hmer, int tpValue, RenderOptions renderOptions) {
 
         // get quals and tp
-        byte[]      tp = record.getByteArrayAttribute(ATTR_TP);
+        byte[]      tp = FlowUtil.getTp(record);
 
         // scan for tpValue
         if ( !renderOptions.isIndelQualUsesMin() ) {
             for (int ofs = hmer.start; ofs <= hmer.end; ofs++) {
-                if (tp[ofs] == tpValue) {
+                if (tp != null && tp[ofs] == tpValue) {
                     // all non-central entries must be doubled due to the symmetric nature of the quality string
                     final double q = record.getBaseQualities()[ofs];
                     final boolean isCenteralBaseInHmer = (ofs - hmer.start) == (hmer.end - ofs);
