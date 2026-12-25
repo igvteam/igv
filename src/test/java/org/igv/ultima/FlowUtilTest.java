@@ -2,6 +2,9 @@ package org.igv.ultima;
 
 import htsjdk.samtools.SAMFileHeader;
 import htsjdk.samtools.SAMRecord;
+import htsjdk.samtools.SamReader;
+import htsjdk.samtools.SamReaderFactory;
+import org.igv.util.TestUtils;
 import org.junit.Test;
 
 import static org.junit.Assert.*;
@@ -54,5 +57,27 @@ public class FlowUtilTest {
         assertNull(FlowUtil.getTp(record("@", "+-x-+")));     // bad character
         assertNull(FlowUtil.getTp(record(null, "+-+-+")));    // no mq
         assertNull(FlowUtil.getTp(record("31", "+-+-+")));    // mq not a single character
+    }
+
+    // test/data/ultima/sparse_tp.bam: the same read with sparse tp:Z, dense tp:B:c, and no tp, with @HD mq:@
+    @Test
+    public void testBamFile() throws Exception {
+        try (SamReader reader = SamReaderFactory.makeDefault().open(htsjdk.samtools.SamInputResource.of(java.nio.file.Path.of(TestUtils.DATA_DIR + "ultima/sparse_tp.bam")))) {
+            byte[] sparse = null, dense = null, absent = null;
+            for (SAMRecord r : reader) {
+                assertTrue(FlowUtil.isFlow(r));
+                switch (r.getReadName()) {
+                    case "sparse_tpZ": sparse = FlowUtil.getTp(r); break;
+                    case "dense_tpBc": dense = FlowUtil.getTp(r); break;
+                    case "no_tp_all_zero": absent = FlowUtil.getTp(r); break;
+                }
+            }
+            assertNotNull(sparse);
+            assertArrayEquals(dense, sparse);
+            assertArrayEquals(new byte[sparse.length], absent);
+            boolean anyNonZero = false;
+            for (byte b : sparse) anyNonZero |= b != 0;
+            assertTrue(anyNonZero);
+        }
     }
 }
