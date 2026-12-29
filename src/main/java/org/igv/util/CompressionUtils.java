@@ -4,6 +4,7 @@ import org.igv.logging.*;
 import org.igv.Globals;
 
 import java.io.*;
+import java.util.Arrays;
 import java.util.zip.Deflater;
 import java.util.zip.Inflater;
 
@@ -18,13 +19,11 @@ public class CompressionUtils {
 
     private static Logger log = LogManager.getLogger(CompressionUtils.class);
 
+    // Lazily initialized to avoid unused native zlib allocations
     private Deflater deflater;
     private Inflater decompressor;
 
     public CompressionUtils() {
-        decompressor = new Inflater();
-        deflater = new Deflater();
-        deflater.setLevel(Deflater.DEFAULT_COMPRESSION);
     }
 
     public byte[] decompress(byte[] data) {
@@ -38,40 +37,55 @@ public class CompressionUtils {
      */
     public synchronized byte[] decompress(byte[] data, int uncompressedChunkSize) {
 
-        // mpd: new code
-        int rem = data.length;
+        if (data == null || data.length == 0) {
+            return new byte[0];
+        }
 
-        // Create an expandable byte array to hold the decompressed data
-        ByteArrayOutputStream bos = new ByteArrayOutputStream(uncompressedChunkSize);
+        if (decompressor == null) {
+            decompressor = new Inflater();
+        } else {
+            decompressor.reset();
+        }
+        decompressor.setInput(data);
 
         // Decompress the data
-        byte[] outbuf = new byte[uncompressedChunkSize];
+        byte[] outbuf = new byte[Math.max(1, uncompressedChunkSize)];
+        int count;
+        try {
+            count = decompressor.inflate(outbuf, 0, outbuf.length);
+        } catch (Exception e) {
+            throw new RuntimeException("Error decompressing data", e);
+        }
 
-        decompressor.reset();
-        decompressor.setInput(data);
+        // Return outbuf directly when the entire stream inflates in one pass
+        if (decompressor.finished() && decompressor.getRemaining() == 0) {
+            return count == outbuf.length ? outbuf : Arrays.copyOf(outbuf, count);
+        }
+
+        // Multiple chunks or concatenated streams
+        ByteArrayOutputStream bos = new ByteArrayOutputStream(outbuf.length * 2);
+        bos.write(outbuf, 0, count);
+        int rem = decompressor.getRemaining();
+
         while (rem > 0) {
 
             // If we are finished with the current chunk start a new one
             if (decompressor.finished()) {
+                // Release native zlib state before recreating Inflater for the next concatenated stream
+                decompressor.end();
                 decompressor = new Inflater();
                 int offset = data.length - rem;
                 decompressor.setInput(data, offset, rem);
             }
 
             try {
-                int count = decompressor.inflate(outbuf, 0, outbuf.length);
+                count = decompressor.inflate(outbuf, 0, outbuf.length);
                 rem = decompressor.getRemaining();
                 bos.write(outbuf, 0, count);
 
             } catch (Exception e) {
                 throw new RuntimeException("Error decompressing data", e);
             }
-        }
-
-        try {
-            bos.close();
-        } catch (IOException e) {
-            // Ignore -- no resources open
         }
 
         // Return the decompressed data
@@ -82,7 +96,12 @@ public class CompressionUtils {
     public synchronized byte[] compress(byte[] data) {
 
         // Give the compressor the data to compress
-        deflater.reset();
+        if (deflater == null) {
+            deflater = new Deflater();
+            deflater.setLevel(Deflater.DEFAULT_COMPRESSION);
+        } else {
+            deflater.reset();
+        }
         deflater.setInput(data);
         deflater.finish();
 
