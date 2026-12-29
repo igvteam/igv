@@ -41,6 +41,7 @@ import java.util.*;
 public class GFFCodec extends AsciiFeatureCodec<Feature> {
 
     private static Logger log = LogManager.getLogger(GFFCodec.class);
+    private static final String[] COLOR_NAMES = {"color", "Color", "colour", "Colour"};
 
 
     HashSet<String> ignoredTypes = new HashSet();
@@ -201,10 +202,10 @@ public class GFFCodec extends AsciiFeatureCodec<Feature> {
         int end;
         int col = 3;
         try {
-            start = (int) Double.parseDouble(tokens[col]) - 1;
+            start = parseCoord(tokens[col]) - 1;
             if (start < 0) throw new ParserException("Start index must be 1 or larger; GFF is 1-based", -1, line);
             col++;
-            end = (int) Double.parseDouble(tokens[col]);
+            end = parseCoord(tokens[col]);
         } catch (NumberFormatException ne) {
             String msg = String.format("Column %d must contain a numeric value. %s", col + 1, ne.getMessage());
             throw new ParserException(msg, -1, line);
@@ -252,10 +253,10 @@ public class GFFCodec extends AsciiFeatureCodec<Feature> {
         f.setParentIds(parentIds);
         f.setAttributes(attributes);
 
-        String[] colorNames = new String[]{"color", "Color", "colour", "Colour"};
-        for (String colorName : colorNames) {
-            if (attributes.containsKey(colorName)) {
-                f.setColor(ColorUtilities.stringToColor(attributes.get(colorName)));
+        for (String colorName : COLOR_NAMES) {
+            String colorValue = attributes.get(colorName);
+            if (colorValue != null) {
+                f.setColor(ColorUtilities.stringToColor(colorValue));
                 break;
             }
         }
@@ -272,6 +273,16 @@ public class GFFCodec extends AsciiFeatureCodec<Feature> {
     public Object getHeader() {
         return header;
     }
+
+    // Parse as int first; fall back to Double for scientific notation or decimals
+    private static int parseCoord(String s) {
+        try {
+            return Integer.parseInt(s);
+        } catch (NumberFormatException e) {
+            return (int) Double.parseDouble(s);
+        }
+    }
+
 
     private Strand convertStrand(String strandString) {
         Strand strand = Strand.NONE;
@@ -351,8 +362,8 @@ public class GFFCodec extends AsciiFeatureCodec<Feature> {
                     tokens = kv.split("=");
                 }
                 if (tokens.length >= 2) {
-                    String key = tokens[0].trim().replaceAll("\"", "");
-                    String value = tokens[1].trim().replaceAll("\"", "");
+                    String key = tokens[0].trim().replace("\"", "");
+                    String value = tokens[1].trim().replace("\"", "");
                     kvalues.put(key, value);
                 }
             }
@@ -368,8 +379,9 @@ public class GFFCodec extends AsciiFeatureCodec<Feature> {
 
             if (attributes.size() > 0) {
                 for (String possName : possParentNames) {
-                    if (attributes.containsKey(possName)) {
-                        String parent = attributes.get(possName).trim();
+                    String val = attributes.get(possName);
+                    if (val != null) {
+                        String parent = val.trim();
                         if (parent.length() > 0) {
                             return new String[]{parent};
                         }
@@ -396,8 +408,9 @@ public class GFFCodec extends AsciiFeatureCodec<Feature> {
 
 
             for (String nf : idFields) {
-                if (attributes.containsKey(nf)) {
-                    String tmp = attributes.get(nf).trim();
+                String val = attributes.get(nf);
+                if (val != null) {
+                    String tmp = val.trim();
                     if (tmp.length() > 0) return tmp;
                 }
             }
@@ -414,8 +427,9 @@ public class GFFCodec extends AsciiFeatureCodec<Feature> {
 
             if (attributes.size() > 0 && nameFields != null) {
                 for (String nf : nameFields) {
-                    if (attributes.containsKey(nf)) {
-                        return attributes.get(nf);
+                    String val = attributes.get(nf);
+                    if (val != null) {
+                        return val;
                     }
                 }
             }
@@ -495,8 +509,9 @@ public class GFFCodec extends AsciiFeatureCodec<Feature> {
 
             if (attributes.size() > 0 && nameFields != null) {
                 for (String nf : nameFields) {
-                    if (attributes.containsKey(nf)) {
-                        return attributes.get(nf);
+                    String val = attributes.get(nf);
+                    if (val != null) {
+                        return val;
                     }
                 }
             }
