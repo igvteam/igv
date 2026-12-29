@@ -28,6 +28,7 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.*;
 import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -70,9 +71,9 @@ public class HttpUtils {
     private Map<String, Collection<String>> headerMap = new HashMap<>();
 
     // static provided to support unit testing
-    private Map<URL, Boolean> headURLCache = new HashMap<URL, Boolean>();
+    private Map<String, Boolean> headURLCache = new ConcurrentHashMap<>();
 
-    private Map<String, Long> contentLengthCache = new HashMap<>();
+    private Map<String, Long> contentLengthCache = new ConcurrentHashMap<>();
 
     private class CachedRedirect {
         private URL url = null;
@@ -81,7 +82,7 @@ public class HttpUtils {
 
     // remember HTTP redirects
     private final int DEFAULT_REDIRECT_EXPIRATION_MIN = 15;
-    private Map<URL, CachedRedirect> redirectCache = new HashMap<URL, CachedRedirect>();
+    private Map<String, CachedRedirect> redirectCache = new ConcurrentHashMap<>();
 
     // oauth tokens set from command line script
     Deque<Pair<Pattern, String>> accessTokens = new ArrayDeque<>();
@@ -418,20 +419,20 @@ public class HttpUtils {
 private HttpURLConnection openConnectionHeadOrGet(URL url) throws IOException {
 
     // Keep track of urls for which "HEAD" does not work (e.g. Amazon with signed urls).
-    String urlString = url.toString();
-    boolean isAWS = urlString.contains("AWSAccessKeyId");
+    String urlKey = url.toExternalForm();
+    boolean isAWS = urlKey.contains("AWSAccessKeyId");
     boolean tryHead =
-            !isAWS && (headURLCache.getOrDefault(url, true));
+            !isAWS && (headURLCache.getOrDefault(urlKey, true));
 
     if (tryHead) {
         try {
             HttpURLConnection conn = openConnection(url, null, "HEAD");
-            headURLCache.put(url, true);
+            headURLCache.put(urlKey, true);
             return conn;
         } catch (IOException e) {
-            log.debug("HEAD request failed for url: " + url.toExternalForm());
-            log.debug("Trying GET with Range header instead for url: " + url.toExternalForm());
-            headURLCache.put(url, false);
+            log.debug("HEAD request failed for url: " + urlKey);
+            log.debug("Trying GET with Range header instead for url: " + urlKey);
+            headURLCache.put(urlKey, false);
         }
     }
 
@@ -455,8 +456,10 @@ private HttpURLConnection openConnectionHeadOrGet(URL url) throws IOException {
 
     public long getContentLength(URL url) throws IOException {
 
-        if (contentLengthCache.containsKey(url.toExternalForm())) {
-            return contentLengthCache.get(url.toExternalForm());
+        String urlKey = url.toExternalForm();
+        Long cached = contentLengthCache.get(urlKey);
+        if (cached != null) {
+            return cached;
         }
 
         long contentLength = -1;
@@ -468,7 +471,7 @@ private HttpURLConnection openConnectionHeadOrGet(URL url) throws IOException {
         } catch (Exception e) {
             log.error("Error fetching content length", e);
         }
-        contentLengthCache.put(url.toExternalForm(), contentLength);
+        contentLengthCache.put(urlKey, contentLength);
         return contentLength;
     }
 
@@ -613,15 +616,16 @@ private HttpURLConnection openConnectionHeadOrGet(URL url) throws IOException {
             url = mapUCSCHost(url);
 
             // if we're already seen a redirect for this URL, use the updated one
-            if (redirectCache.containsKey(url)) {
-                CachedRedirect cr = redirectCache.get(url);
-                if (ZonedDateTime.now().compareTo(cr.expires) < 0.0) {
+            String redirectKey = url.toExternalForm();
+            CachedRedirect cachedRedirect = redirectCache.get(redirectKey);
+            if (cachedRedirect != null) {
+                if (ZonedDateTime.now().compareTo(cachedRedirect.expires) < 0.0) {
                     // now() is before our expiration
-                    log.debug("Found URL in redirection cache: " + url + " ->" + redirectCache.get(url).url);
-                    url = cr.url;
+                    log.debug("Found URL in redirection cache: " + url + " ->" + cachedRedirect.url);
+                    url = cachedRedirect.url;
                 } else {
                     log.debug("Removing expired URL from redirection cache: " + url);
-                    redirectCache.remove(url);
+                    redirectCache.remove(redirectKey);
                 }
             }
 
@@ -784,7 +788,7 @@ private HttpURLConnection openConnectionHeadOrGet(URL url) throws IOException {
                             }
                         }
                         if (cr.expires != null) {
-                            redirectCache.put(url, cr);
+                            redirectCache.put(url.toExternalForm(), cr);
                             log.debug("Redirecting to " + cr.url);
                             return openConnection(HttpUtils.createURL(cr.url.toString()), requestProperties, method, ++redirectCount, retries);
                         }
