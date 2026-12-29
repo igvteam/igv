@@ -54,7 +54,8 @@ public class AlignmentPacker {
         }
 
         if (renderOptions.getGroupByOption() == AlignmentTrack.GroupOption.NONE) {
-            List<Row> alignmentRows = new ArrayList<>(10000);
+            int alignmentCount = alList == null ? 0 : alList.size();
+            List<Row> alignmentRows = new ArrayList<>(initialRowCapacity(alignmentCount, displayMode));
             if (displayMode == Track.DisplayMode.FULL) {
                 packFull(alList, renderOptions, alignmentRows, referenceFrame);
             } else {
@@ -90,8 +91,8 @@ public class AlignmentPacker {
             keys.sort(groupComparator);
 
             for (Object key : keys) {
-                List<Row> alignmentRows = new ArrayList<>(10000);
                 List<Alignment> group = groupedAlignments.get(key);
+                List<Row> alignmentRows = new ArrayList<>(initialRowCapacity(group.size(), displayMode));
 
                 if (displayMode == Track.DisplayMode.FULL) {
                     packFull(group, renderOptions, alignmentRows, referenceFrame);
@@ -105,6 +106,13 @@ public class AlignmentPacker {
         List<AlignmentInterval> tmp = new ArrayList<AlignmentInterval>();
         tmp.add(interval);
         return new PackedAlignments(tmp, packedAlignments);
+    }
+
+    // Avoid preallocating 10k rows for small groups; FULL mode uses one row per alignment
+    private static int initialRowCapacity(int alignmentCount, Track.DisplayMode displayMode) {
+        return displayMode == Track.DisplayMode.FULL
+                ? alignmentCount
+                : Math.min(10000, Math.max(16, alignmentCount / 4));
     }
 
 
@@ -193,28 +201,21 @@ public class AlignmentPacker {
 
             curRangeStart = curRange.getStart();
             int nextStart = curRangeStart;
-            List<Integer> emptyBuckets = new ArrayList<Integer>(100);
 
             while (true) {
                 int bucketNumber = nextStart - curRangeStart;
-                PriorityQueue<Alignment> bucket = bucketCollection.getNextBucket(bucketNumber, emptyBuckets);
+                Alignment alignment = bucketCollection.pollNext(bucketNumber);
 
                 // Pull the next alignment out of the bucket and add to the current row
-                if (bucket != null) {
-                    Alignment alignment = bucket.remove();
+                if (alignment != null) {
                     currentRow.addAlignment(alignment);
                     allocatedCount++;
 
                     nextStart = alignment.getEnd() + MIN_ALIGNMENT_SPACING;
-
                 }
 
-                //Reached the end of this range, move to the next
-                if (bucket == null || nextStart > curRange.getEnd()) {
-                    //Remove empty buckets.  This has no affect on the dense implementation,
-                    //they are removed on the fly, but is needed for the sparse implementation
-                    bucketCollection.removeBuckets(emptyBuckets);
-                    emptyBuckets.clear();
+                // Reached the end of this range, move to the next
+                if (alignment == null || nextStart > curRange.getEnd()) {
                     break;
                 }
             }
@@ -562,9 +563,7 @@ public class AlignmentPacker {
 
         PriorityQueue<Alignment> get(int idx);
 
-        PriorityQueue<Alignment> getNextBucket(int bucketNumber, Collection<Integer> emptyBuckets);
-
-        void removeBuckets(Collection<Integer> emptyBuckets);
+        Alignment pollNext(int bucketNumber);
 
         void finishedAdding();
 
@@ -578,16 +577,22 @@ public class AlignmentPacker {
     static class DenseBucketCollection implements BucketCollection {
 
         Range range;
-        int lastBucketNumber = -1;
         final PriorityQueue[] bucketArray;
+        final BitSet occupied;
 
         DenseBucketCollection(int bucketCount, Range range) {
             this.bucketArray = new PriorityQueue[bucketCount];
+            this.occupied = new BitSet(bucketCount);
             this.range = range;
         }
 
         public void set(int idx, PriorityQueue<Alignment> bucket) {
             bucketArray[idx] = bucket;
+            if (bucket != null) {
+                occupied.set(idx);
+            } else {
+                occupied.clear(idx);
+            }
         }
 
         public PriorityQueue<Alignment> get(int idx) {
@@ -603,40 +608,35 @@ public class AlignmentPacker {
         }
 
         /**
-         * Return the next occupied bucket after bucketNumber
-         *
-         * @param bucketNumber
-         * @param emptyBuckets ignored
-         * @return
+         * Remove and return the next alignment from the first occupied bucket at or after bucketNumber.
          */
-        public PriorityQueue<Alignment> getNextBucket(int bucketNumber, Collection<Integer> emptyBuckets) {
+        public Alignment pollNext(int bucketNumber) {
 
-            if (bucketNumber == lastBucketNumber) {
-                // TODO -- detect inf loop here
+            if (bucketNumber < 0) {
+                log.warn("Negative bucket number: " + bucketNumber);
+                bucketNumber = 0;
             }
 
-            PriorityQueue<Alignment> bucket = null;
             while (bucketNumber < bucketArray.length) {
-
-                if (bucketNumber < 0) {
-                    log.warn("Negative bucket number: " + bucketNumber);
+                int idx = occupied.nextSetBit(bucketNumber);
+                if (idx < 0 || idx >= bucketArray.length) {
+                    return null;
                 }
-
-                bucket = bucketArray[bucketNumber];
-                if (bucket != null) {
-                    if (bucket.isEmpty()) {
-                        bucketArray[bucketNumber] = null;
-                    } else {
-                        return bucket;
-                    }
+                PriorityQueue<Alignment> bucket = bucketArray[idx];
+                if (bucket == null || bucket.isEmpty()) {
+                    bucketArray[idx] = null;
+                    occupied.clear(idx);
+                    bucketNumber = idx + 1;
+                    continue;
                 }
-                bucketNumber++;
+                Alignment alignment = bucket.remove();
+                if (bucket.isEmpty()) {
+                    bucketArray[idx] = null;
+                    occupied.clear(idx);
+                }
+                return alignment;
             }
             return null;
-        }
-
-        public void removeBuckets(Collection<Integer> emptyBuckets) {
-            // Nothing to do, empty buckets are removed "on the fly"
         }
 
         public void finishedAdding() {
@@ -653,19 +653,22 @@ public class AlignmentPacker {
 
         Range range;
         boolean finished = false;
-        List<Integer> keys;
-        final HashMap<Integer, PriorityQueue<Alignment>> buckets;
+        final TreeMap<Integer, PriorityQueue<Alignment>> buckets;
 
         SparseBucketCollection(Range range) {
             this.range = range;
-            this.buckets = new HashMap(1000);
+            this.buckets = new TreeMap<>();
         }
 
         public void set(int idx, PriorityQueue<Alignment> bucket) {
             if (finished) {
                 log.error("Error: bucket added after finishAdding() called");
             }
-            buckets.put(idx, bucket);
+            if (bucket != null) {
+                buckets.put(idx, bucket);
+            } else {
+                buckets.remove(idx);
+            }
         }
 
         public PriorityQueue<Alignment> get(int idx) {
@@ -677,62 +680,33 @@ public class AlignmentPacker {
         }
 
         /**
-         * Return the next occupied bucket at or after after bucketNumber.
+         * Remove and return the next alignment from the first occupied bucket at or after bucketNumber.
          *
-         * @param bucketNumber -- the hash bucket index for the alignments, essential the position relative to the start
+         * @param bucketNumber -- the bucket index for the alignments, essentially the position relative to the start
          *                     of this packing interval
-         * @return the next occupied bucket at or after bucketNumber, or null if there are none.
+         * @return the next alignment at or after bucketNumber, or null if there are none.
          */
-        public PriorityQueue<Alignment> getNextBucket(int bucketNumber, Collection<Integer> emptyBuckets) {
-
-            PriorityQueue<Alignment> bucket = null;
-            int min = 0;
-            int max = keys.size() - 1;
-
-            // Get close to the right index, rather than scan from the beginning
-            while ((max - min) > 5) {
-                int mid = (max + min) / 2;
-                Integer key = keys.get(mid);
-                if (key > bucketNumber) {
-                    max = mid;
-                } else {
-                    min = mid;
+        public Alignment pollNext(int bucketNumber) {
+            while (true) {
+                Map.Entry<Integer, PriorityQueue<Alignment>> entry = buckets.ceilingEntry(bucketNumber);
+                if (entry == null) {
+                    return null;
                 }
-            }
-
-            // Now march from min to max until we cross bucketNumber
-            for (int i = min; i < keys.size(); i++) {
-                Integer key = keys.get(i);
-                if (key >= bucketNumber) {
-                    bucket = buckets.get(key);
-                    if (bucket.isEmpty()) {
-                        emptyBuckets.add(key);
-                        bucket = null;
-                    } else {
-                        return bucket;
-                    }
+                PriorityQueue<Alignment> bucket = entry.getValue();
+                if (bucket.isEmpty()) {
+                    buckets.remove(entry.getKey());
+                    continue;
                 }
+                Alignment alignment = bucket.remove();
+                if (bucket.isEmpty()) {
+                    buckets.remove(entry.getKey());
+                }
+                return alignment;
             }
-            return null;     // No bucket found
-        }
-
-        public void removeBuckets(Collection<Integer> emptyBuckets) {
-
-            if (emptyBuckets.isEmpty()) {
-                return;
-            }
-
-            for (Integer i : emptyBuckets) {
-                buckets.remove(i);
-            }
-            keys = new ArrayList<Integer>(buckets.keySet());
-            Collections.sort(keys);
         }
 
         public void finishedAdding() {
             finished = true;
-            keys = new ArrayList<Integer>(buckets.keySet());
-            Collections.sort(keys);
         }
 
         public int getBucketCount() {
