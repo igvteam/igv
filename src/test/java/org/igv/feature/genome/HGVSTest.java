@@ -253,6 +253,18 @@ public class HGVSTest extends AbstractHeadlessTest {
     }
 
     /**
+     * The type of a notation is the one that follows the accession, here "c".  The inserted sequence is given as
+     * a genomic position of another sequence.
+     */
+    @Test
+    public void testNotationWithinNotation() throws Exception {
+        SearchCommand.SearchResult result = HGVS.search("NM_000546.6:c.215_216delins[KY923049.1:g.1_466]", genome);
+        assertEquals("chr17", result.getChr());
+        assertEquals(7676152, result.getStart());
+        assertEquals(7676154, result.getEnd());
+    }
+
+    /**
      * An intronic offset is counted from the last (+) or first (-) base of an exon.  Any other position is an error,
      * with a suggestion if a valid position is nearby.
      */
