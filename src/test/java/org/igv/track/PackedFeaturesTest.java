@@ -37,6 +37,49 @@ public class PackedFeaturesTest extends AbstractHeadlessTest {
 
     }
 
+    @Test
+    public void testZeroLengthFeaturesAtSamePosition() {
+        TestFeature z1 = new TestFeature("chr1", 100, 100);
+        TestFeature z2 = new TestFeature("chr1", 100, 100);
+        TestFeature z3 = new TestFeature("chr1", 100, 100);
+        TestFeature after = new TestFeature("chr1", 120, 150);
+
+        List<TestFeature> features = Arrays.asList(z1, z2, z3, after);
+        PackedFeatures<TestFeature> pf = new PackedFeatures<>("chr1", 0, 1000, features.iterator(), Track.DisplayMode.EXPANDED, false);
+
+        assertEquals(3, pf.getRowCount());
+        assertEquals(2, pf.getRows().get(0).getFeatures().size());
+        assertEquals(1, pf.getRows().get(1).getFeatures().size());
+        assertEquals(1, pf.getRows().get(2).getFeatures().size());
+        assertEquals(0, after.getPackedRow());
+    }
+
+    @Test
+    public void testMultiRowNonOverlappingPacking() {
+        List<TestFeature> features = Arrays.asList(
+                new TestFeature("chr1", 10, 50),
+                new TestFeature("chr1", 20, 40),
+                new TestFeature("chr1", 50, 80),
+                new TestFeature("chr1", 60, 100),
+                new TestFeature("chr1", 80, 120),
+                new TestFeature("chr1", 150, 180));
+
+        PackedFeatures<TestFeature> pf = new PackedFeatures<>("chr1", 0, 1000, features.iterator(), Track.DisplayMode.EXPANDED, false);
+
+        assertEquals(2, pf.getRowCount());
+        assertEquals(4, pf.getRows().get(0).getFeatures().size());
+        assertEquals(2, pf.getRows().get(1).getFeatures().size());
+
+        for (int rowIdx = 0; rowIdx < pf.getRowCount(); rowIdx++) {
+            int prevEnd = Integer.MIN_VALUE;
+            for (PackedFeature f : pf.getRows().get(rowIdx).getFeatures()) {
+                assertEquals(rowIdx, f.getPackedRow());
+                assertTrue(f.getStart() >= prevEnd);
+                prevEnd = f.getEnd();
+            }
+        }
+    }
+
     static class TestFeature implements PackedFeature {
         String chr;
         int start;
