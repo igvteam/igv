@@ -43,6 +43,8 @@ public class SamReaderPool {
     private static Logger log = LogManager.getLogger(SamReaderPool.class);
     private ResourceLocator locator;
     private boolean requireIndex;
+    // Cached once per pool (accessed under synchronized getReader/getReaderIterator) to avoid re-probing index files
+    private String cachedIndexPath;
     private List<SamReader> availableReaders;
     byte [] indexBytes;
 
@@ -117,18 +119,20 @@ public class SamReaderPool {
 
         if (requireIndex) {
 
-            String indexPath = getExplicitIndexPath(locator);
-            if (indexPath == null || indexPath.length() == 0) {
-                indexPath = getIndexPath(locator.getPath());
+            if (cachedIndexPath == null || cachedIndexPath.length() == 0) {
+                cachedIndexPath = getExplicitIndexPath(locator);
+                if (cachedIndexPath == null || cachedIndexPath.length() == 0) {
+                    cachedIndexPath = getIndexPath(locator.getPath());
+                }
             }
             if (isLocal) {
-                File indexFile = new File(indexPath);
+                File indexFile = new File(cachedIndexPath);
                 resource = resource.index(indexFile.toPath());
             } else {
                 // Don't use seekable stream for remoted indeces, can result in hundreds of http requests.
                 if(indexBytes == null) {
                     // Read the raw bytes, ignoring any Content-Encoding header.  Some servers mislabel gzipped index files (.crai, .csi).
-                    try (InputStream is = HttpUtils.getInstance().openConnectionStream(HttpUtils.createURL(indexPath))) {
+                    try (InputStream is = HttpUtils.getInstance().openConnectionStream(HttpUtils.createURL(cachedIndexPath))) {
                         indexBytes = is.readAllBytes();
                     }
                 }
