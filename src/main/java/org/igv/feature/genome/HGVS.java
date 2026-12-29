@@ -58,37 +58,16 @@ public class HGVS {
             return null;
         }
 
-        // Determine type and extract accession and position
-        int idxG = hgvs.indexOf(":g.");
-        int idxC = hgvs.indexOf(":c.");
-        int idxN = hgvs.indexOf(":n.");
-        int idxP = hgvs.indexOf(":p.");
-        String type;
-        int idx;
-        if (idxG >= 0) {
-            type = "g";
-            idx = idxG;
-        } else if (idxC >= 0) {
-            type = "c";
-            idx = idxC;
-        } else if (idxN >= 0) {
-            type = "n";
-            idx = idxN;
-        } else if (idxP >= 0) {
-            type = "p";
-            idx = idxP;
-        } else {
+        // Accession, optional gene symbol in parentheses (e.g. "NM_000302.3(PLOD1)"), type, and position.  The type
+        // is the one that follows the accession, a notation can contain another further on
+        // ("delins[KY923049.1:g.1_466]").
+        Matcher parts = Pattern.compile("^([A-Za-z0-9_.]+)(?:\\([^)]+\\))?:([gcnp])\\.(.*)$").matcher(hgvs);
+        if (!parts.find()) {
             return null;
         }
-        String accession = hgvs.substring(0, idx);
-        // Strip optional trailing gene symbol in parentheses, e.g., "NM_000302.3(PLOD1)" -> "NM_000302.3"
-        if (accession.endsWith(")")) {
-            int openIdx = accession.lastIndexOf('(');
-            if (openIdx > 0) {
-                accession = accession.substring(0, openIdx);
-            }
-        }
-        String positionPart = hgvs.substring(idx + 3); // skip ':g.' or ':c.' or ':n.' or ':p.'
+        String accession = parts.group(1);
+        String type = parts.group(2);
+        String positionPart = parts.group(3);
 
         switch (type) {
             case "g": {
