@@ -32,6 +32,16 @@ public class HeatmapRenderer extends DataRenderer {
      * @param rect
      */
     public void renderScores(Track track, List<LocusScore> scores, RenderContext context, Rectangle rect) {
+        // Reuse one Graphics2D instead of caching a clone per color in RenderContext
+        Graphics2D g2D = (Graphics2D) context.getGraphics().create();
+        try {
+            renderScores(track, scores, context, rect, g2D);
+        } finally {
+            g2D.dispose();
+        }
+    }
+
+    private void renderScores(Track track, List<LocusScore> scores, RenderContext context, Rectangle rect, Graphics2D g2D) {
 
         AbstractColorScale colorScale = track.getColorScale();
         double origin = context.getOrigin();
@@ -45,8 +55,13 @@ public class HeatmapRenderer extends DataRenderer {
             noCallColor = Color.DARK_GRAY;
         }
 
+        Color defaultColor = g2D.getColor();
         Color bgColor = colorScale.getNoDataColor();
-        context.getGraphic2DForColor(bgColor).fill(rect);
+        Color lastColor = bgColor != null ? bgColor : defaultColor;
+        if (bgColor != null) {
+            g2D.setColor(bgColor);
+        }
+        g2D.fill(rect);
         boolean showAllFeatures = PreferencesManager.getPreferences().getAsBoolean(CHART_SHOW_ALL_HEATMAP);
 
         double maxX = rect.getMaxX();
@@ -78,14 +93,6 @@ public class HeatmapRenderer extends DataRenderer {
 
             int w = Math.max(min, pEnd - pStart);
 
-            Color graphColor;
-            float scoreValue = score.getScore();
-            if (Float.isNaN(scoreValue)) {
-                graphColor = noCallColor;
-            } else {
-                graphColor = colorScale.getColor(track.logScaleData(score.getScore()));
-            }
-
             if ((pStart + w) >= 0 && (lastPStart <= maxX)) {
 
                 // Minimum width for DNA methylation
@@ -104,8 +111,19 @@ public class HeatmapRenderer extends DataRenderer {
                     w--;
                 }
 
-                Graphics2D g2D = context.getGraphic2DForColor(graphColor);
                 if (pStart < maxX) {
+                    Color graphColor;
+                    float scoreValue = score.getScore();
+                    if (Float.isNaN(scoreValue)) {
+                        graphColor = noCallColor;
+                    } else {
+                        graphColor = colorScale.getColor(track.logScaleData(scoreValue));
+                    }
+                    Color drawColor = graphColor != null ? graphColor : defaultColor;
+                    if (drawColor != null && !drawColor.equals(lastColor)) {
+                        g2D.setColor(drawColor);
+                        lastColor = drawColor;
+                    }
                     // Clip at edges
                     int pLeft = Math.max(rect.x, pStart);
                     int pRight = Math.min(rect.x + rect.width, pStart + w);
