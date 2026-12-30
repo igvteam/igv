@@ -459,6 +459,11 @@ public class GenbankParser {
                 continue;   // A span of another sequence, e.g. J00194.1:100..202
             }
             String[] tmp = loci.trim().split("\\.\\.");
+            int idx = tmp[0].indexOf('^');
+            if (tmp.length == 1 && idx > 0) {
+                // A site between two adjoining bases, e.g. 123^124.  Place it at the first of them.
+                tmp[0] = tmp[0].substring(0, idx);
+            }
             int exonStart = 0;    // - (isNegative ? 0 : 1);
             int exonEnd;
             try {

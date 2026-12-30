@@ -201,6 +201,24 @@ public class GenbankParserTest {
         assertEquals(Strand.POSITIVE, ((BasicFeature) features.get(2)).getStrand());
     }
 
+    @Test
+    public void testSinglePositions() throws Exception {
+
+        // A base, a base at an end that is not known, and a site between two bases
+        List<Feature> features = parseRecord(
+                "     variation       467\n" +
+                        "     variation       complement(<345)\n" +
+                        "     variation       >350\n" +
+                        "     variation       123^124\n", ORIGIN).getFeatures();
+
+        int[] expectedStarts = {466, 344, 349, 122};
+        assertEquals(expectedStarts.length, features.size());
+        for (int i = 0; i < expectedStarts.length; i++) {
+            assertEquals(expectedStarts[i], features.get(i).getStart());
+            assertEquals(expectedStarts[i] + 1, features.get(i).getEnd());
+        }
+    }
+
     /**
      *  variation       -78
      /gene="PTEN"
