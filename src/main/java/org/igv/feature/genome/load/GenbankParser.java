@@ -333,15 +333,16 @@ public class GenbankParser {
                 String tmp = nextLine.substring(21).trim();
                 if (tmp.length() > 0) {
 
-                    boolean isQualifier = currentLocQualifier.startsWith("/");
+                    boolean openQuote = currentLocQualifier.startsWith("/") && hasOpenQuote(currentLocQualifier);
 
                     // A line of a quoted value can start with '/', e.g. "... and" wrapped before "/or ..."
-                    if (tmp.charAt(0) == '/' && !(isQualifier && hasOpenQuote(currentLocQualifier))) {
+                    if (tmp.charAt(0) == '/' && !openQuote) {
                         addLocQualifier(f, currentLocQualifier);
                         currentLocQualifier = tmp;
                     } else {
-                        // Lines of a qualifier value are joined with a space, lines of a location are not
-                        currentLocQualifier = currentLocQualifier + (isQualifier ? " " : "") + tmp;
+                        // Lines of a quoted value are joined with a space.  Lines of a location, or of a value
+                        // that is not quoted, e.g. /transl_except=(pos:join(10..11,15..15),aa:TERM), are not.
+                        currentLocQualifier = currentLocQualifier + (openQuote ? " " : "") + tmp;
                     }
                 }
             }

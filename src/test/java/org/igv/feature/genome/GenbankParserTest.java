@@ -132,6 +132,8 @@ public class GenbankParserTest {
                         Q + "/or that, a \"\"quoted\"\" word and\n" +
                         Q + "/codon_start=2 in the text\"\n" +
                         Q + "/pseudo\n" +
+                        Q + "/transl_except=(pos:join(10..11,\n" +
+                        Q + "15..15),aa:TERM)\n" +
                         Q + "/codon_start=1\n" +
                         Q + "/translation=\"MTAII\n" +
                         Q + "KEIVS\"\n" +
@@ -146,6 +148,7 @@ public class GenbankParserTest {
         assertEquals("a=b; c=d", cds.getAttribute("note"));
         assertEquals("either this and /or that, a \"quoted\" word and /codon_start=2 in the text", cds.getAttribute("function"));
         assertEquals("1", cds.getAttribute("codon_start"));
+        assertEquals("(pos:join(10..11,15..15),aa:TERM)", cds.getAttribute("transl_except"));
         assertEquals("MTAIIKEIVS", cds.getAttribute("translation"));
         assertEquals("abc", ((BasicFeature) features.get(1)).getAttribute("gene"));
     }
