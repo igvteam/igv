@@ -1457,10 +1457,11 @@ public abstract class AbstractTrack implements Track {
         if (altColor != null) {
             jsonObject.put(SessionAttribute.ALT_COLOR, ColorUtilities.colorToString(altColor));
         }
-        if (useScore && getType() == TrackType.annotation) {
+        if (getType() == TrackType.annotation) {
+            // Written when false as well, shading is on by default for some file types (e.g. narrowPeak)
             jsonObject.put("useScore", useScore);
             // The range for shading by score, if not the default
-            if (viewLimitMin != 0 || viewLimitMax != 1000) {
+            if (useScore && (viewLimitMin != 0 || viewLimitMax != 1000)) {
                 jsonObject.put("scoreMin", viewLimitMin);
                 jsonObject.put("scoreMax", viewLimitMax);
             }
@@ -1546,7 +1547,7 @@ public abstract class AbstractTrack implements Track {
         }
 
         if (jsonObject.has("useScore") && getType() == TrackType.annotation) {
-            this.useScore = jsonObject.getBoolean("useScore");
+            this.useScore = jsonObject.optBoolean("useScore", useScore);
             viewLimitMin = jsonObject.optFloat("scoreMin", viewLimitMin);
             viewLimitMax = jsonObject.optFloat("scoreMax", viewLimitMax);
         }

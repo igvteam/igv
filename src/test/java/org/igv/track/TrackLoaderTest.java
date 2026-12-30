@@ -78,6 +78,29 @@ public class TrackLoaderTest extends AbstractHeadlessTest {
         assertEquals(1, tracks.size());
         assertEquals("Loops", tracks.get(0).getName());
         assertTrue(tracks.get(0).isUseScore());
+
+        // An explicit name takes priority over the track line name
+        ResourceLocator named = new ResourceLocator(filepath);
+        named.setName("MyLoops");
+        assertEquals("MyLoops", trackLoader.load(named, genome).get(0).getName());
+    }
+
+    /**
+     * Shading by score is on by default for peak files, turning it off survives a session round trip
+     */
+    @Test
+    public void testUseScoreOffRoundTrip() throws Exception {
+        String filepath = TestUtils.DATA_DIR + "peak/narrowPeak.bed";
+        AbstractTrack track = (AbstractTrack) trackLoader.load(new ResourceLocator(filepath), genome).get(0);
+        track.setUseScore(false);
+        org.json.JSONObject json = new org.json.JSONObject();
+        track.marshalJSON(json);
+
+        // The loader turns shading on for files named *.narrowPeak
+        AbstractTrack restored = (AbstractTrack) trackLoader.load(new ResourceLocator(filepath), genome).get(0);
+        restored.setUseScore(true);
+        restored.unmarshalJSON(json);
+        assertFalse(restored.isUseScore());
     }
 
     @Test

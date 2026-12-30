@@ -296,8 +296,12 @@ public class TrackDbHub {
         // range is scoreMin to scoreMax, otherwise viewLimits, otherwise the track default of 0 to 1000.
         if ("on".equals(t.getProperty("spectrum")) || "1".equals(t.getProperty("useScore"))) {
             config.useScore = true;
-            if (t.hasProperty("scoreMin")) config.scoreMin = Float.parseFloat(t.getProperty("scoreMin"));
-            if (t.hasProperty("scoreMax")) config.scoreMax = Float.parseFloat(t.getProperty("scoreMax"));
+            try {
+                if (t.hasProperty("scoreMin")) config.scoreMin = Float.parseFloat(t.getProperty("scoreMin"));
+                if (t.hasProperty("scoreMax")) config.scoreMax = Float.parseFloat(t.getProperty("scoreMax"));
+            } catch (NumberFormatException e) {
+                log.warn("Invalid score range for track " + t.name + ", using the default");
+            }
         }
 
         config.infoURL = t.getProperty("url");
