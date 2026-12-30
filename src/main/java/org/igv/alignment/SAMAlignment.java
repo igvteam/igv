@@ -473,12 +473,11 @@ public class SAMAlignment implements Alignment {
     public int getLeadingHardClipLength() {
         int clipLength = 0;
 
-        String cigarString = record.getCigarString();
-        if (!cigarString.equals("*")) {
-            java.util.List<CigarOperator> operators = buildOperators(cigarString);
-            for (CigarOperator operator : operators) {
-                if (operator.operator == HARD_CLIP) {
-                    clipLength += operator.nBases;
+        Cigar cigar = record.getCigar();
+        if (cigar != null) {
+            for (CigarElement element : cigar.getCigarElements()) {
+                if (element.getOperator() == htsjdk.samtools.CigarOperator.H) {
+                    clipLength += element.getLength();
                 } else {
                     break;
                 }
@@ -494,16 +493,16 @@ public class SAMAlignment implements Alignment {
     public void createAlignmentBlocks() {
 
         gaps = null;
-        String cigarString = record.getCigarString();
+        Cigar cigar = record.getCigar();
         byte[] readBases = record.getReadBases();
         byte[] readBaseQualities = record.getBaseQualities();
 
-        if (cigarString.equals("*")) {
+        if (cigar == null || cigar.isEmpty()) {
             alignmentBlocks = new AlignmentBlockImpl[1];
             alignmentBlocks[0] = new AlignmentBlockImpl(getStart(), readBases, readBaseQualities, 0, readBases.length, '*');
         } else {
-            // Create list of cigar operators
-            java.util.List<CigarOperator> operators = buildOperators(cigarString);
+            // Use htsjdk CigarElements directly instead of stringifying and re-parsing the CIGAR
+            List<CigarElement> elements = mergeAdjacentElements(cigar.getCigarElements());
 
             boolean showSoftClipped = PreferencesManager.getPreferences().getAsBoolean(Constants.SAM_SHOW_SOFT_CLIPPED);
 
@@ -514,13 +513,13 @@ public class SAMAlignment implements Alignment {
             int nGaps = 0;
             int nRealGaps = 0;
             char prevOp = 0;
-            for (CigarOperator operator : operators) {
+            for (CigarElement element : elements) {
 
-                char op = operator.operator;
+                char op = (char) htsjdk.samtools.CigarOperator.enumToCharacter(element.getOperator());
                 if (op == HARD_CLIP) {
                     continue;  // Just skip hardclips
                 }
-                int nBases = operator.nBases;
+                int nBases = element.getLength();
                 if (operatorIsMatch(showSoftClipped, op)) {
                     nBlocks++;
                     if (operatorIsMatch(showSoftClipped, prevOp)) {
@@ -552,7 +551,7 @@ public class SAMAlignment implements Alignment {
                 gapTypes = new char[nGaps];
             }
             if (nRealGaps > 0) {
-                gaps = new ArrayList<>();
+                gaps = new ArrayList<>(nRealGaps);
             }
 
             // Adjust start to include soft clipped bases a
@@ -568,82 +567,105 @@ public class SAMAlignment implements Alignment {
             int gapIdx = 0;
             int padding = 0;
             prevOp = 0;
-            for (int i = 0; i < operators.size(); i++) {
-                CigarOperator op = operators.get(i);
+            for (int i = 0; i < elements.size(); i++) {
+                CigarElement element = elements.get(i);
+                char op = (char) htsjdk.samtools.CigarOperator.enumToCharacter(element.getOperator());
+                int nBases = element.getLength();
                 try {
 
-                    if (op.operator == HARD_CLIP) {
+                    if (op == HARD_CLIP) {
                         continue;
                     }
-                    if (operatorIsMatch(showSoftClipped, op.operator)) {
+                    if (operatorIsMatch(showSoftClipped, op)) {
 
                         AlignmentBlockImpl block = AlignmentUtils.buildAlignmentBlock(
-                                op.operator,
+                                op,
                                 readBases,
                                 readBaseQualities,
                                 blockStart,
                                 fromIdx,
-                                op.nBases);
+                                nBases);
 
-                        if (op.operator == SOFT_CLIP) {
+                        if (op == SOFT_CLIP) {
                             block.setSoftClipped(true);
                         }
                         alignmentBlocks[blockIdx++] = block;
 
-                        fromIdx += op.nBases;
-                        blockStart += op.nBases;
+                        fromIdx += nBases;
+                        blockStart += nBases;
 
                         if (operatorIsMatch(showSoftClipped, prevOp)) {
                             gapTypes[gapIdx++] = ZERO_GAP;
                         }
 
-                    } else if (op.operator == DELETION) {
-                        gaps.add(new Gap(blockStart, op.nBases, op.operator));
-                        blockStart += op.nBases;
-                        gapTypes[gapIdx++] = op.operator;
-                    } else if (op.operator == SKIPPED_REGION) {
+                    } else if (op == DELETION) {
+                        gaps.add(new Gap(blockStart, nBases, op));
+                        blockStart += nBases;
+                        gapTypes[gapIdx++] = op;
+                    } else if (op == SKIPPED_REGION) {
 
                         // Need the "flanking" regions, i.e. size of blocks either side of splice
                         // NOTE -- WE'RE ASSUMING HERE THAT THE "N" REGION IS FLANKED BY ALIGNMENT BLOCKS
                         int flankingLeft = 0;
                         int flankingRight = 0;
                         if (i > 0) {
-                            flankingLeft = operators.get(i - 1).nBases;
+                            flankingLeft = elements.get(i - 1).getLength();
                         }
-                        if (i < operators.size() - 1) {
-                            flankingRight = operators.get(i + 1).nBases;
+                        if (i < elements.size() - 1) {
+                            flankingRight = elements.get(i + 1).getLength();
                         }
-                        gaps.add(new SpliceGap(blockStart, op.nBases, op.operator, flankingLeft, flankingRight));
-                        blockStart += op.nBases;
-                        gapTypes[gapIdx++] = op.operator;
-                    } else if (op.operator == INSERTION) {
+                        gaps.add(new SpliceGap(blockStart, nBases, op, flankingLeft, flankingRight));
+                        blockStart += nBases;
+                        gapTypes[gapIdx++] = op;
+                    } else if (op == INSERTION) {
                         // This gap is between blocks split by insertion.   It is a zero
                         // length gap but must be accounted for.
                         gapTypes[gapIdx++] = ZERO_GAP;
-                        AlignmentBlockImpl block = AlignmentUtils.buildAlignmentBlock(op.operator, readBases, readBaseQualities,
-                                blockStart, fromIdx, op.nBases);
+                        AlignmentBlockImpl block = AlignmentUtils.buildAlignmentBlock(op, readBases, readBaseQualities,
+                                blockStart, fromIdx, nBases);
                         block.setPadding(padding);
                         insertions[insertionIdx++] = block;
-                        fromIdx += op.nBases;
+                        fromIdx += nBases;
                         padding = 0;
-                    } else if (op.operator == PADDING) {
+                    } else if (op == PADDING) {
                         // Padding for insertion start, which should be the next operator
-                        padding += op.nBases;
+                        padding += nBases;
                     }
                 } catch (Exception e) {
                     log.error("Error processing CIGAR string", e);
                 }
-                prevOp = op.operator;
+                prevOp = op;
             }
 
             // Check for soft clipping at end
-            if (showSoftClipped && operators.size() > 0) {
-                CigarOperator last = operators.get(operators.size() - 1);
-                if (last.operator == SOFT_CLIP) {
-                    end += last.nBases;
+            if (showSoftClipped && !elements.isEmpty()) {
+                CigarElement last = elements.get(elements.size() - 1);
+                if (last.getOperator() == htsjdk.samtools.CigarOperator.S) {
+                    end += last.getLength();
                 }
             }
         }
+    }
+
+    // Merge consecutive identical operators (matching buildOperators), returning elements unchanged if none exist
+    private static List<CigarElement> mergeAdjacentElements(List<CigarElement> elements) {
+        int size = elements.size();
+        for (int i = 1; i < size; i++) {
+            if (elements.get(i).getOperator() == elements.get(i - 1).getOperator()) {
+                List<CigarElement> merged = new ArrayList<>(size);
+                for (CigarElement element : elements) {
+                    int lastIdx = merged.size() - 1;
+                    if (lastIdx >= 0 && merged.get(lastIdx).getOperator() == element.getOperator()) {
+                        CigarElement prev = merged.get(lastIdx);
+                        merged.set(lastIdx, new CigarElement(prev.getLength() + element.getLength(), prev.getOperator()));
+                    } else {
+                        merged.add(element);
+                    }
+                }
+                return merged;
+            }
+        }
+        return elements;
     }
 
 
