@@ -419,20 +419,20 @@ public class HttpUtils {
 private HttpURLConnection openConnectionHeadOrGet(URL url) throws IOException {
 
     // Keep track of urls for which "HEAD" does not work (e.g. Amazon with signed urls).
-    String urlKey = url.toExternalForm();
-    boolean isAWS = urlKey.contains("AWSAccessKeyId");
+    String urlString = url.toString();
+    boolean isAWS = urlString.contains("AWSAccessKeyId");
     boolean tryHead =
-            !isAWS && (headURLCache.getOrDefault(urlKey, true));
+            !isAWS && (headURLCache.getOrDefault(urlString, true));
 
     if (tryHead) {
         try {
             HttpURLConnection conn = openConnection(url, null, "HEAD");
-            headURLCache.put(urlKey, true);
+            headURLCache.put(urlString, true);
             return conn;
         } catch (IOException e) {
-            log.debug("HEAD request failed for url: " + urlKey);
-            log.debug("Trying GET with Range header instead for url: " + urlKey);
-            headURLCache.put(urlKey, false);
+            log.debug("HEAD request failed for url: " + url.toExternalForm());
+            log.debug("Trying GET with Range header instead for url: " + url.toExternalForm());
+            headURLCache.put(urlString, false);
         }
     }
 
