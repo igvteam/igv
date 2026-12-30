@@ -3,6 +3,7 @@ package org.igv.ucsc.hub;
 import org.igv.feature.genome.load.TrackConfig;
 import org.igv.prefs.Constants;
 import org.igv.prefs.PreferencesManager;
+import org.igv.track.TrackProperties;
 import org.igv.util.TestUtils;
 import org.junit.Test;
 
@@ -71,6 +72,30 @@ public class TrackDbHubTest {
         TrackConfig large = tracks.get(1);
         assertEquals(50, (int) large.height);
         assertEquals(30, (int) large.minHeight);
+    }
+
+    /**
+     * "spectrum on", or the older "useScore 1", turns on shading by score, over scoreMin to scoreMax, or viewLimits.
+     */
+    @Test
+    public void testSpectrum() throws IOException {
+
+        List<Stanza> stanzas = HubParser.loadStanzas(TestUtils.DATA_DIR + "hubs/spectrum_trackDb.txt");
+        TrackDbHub trackDbHub = new TrackDbHub(stanzas, null);
+        List<TrackConfig> tracks = trackDbHub.getGroupedTrackConfigurations("test").get(0).tracks;
+        assertEquals(3, tracks.size());
+
+        assertTrue(tracks.get(0).useScore);
+        assertEquals(100f, tracks.get(0).scoreMin, 0);
+        assertEquals(500f, tracks.get(0).scoreMax, 0);
+        assertNull(tracks.get(0).max);
+        assertTrue(tracks.get(1).useScore);
+        assertEquals(0f, tracks.get(1).min, 0);
+        assertEquals(10f, tracks.get(1).max, 0);
+        assertNull(tracks.get(2).useScore);
+        assertNull(tracks.get(2).max);
+        assertTrue(new TrackProperties(tracks.get(0)).isSpectrum());
+        assertTrue(TrackConfig.fromJSON(tracks.get(0).toJSON().toString()).useScore);
     }
 
     /**

@@ -4,7 +4,6 @@ import org.igv.feature.Strand;
 import org.igv.logging.*;
 import org.igv.Globals;
 import org.igv.feature.genome.Genome;
-import org.igv.track.TrackProperties;
 import org.igv.ui.color.ColorUtilities;
 import org.igv.util.ParsingUtils;
 import org.igv.util.ResourceLocator;
@@ -78,8 +77,10 @@ public class BedPEParser {
                         }
                     }
                 } else if (nextLine.startsWith("track") || nextLine.startsWith("##track")) {
-                    TrackProperties trackProperties = new TrackProperties();
-                    ParsingUtils.parseTrackLine(nextLine, trackProperties);
+                    // Applied to the track by TrackLoader.  A track line set on the locator takes priority.
+                    if (locator.getTrackLine() == null) {
+                        locator.setTrackLine(nextLine);
+                    }
                 } else if (firstLine && nextLine.startsWith("chromosome1\tx1\tx2") || nextLine.startsWith("chr1\tx1\tx2")) {
                     columns = Globals.tabPattern.split(nextLine);
                     for (int i = 6; i < columns.length; i++) {

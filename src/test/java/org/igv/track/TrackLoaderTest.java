@@ -68,6 +68,41 @@ public class TrackLoaderTest extends AbstractHeadlessTest {
     }
 
 
+    /**
+     * A track line in a bedpe file is applied to the track
+     */
+    @Test
+    public void testBedpeTrackLine() throws Exception {
+        String filepath = TestUtils.DATA_DIR + "bedpe/trackline.bedpe";
+        List<Track> tracks = trackLoader.load(new ResourceLocator(filepath), genome);
+        assertEquals(1, tracks.size());
+        assertEquals("Loops", tracks.get(0).getName());
+        assertTrue(tracks.get(0).isUseScore());
+
+        // An explicit name takes priority over the track line name
+        ResourceLocator named = new ResourceLocator(filepath);
+        named.setName("MyLoops");
+        assertEquals("MyLoops", trackLoader.load(named, genome).get(0).getName());
+    }
+
+    /**
+     * Shading by score is on by default for peak files, turning it off survives a session round trip
+     */
+    @Test
+    public void testUseScoreOffRoundTrip() throws Exception {
+        String filepath = TestUtils.DATA_DIR + "peak/narrowPeak.bed";
+        AbstractTrack track = (AbstractTrack) trackLoader.load(new ResourceLocator(filepath), genome).get(0);
+        track.setUseScore(false);
+        org.json.JSONObject json = new org.json.JSONObject();
+        track.marshalJSON(json);
+
+        // The loader turns shading on for files named *.narrowPeak
+        AbstractTrack restored = (AbstractTrack) trackLoader.load(new ResourceLocator(filepath), genome).get(0);
+        restored.setUseScore(true);
+        restored.unmarshalJSON(json);
+        assertFalse(restored.isUseScore());
+    }
+
     @Test
     public void testBEDCodec1() throws Exception {
         // This file has an extra tab in the second to last line.  Should have no effect, but earlier versions
