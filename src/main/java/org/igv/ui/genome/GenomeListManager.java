@@ -94,7 +94,9 @@ public class GenomeListManager {
 
         genomeItemMap.put(genomeListItem.getId(), genomeListItem);
 
-        GenomeListItem hostedListItem = HostedGenomes.getGenomeListItem(genomeListItem.getId());
+        // Local paths cannot match a hosted GenomeListItem, so skip HostedGenomes/GenArk lookup
+        GenomeListItem hostedListItem = FileUtils.isRemote(genomeListItem.getPath())
+                ? HostedGenomes.getGenomeListItem(genomeListItem.getId()) : null;
         boolean isHosted = hostedListItem != null && hostedListItem.equals(genomeListItem);
         boolean isCached = DirectoryManager.getGenomeCacheDirectory().
                 equals(new File(genomeListItem.getPath()).getParentFile());
