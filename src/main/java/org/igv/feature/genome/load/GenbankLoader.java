@@ -33,6 +33,9 @@ public class GenbankLoader extends GenomeLoader {
             name = name + " (" + chr + ")";
         }
         byte[] seq = genbankParser.getSequence();
+        if (seq == null || seq.length == 0) {
+            throw new IOException("The GenBank file has no sequence (ORIGIN section): " + genomePath);
+        }
         Sequence sequence = new InMemorySequence(chr, seq);
 
         GenomeConfig config = new GenomeConfig();
