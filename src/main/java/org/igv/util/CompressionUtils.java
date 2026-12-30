@@ -49,7 +49,8 @@ public class CompressionUtils {
         decompressor.setInput(data);
 
         // Decompress the data
-        byte[] outbuf = new byte[Math.max(1, uncompressedChunkSize)];
+        // The estimate can be zero or negative (int overflow for very large blocks), fall back to a default
+        byte[] outbuf = new byte[uncompressedChunkSize > 0 ? uncompressedChunkSize : 8192];
         int count;
         try {
             count = decompressor.inflate(outbuf, 0, outbuf.length);
@@ -63,7 +64,7 @@ public class CompressionUtils {
         }
 
         // Multiple chunks or concatenated streams
-        ByteArrayOutputStream bos = new ByteArrayOutputStream(outbuf.length * 2);
+        ByteArrayOutputStream bos = new ByteArrayOutputStream(outbuf.length);
         bos.write(outbuf, 0, count);
         int rem = decompressor.getRemaining();
 
