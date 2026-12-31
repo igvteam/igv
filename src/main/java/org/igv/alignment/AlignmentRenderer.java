@@ -726,12 +726,14 @@ public class AlignmentRenderer {
                 final boolean arrowless = leftArrow == 0 && rightArrow == 0;
                 final boolean drawLeftClip = leftmost && leftClipped;
                 final boolean drawRightClip = rightmost && rightClipped;
+                // Outlines always use the polygon so all blocks of a read round alike on fractionally scaled displays
+                final boolean needShape = !arrowless || outlineGraphics != null;
 
-                // Only allocate the 6-vertex hexagon when a strand arrow or clipped-end indicator needs it
+                // Only allocate the 6-vertex hexagon when a strand arrow, outline or clipped-end indicator needs it
                 int[] xPoly = null;
                 int[] yPoly = null;
                 Shape blockShape = null;
-                if (!arrowless || drawLeftClip || drawRightClip) {
+                if (needShape || drawLeftClip || drawRightClip) {
                     xPoly = new int[]{
                             blockPxStart - leftArrow,
                             blockPxStart,
@@ -740,7 +742,7 @@ public class AlignmentRenderer {
                             blockPxEnd,
                             blockPxStart};
                     yPoly = new int[]{y + h / 2, y, y, y + h / 2, y + h, y + h};
-                    if (!arrowless) {
+                    if (needShape) {
                         blockShape = new Polygon(xPoly, yPoly, xPoly.length);
                     }
                 }
@@ -770,12 +772,7 @@ public class AlignmentRenderer {
                 }
 
                 if (outlineGraphics != null) {
-                    if (arrowless) {
-                        // drawRect spans [x..x+w, y..y+h], matching the degenerate hexagon vertices
-                        outlineGraphics.drawRect(blockPxStart, y, blockPxEnd - blockPxStart, h);
-                    } else {
-                        outlineGraphics.draw(blockShape);
-                    }
+                    outlineGraphics.draw(blockShape);
                 }
 
                 if (drawLeftClip || drawRightClip) {
