@@ -13,9 +13,10 @@ public class DenseAlignmentCounts extends BaseAlignmentCounts {
     private static Logger log = LogManager.getLogger(DenseAlignmentCounts.class);
 
     private final Set<Byte> nucleotides;
-    private final Map<Byte, int[]> posCounts;
-    private final Map<Byte, int[]> negCounts;
-    private final Map<Byte, int[]> qualities;
+    // Indexed by unsigned byte (b & 0xFF)
+    private final int[][] posCounts = new int[256][];
+    private final int[][] negCounts = new int[256][];
+    private final int[][] qualities = new int[256][];
 
     // counts
     int nPts;
@@ -39,13 +40,11 @@ public class DenseAlignmentCounts extends BaseAlignmentCounts {
         nPts = end - start;
         nucleotides = new LinkedHashSet<>(List.of((byte) 'A', (byte) 'T', (byte) 'C', (byte) 'G', (byte) 'N'));
 
-        posCounts = new HashMap<>();
-        negCounts = new HashMap<>();
-        qualities = new HashMap<>();
         for (byte nt : nucleotides) {
-            posCounts.put(nt, new int[nPts]);
-            negCounts.put(nt, new int[nPts]);
-            qualities.put(nt, new int[nPts]);
+            int idx = baseIndex(nt);
+            posCounts[idx] = new int[nPts];
+            negCounts[idx] = new int[nPts];
+            qualities[idx] = new int[nPts];
         }
         posTotal = new int[nPts];
         negTotal = new int[nPts];
@@ -150,11 +149,13 @@ public class DenseAlignmentCounts extends BaseAlignmentCounts {
             }
             return 0;
         } else {
-            b = toUpperCase(b);
-            if (!posCounts.containsKey(b) || !negCounts.containsKey(b)) {
+            int idx = baseIndex(b);
+            int[] pCounts = posCounts[idx];
+            int[] nCounts = negCounts[idx];
+            if (pCounts == null || nCounts == null) {
                 return 0;
             }
-            return posCounts.get(b)[offset] + negCounts.get(b)[offset];
+            return pCounts[offset] + nCounts[offset];
         }
     }
 
@@ -166,8 +167,8 @@ public class DenseAlignmentCounts extends BaseAlignmentCounts {
             }
             return 0;
         } else {
-            b = toUpperCase(b);  //   "toUppercase"
-            return negCounts.get(b)[offset];
+            int[] nCounts = negCounts[baseIndex(b)];
+            return nCounts == null ? 0 : nCounts[offset];
         }
     }
 
@@ -179,8 +180,8 @@ public class DenseAlignmentCounts extends BaseAlignmentCounts {
             }
             return 0;
         } else {
-            b = toUpperCase(b);
-            return posCounts.get(b)[offset];
+            int[] pCounts = posCounts[baseIndex(b)];
+            return pCounts == null ? 0 : pCounts[offset];
         }
     }
 
@@ -215,11 +216,12 @@ public class DenseAlignmentCounts extends BaseAlignmentCounts {
             }
             return 32;
         } else {
-            b = toUpperCase(b);
-            if (qualities.containsKey(b)) {
-                return qualities.get(b)[offset];
+            int idx = baseIndex(b);
+            int[] q = qualities[idx];
+            if (q != null) {
+                return q[offset];
             } else {
-                log.error("Unknown nucleotide: " + b);
+                log.error("Unknown nucleotide: " + toUpperCase(b));
                 return 0;
             }
         }
@@ -252,11 +254,14 @@ public class DenseAlignmentCounts extends BaseAlignmentCounts {
 
 
     protected void incBlockCounts(AlignmentBlock block, boolean isNegativeStrand) {
-        int start = block.getStart();
+        int blockStart = block.getStart();
         ByteSubarray bases = block.getBases();
         if (bases != null) {
-            for (int i = 0; i < bases.length; i++) {
-                int pos = start + i;
+            // Clamp to [start, start + nPts)
+            int iStart = Math.max(0, this.start - blockStart);
+            int iEnd = Math.min(bases.length, this.start + nPts - blockStart);
+            for (int i = iStart; i < iEnd; i++) {
+                int pos = blockStart + i;
                 byte q = block.getQuality(i);
                 byte n = bases.getByte(i);
                 incPositionCount(pos, n, q, isNegativeStrand);
@@ -268,23 +273,23 @@ public class DenseAlignmentCounts extends BaseAlignmentCounts {
 
         int offset = pos - start;
         if (offset >= 0 && offset < nPts) {
-            b = toUpperCase(b);
-            if (!nucleotides.contains(b)) {
-                nucleotides.add(b);
-                posCounts.put(b, new int[nPts]);
-                negCounts.put(b, new int[nPts]);
-                qualities.put(b, new int[nPts]);
+            int idx = baseIndex(b);
+            if (posCounts[idx] == null) {
+                nucleotides.add(toUpperCase(b));
+                posCounts[idx] = new int[nPts];
+                negCounts[idx] = new int[nPts];
+                qualities[idx] = new int[nPts];
             }
             if (isNegativeStrand) {
-                negCounts.get(b)[offset] = negCounts.get(b)[offset] + 1;
-                negTotal[offset] = negTotal[offset] + 1;
+                negCounts[idx][offset]++;
+                negTotal[offset]++;
             } else {
-                posCounts.get(b)[offset] = posCounts.get(b)[offset] + 1;
-                posTotal[offset] = posTotal[offset] + 1;
+                posCounts[idx][offset]++;
+                posTotal[offset]++;
             }
-            qualities.get(b)[offset] = qualities.get(b)[offset] + q;
+            qualities[idx][offset] += q;
 
-            totalQ[offset] = totalQ[offset] + q;
+            totalQ[offset] += q;
 
             int tmp = posTotal[offset] + negTotal[offset];
             int maxCountInt = offset / MAX_COUNT_INTERVAL;
@@ -292,6 +297,10 @@ public class DenseAlignmentCounts extends BaseAlignmentCounts {
                 maxCounts[maxCountInt] = tmp;
             }
         }
+    }
+
+    private static int baseIndex(byte b) {
+        return toUpperCase(b) & 0xFF;
     }
 
     private static byte toUpperCase(byte b) {

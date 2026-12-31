@@ -1,5 +1,8 @@
 package org.igv.alignment;
 
+import htsjdk.samtools.SAMFileHeader;
+import htsjdk.samtools.SAMRecord;
+import htsjdk.samtools.SAMSequenceRecord;
 import org.igv.AbstractHeadlessTest;
 import org.igv.alignment.reader.AlignmentReader;
 import org.igv.alignment.reader.AlignmentReaderFactory;
@@ -53,6 +56,78 @@ public class DenseAlignmentCountsTest extends AbstractHeadlessTest {
         int count = daCounts.getCount(59303, (byte) '=');
         assertEquals(3, count);
 
+    }
+
+    @Test
+    public void testStraddlingBlocksDeletionsAndNonAcgtnBases() {
+        SAMFileHeader header = new SAMFileHeader();
+        header.addSequence(new SAMSequenceRecord("chr1", 1000));
+
+        // 0-based blocks [95, 103) and [107, 113) straddling [100, 110), deletion [103, 107)
+        SAMAlignment posRead = createAlignment(header, "pos", 96, "8M4D6M", "AAAAARACGTAATT", false);
+        // 0-based deletions [99, 104) and [109, 114) straddling [100, 110), block [104, 109) with lowercase IUPAC 'r'
+        SAMAlignment negRead = createAlignment(header, "neg", 98, "2M5D5M5D2M", "AAcrGTNAA", true);
+
+        DenseAlignmentCounts dense = new DenseAlignmentCounts(100, 110, null);
+        dense.incCounts(posRead);
+        dense.incCounts(negRead);
+
+        // Positions outside [100, 110) are not counted
+        assertEquals(0, dense.getTotalCount(99));
+        assertEquals(0, dense.getDelCount(99));
+        assertEquals(0, dense.getTotalCount(110));
+        assertEquals(0, dense.getDelCount(110));
+
+        // Left-straddling block (pos 100..102 = R, A, C) and right-straddling block (pos 107..109 = G, T, A)
+        assertEquals(1, dense.getPosCount(100, (byte) 'R'));
+        assertEquals(0, dense.getNegCount(100, (byte) 'R'));
+        assertEquals(1, dense.getCount(100, (byte) 'r'));
+        assertEquals(1, dense.getPosCount(101, (byte) 'A'));
+        assertEquals(1, dense.getPosCount(102, (byte) 'C'));
+        assertEquals(1, dense.getPosCount(107, (byte) 'G'));
+        assertEquals(1, dense.getPosCount(108, (byte) 'T'));
+        assertEquals(1, dense.getPosCount(109, (byte) 'A'));
+
+        // Negative-strand lowercase IUPAC base at 105 folds to 'R'
+        assertEquals(1, dense.getNegCount(105, (byte) 'R'));
+        assertEquals(1, dense.getNegCount(105, (byte) 'r'));
+        assertEquals(0, dense.getPosCount(105, (byte) 'R'));
+        assertEquals(1, dense.getCount(105, (byte) 'R'));
+        assertTrue(dense.getBases().contains((byte) 'R'));
+
+        // Unseen non-ACGTN base returns 0 without throwing
+        assertEquals(0, dense.getCount(100, (byte) 'Y'));
+        assertEquals(0, dense.getPosCount(100, (byte) 'Y'));
+        assertEquals(0, dense.getNegCount(100, (byte) 'Y'));
+
+        // Deletions inside [100, 110): [100, 104) from negRead, [103, 107) from posRead, 109 from negRead
+        assertEquals(1, dense.getDelCount(100));
+        assertEquals(2, dense.getDelCount(103));
+        assertEquals(1, dense.getDelCount(106));
+        assertEquals(0, dense.getDelCount(107));
+        assertEquals(1, dense.getDelCount(109));
+
+        // SparseAlignmentCounts stays consistent across blocks and deletions at tile boundaries
+        SparseAlignmentCounts sparse = new SparseAlignmentCounts(100, 110, null);
+        sparse.incCounts(posRead);
+        sparse.incCounts(negRead);
+        assertEquals(1, sparse.getTotalCount(99));
+        assertEquals(1, sparse.getDelCount(99));
+        assertEquals(1, sparse.getTotalCount(110));
+        assertEquals(1, sparse.getDelCount(110));
+    }
+
+    private static SAMAlignment createAlignment(SAMFileHeader header, String name, int start1Based,
+                                                String cigar, String seq, boolean negStrand) {
+        SAMRecord record = new SAMRecord(header);
+        record.setReadName(name);
+        record.setReferenceName("chr1");
+        record.setAlignmentStart(start1Based);
+        record.setCigarString(cigar);
+        record.setReadString(seq);
+        record.setBaseQualityString("I".repeat(seq.length()));
+        record.setReadNegativeStrandFlag(negStrand);
+        return new SAMAlignment(record);
     }
 
     private void tstGetMaxCount(int start, int fullIntervals, int extraLength) {
