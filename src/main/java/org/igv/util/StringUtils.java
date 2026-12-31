@@ -11,6 +11,7 @@ import java.net.URL;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -128,11 +129,11 @@ public class StringUtils {
         if (s == null) {
             return null;
         }
-        try {
-            return URLDecoder.decode(s, "UTF-8");
-        } catch (UnsupportedEncodingException e) {
-            throw new RuntimeException(e);
+        // URLDecoder only transforms '%' escapes and '+' spaces
+        if (s.indexOf('%') < 0 && s.indexOf('+') < 0) {
+            return s;
         }
+        return URLDecoder.decode(s, StandardCharsets.UTF_8);
     }
 
     /**
