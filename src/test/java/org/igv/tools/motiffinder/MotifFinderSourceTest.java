@@ -53,6 +53,26 @@ public class MotifFinderSourceTest extends AbstractHeadlessTest{
         assertEquals("Unexpected number of features", expFeatures, count);
     }
 
+    /**
+     * Overlapping negative strand matches of different lengths must be returned in start order
+     */
+    @Test
+    public void testSearchNegStrandVariableLength() throws Exception{
+        String pattern = "CAGAC|AG";
+
+        Iterator<Feature> matchIter = MotifFinderSource.search(pattern, Strand.NEGATIVE, null, 0, shortSeq.getBytes());
+
+        int count = 0;
+        int lastStart = -1;
+        while(matchIter.hasNext()){
+            Feature feat = matchIter.next();
+            count++;
+            assertTrue("Features out of order", feat.getStart() >= lastStart);
+            lastStart = feat.getStart();
+        }
+        assertEquals("Unexpected number of features", 5, count);
+    }
+
     @Test
     public void testBasicSearchNegStrand_end() throws Exception{
         int posStart = 19389;

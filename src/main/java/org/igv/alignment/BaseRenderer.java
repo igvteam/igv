@@ -10,10 +10,9 @@ import org.igv.ui.color.ColorUtilities;
 
 import java.awt.*;
 import java.awt.geom.Rectangle2D;
-import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Some static methods for rendering bases in the context of alignments.  *
@@ -174,17 +173,18 @@ public class BaseRenderer {
             alpha = Math.max(0.2f, Math.min(1.0f, 0.1f + 0.9f * (qual - minQ) / (maxQ - minQ)));
         }
 
-        // Round alpha to nearest 0.1
-        alpha = ((int) (alpha * 10 + 0.5f)) / 10.0f;
-        String key = ColorUtilities.colorToString(color) + "_" + alpha;
+        // Round alpha to nearest 0.1 and pack the 0..10 bucket above 24-bit RGB
+        int alphaBucket = (int) (alpha * 10 + 0.5f);
+        int key = (alphaBucket << 24) | (color.getRGB() & 0xFFFFFF);
         Color c = shadedColorCache.get(key);
         if (c == null) {
+            alpha = alphaBucket / 10.0f;
             c = ColorUtilities.modifyAlpha(color, (int) (alpha * 255));
             shadedColorCache.put(key, c);
         }
         return c;
     }
 
-    static Map<String, Color> shadedColorCache = Collections.synchronizedMap(new HashMap<>());
+    static Map<Integer, Color> shadedColorCache = new ConcurrentHashMap<>();
 
 }

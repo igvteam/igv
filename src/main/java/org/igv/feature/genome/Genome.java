@@ -91,6 +91,7 @@ public class Genome {
     private String ucscID;
     private String blatDB;
     private List<ResourceLocator> annotationResources;
+    private List<ResourceLocator> hiddenTracks;
     private boolean showWholeGenomeView = true;
     private Map<String, Liftover> liftoverMap;
     private CytobandSource cytobandSource;
@@ -321,7 +322,19 @@ public class Genome {
 
         setAnnotationResources(tracks);
 
+        this.hiddenTracks = hiddenTracks;
         if (hiddenTracks.size() > 0) {
+            addToFeatureDB(hiddenTracks, this);
+        }
+    }
+
+    /**
+     * Return the feature search database to its state when the genome was created: cleared, with the features of
+     * the hidden tracks loaded again.  Annotation tracks add their features when they are loaded.
+     */
+    public void resetFeatureDB() {
+        featureDB.clearFeatures();
+        if (hiddenTracks != null && hiddenTracks.size() > 0) {
             addToFeatureDB(hiddenTracks, this);
         }
     }
