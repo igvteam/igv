@@ -5,6 +5,7 @@ import htsjdk.samtools.util.SequenceUtil;
 import htsjdk.tribble.Feature;
 import org.igv.logging.*;
 import org.igv.feature.BasicFeature;
+import org.igv.feature.FeatureUtils;
 import org.igv.feature.IGVFeature;
 import org.igv.feature.LocusScore;
 import org.igv.feature.Strand;
@@ -121,6 +122,8 @@ public class MotifFinderSource implements FeatureSource<Feature>, Persistable {
 
                 Iterators.addAll(negStrandFeatures, negIter);
                 Collections.reverse(negStrandFeatures);
+                // Variable length matches are not in start order after reversal
+                FeatureUtils.sortFeatureList(negStrandFeatures);
 
                 return negStrandFeatures.iterator();
             default:

@@ -3,6 +3,7 @@ package org.igv.track;
 import org.igv.logging.*;
 import org.igv.feature.AbstractFeatureParser;
 import org.igv.feature.FeatureParser;
+import org.igv.feature.FeatureUtils;
 import org.igv.feature.IGVFeature;
 import org.igv.feature.LocusScore;
 import org.igv.feature.genome.Genome;
@@ -70,6 +71,7 @@ public class FeatureDirSource implements FeatureSource {
                     FeatureParser fp = AbstractFeatureParser.getInstanceFor(loc, genome);
                     reader = ParsingUtils.openBufferedReader(loc);
                     features = fp.loadFeatures(reader, genome);
+                    FeatureUtils.sortFeatureList(features);
                     featureCache.put(chr, features);
                 } catch (IOException ex) {
                     MessageUtils.showMessage("Error loading file: " + path + " (" + ex.toString() + ")");
