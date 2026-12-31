@@ -68,7 +68,7 @@ class FeatureTrackUtils {
                     Iterator<Feature> iter = source.getFeatures(nextChr, nextStart, nextEnd);
                     // Search backwards for first feature whose center is < position
                     List<Feature> featureList = new ArrayList<>();
-                    if (iter != null && iter.hasNext()) featureList.add(iter.next());
+                    while (iter != null && iter.hasNext()) featureList.add(iter.next());
                     int idx = featureList.size();
                     while(--idx >= 0) {
                         if(center(featureList.get(idx)) < position) {

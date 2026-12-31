@@ -904,6 +904,10 @@ public class FeatureTrack extends AbstractTrack implements IGVEventObserver {
      */
     public Feature nextFeature(String chr, double center, boolean forward, ReferenceFrame frame) throws IOException {
 
+        if (Globals.CHR_ALL.equals(chr)) {
+            return null;   // No feature jumping in the whole genome view
+        }
+
         Feature f = null;
         boolean canScroll = (forward && !frame.windowAtEnd()) || (!forward && frame.getOrigin() > 0);
         PackedFeatures packedFeatures = packedFeaturesMap.get(frame);
@@ -921,7 +925,13 @@ public class FeatureTrack extends AbstractTrack implements IGVEventObserver {
         }
         if (f == null) {
             int searchBuferSize = (int) (frame.getScale() * 1000);
-            f = FeatureTrackUtils.nextFeature(source, chr, packedFeatures.getStart(), packedFeatures.getEnd(), center, searchBuferSize, forward);
+            if (packedFeatures == null) {
+                // Nothing is packed when the view is wider than the visibility window, search from the center
+                double position = forward ? center + buffer : center - buffer;
+                f = FeatureTrackUtils.nextFeature(source, chr, (int) center, (int) center, position, searchBuferSize, forward);
+            } else {
+                f = FeatureTrackUtils.nextFeature(source, chr, packedFeatures.getStart(), packedFeatures.getEnd(), center, searchBuferSize, forward);
+            }
         }
 
 

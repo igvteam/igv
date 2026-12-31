@@ -348,9 +348,11 @@ public class GlobalKeyDispatcher implements KeyEventDispatcher {
         @Override
         public void actionPerformed(ActionEvent e) {
             setEnabled(false); // stop any other events from interfering
-            this.action.actionPerformed(e);
-            setEnabled(true);
-
+            try {
+                this.action.actionPerformed(e);
+            } finally {
+                setEnabled(true);
+            }
         }
     }
 
