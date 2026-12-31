@@ -32,6 +32,25 @@ public class CompressionUtilsTest {
     }
 
     @Test
+    public void testDecompressEmpty() {
+        assertEquals(0, compressionUtils.decompress(new byte[0]).length);
+        assertEquals(0, compressionUtils.decompress(null, 100).length);
+    }
+
+    @Test
+    public void testDecompressExactSize() {
+        int sz = 100000;
+        byte[] uncompressedBytes = new byte[sz];
+        for (int i = 0; i < sz; i++) {
+            uncompressedBytes[i] = (byte) (Math.sin(i) * 100);
+        }
+
+        // The size estimate is exact, the stream inflates in a single pass
+        byte[] compressedBytes = compressionUtils.compress(uncompressedBytes);
+        assertArrayEquals(uncompressedBytes, compressionUtils.decompress(compressedBytes, sz));
+    }
+
+    @Test
     public void testCompressionChunked() {
         int sz = 1000000;
         byte[] uncompressedBytes = new byte[sz];
@@ -56,6 +75,10 @@ public class CompressionUtilsTest {
         for (int i = 0; i < result.length; i++) {
             assertEquals(uncompressedBytes[i], result[i]);
         }
+
+        // Decompress.  Pass an unusable size estimate (zero or negative), it should still decompress correctly
+        assertArrayEquals(uncompressedBytes, compressionUtils.decompress(compressedBytes, 0));
+        assertArrayEquals(uncompressedBytes, compressionUtils.decompress(compressedBytes, -1));
     }
 
     @Test

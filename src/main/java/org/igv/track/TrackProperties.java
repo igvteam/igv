@@ -110,6 +110,14 @@ public class TrackProperties {
 
     private Boolean useScore = null;
 
+    /**
+     * Shading by score from a track configuration (track hub or json), and its range.  Unlike useScore, which
+     * comes from a track line, these apply to annotation tracks only.
+     */
+    private Boolean spectrum;
+    private Float scoreMin;
+    private Float scoreMax;
+
     private int featureVisibilityWindow = -1;
 
     private boolean logScale = false;
@@ -153,6 +161,9 @@ public class TrackProperties {
         if(trackConfig.altColor != null) {
             this.altColor = parseColor(trackConfig.altColor);
         }
+        this.spectrum = trackConfig.useScore;
+        this.scoreMin = trackConfig.scoreMin;
+        this.scoreMax = trackConfig.scoreMax;
         if(trackConfig.displayMode != null) {
             this.displayMode = parseDisplayMode(trackConfig.displayMode);
         }
@@ -244,6 +255,18 @@ public class TrackProperties {
 
     public void setUseScore(Boolean useScore) {
         this.useScore = useScore;
+    }
+
+    public Boolean isSpectrum() {
+        return spectrum;
+    }
+
+    public Float getScoreMin() {
+        return scoreMin;
+    }
+
+    public Float getScoreMax() {
+        return scoreMax;
     }
 
     public Boolean isItemRGB() {

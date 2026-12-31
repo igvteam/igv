@@ -1,0 +1,621 @@
+#hgvs	chr	start	end	gene	strand	category	clinvar
+NM_000546.6:c.*772del	chr17	7668837	7668837	TP53	-	3'UTR, deletion	325628
+NM_000546.6:c.*409C>A	chr17	7669200	7669200	TP53	-	3'UTR, substitution	891532
+NM_000546.6:c.-19_*21del	chr17	7669588	7676613	TP53	-	5'UTR to 3'UTR, deletion	1174011
+NM_000546.6:c.*6_*9dup	chr17	7669600	7669603	TP53	-	3'UTR range, duplication	1321428
+NM_000546.6:c.-28-2371_993+919dup	chr17	7672616	7678993	TP53	-	5'UTR intron to coding intron, duplication	5050883
+NM_000546.6:c.993+12_993+13inv	chr17	7673522	7673523	TP53	-	coding intron range, inversion	1540054
+NM_000546.6:c.917_919+5delinsAGGA	chr17	7673696	7673703	TP53	-	coding to coding intron, deletion-insertion	3240616
+NM_000546.6:c.783-8_784del	chr17	7673836	7673845	TP53	-	coding intron to coding, deletion	3148607
+NM_000546.6:c.780_782+3del	chr17	7674178	7674183	TP53	-	coding to coding intron, deletion	2081493
+NM_000546.6:c.673-9A>G	chr17	7674299	7674299	TP53	-	coding intron, substitution	629931
+NM_000546.6:c.-21_672+21del	chr17	7674838	7676615	TP53	-	5'UTR to coding intron, deletion	3337086
+NM_000546.6:c.672+1del	chr17	7674858	7674858	TP53	-	coding intron, deletion	634752
+NM_000546.6:c.560-9_598dup	chr17	7674933	7674980	TP53	-	coding intron to coding, duplication	4865874
+NM_000546.6:c.598A>C	chr17	7674933	7674933	TP53	-	coding, substitution	2006345
+NM_000546.6:c.569_586del	chr17	7674945	7674962	TP53	-	coding range, deletion	948754
+NM_000546.6:c.576del	chr17	7674955	7674955	TP53	-	coding, deletion	2446886
+NM_000546.6:c.549_559+9dup	chr17	7675044	7675063	TP53	-	coding to coding intron, duplication	953890
+NM_000546.6:c.559+2_559+3delinsGT	chr17	7675050	7675051	TP53	-	coding intron range, deletion-insertion	825842
+NM_000546.6:c.548_549insT	chr17	7675063	7675064	TP53	-	coding range, insertion	2687647
+NM_000546.6:c.537_539dup	chr17	7675073	7675075	TP53	-	coding range, duplication	4713248
+NM_000546.6:c.539dup	chr17	7675073	7675073	TP53	-	coding, duplication	2687683
+NM_000546.6:c.486_489delinsTGTAGACTGCTTGT	chr17	7675123	7675126	TP53	-	coding range, deletion-insertion	825238
+NM_000546.6:c.376-1_381delinsT	chr17	7675231	7675237	TP53	-	coding intron to coding, deletion-insertion	3148330
+NM_000546.6:c.376delinsAG	chr17	7675236	7675236	TP53	-	coding, deletion-insertion	2687648
+NM_000546.6:c.376-3delinsAG	chr17	7675239	7675239	TP53	-	coding intron, deletion-insertion	2687726
+NM_000546.6:c.376-6_376-5insG	chr17	7675241	7675242	TP53	-	coding intron range, insertion	2687729
+NM_000546.6:c.376-50_376-7del	chr17	7675243	7675286	TP53	-	coding intron range, deletion	2845022
+NM_000546.6:c.376-12dup	chr17	7675248	7675248	TP53	-	coding intron, duplication	2687725
+NM_000546.6:c.376-21_376-20dup	chr17	7675256	7675257	TP53	-	coding intron range, duplication	1551064
+NM_000546.6:c.324_326inv	chr17	7676043	7676045	TP53	-	coding range, inversion	2417541
+NM_000546.6:c.-20C>G	chr17	7676614	7676614	TP53	-	5'UTR, substitution	384728
+NM_000546.6:c.-28-318_-28-317del	chr17	7676939	7676940	TP53	-	5'UTR intron range, deletion	1277877
+NM_000546.6:c.-29+4952G>C	chr17	7682425	7682425	TP53	-	5'UTR intron, substitution	2575205
+NM_000546.6:c.-29+4915del	chr17	7682462	7682462	TP53	-	5'UTR intron, deletion	2575209
+NM_000546.6:c.-31_-29+2del	chr17	7687375	7687379	TP53	-	5'UTR to 5'UTR intron, deletion	4718843
+NM_000546.6:c.-29del	chr17	7687376	7687376	TP53	-	5'UTR, deletion	1692472
+NM_004958.4:c.*63C>T	chr1	11107422	11107422	MTOR	-	3'UTR, substitution	1189891
+NM_004958.4:c.5494_5514dup	chr1	11130628	11130648	MTOR	-	coding range, duplication	3674294
+NM_004958.4:c.5437_5439del	chr1	11130703	11130705	MTOR	-	coding range, deletion	1025762
+NM_004958.4:c.5246+17_5246+18inv	chr1	11134333	11134334	MTOR	-	coding intron range, inversion	1543630
+NM_004958.4:c.5246+8_5246+9delinsGT	chr1	11134342	11134343	MTOR	-	coding intron range, deletion-insertion	240080
+NM_004958.4:c.4570+20C>A	chr1	11150106	11150106	MTOR	-	coding intron, substitution	1582243
+NM_004958.4:c.3945-26_4016dup	chr1	11199632	11199729	MTOR	-	coding intron to coding, duplication	2444379
+NM_004958.4:c.3944+7_3944+40del	chr1	11204521	11204554	MTOR	-	coding intron range, deletion	1078788
+NM_004958.4:c.3733T>C	chr1	11209380	11209380	MTOR	-	coding, substitution	740316
+NM_004958.4:c.3286-2del	chr1	11212910	11212910	MTOR	-	coding intron, deletion	3372069
+NM_004958.4:c.3282del	chr1	11213402	11213402	MTOR	-	coding, deletion	3253272
+NM_004958.4:c.3117+78_3117+79insA	chr1	11216069	11216070	MTOR	-	coding intron range, insertion	1178055
+NM_004958.4:c.2996_2997delinsTT	chr1	11228701	11228702	MTOR	-	coding range, deletion-insertion	1438743
+NM_004958.4:c.2930dup	chr1	11228768	11228768	MTOR	-	coding, duplication	3901418
+NM_004958.4:c.2780-900_2873del	chr1	11228825	11229818	MTOR	-	coding intron to coding, deletion	4721875
+NM_004958.4:c.2598_2599insTAGGAAGTACCCTACTTTGCTTGAG	chr1	11231350	11231351	MTOR	-	coding range, insertion	1097211
+NM_004958.4:c.2421+77dup	chr1	11233311	11233311	MTOR	-	coding intron, duplication	1218310
+NM_004958.4:c.1541+212_1541+213dup	chr1	11241321	11241322	MTOR	-	coding intron range, duplication	1178071
+NM_004958.4:c.1437_1438inv	chr1	11241656	11241657	MTOR	-	coding range, inversion	934118
+NM_004958.4:c.-14-107T>C	chr1	11259530	11259530	MTOR	-	5'UTR intron, substitution	1231688
+NM_004958.4:c.-78G>C	chr1	11262508	11262508	MTOR	-	5'UTR, substitution	1295244
+NM_000302.4:c.-28del	chr1	11934752	11934752	PLOD1	+	5'UTR, deletion	511895
+NM_000302.4:c.-27C>A	chr1	11934753	11934753	PLOD1	+	5'UTR, substitution	512631
+NM_000302.4:c.-9_2del	chr1	11934767	11934777	PLOD1	+	5'UTR to coding, deletion	422689
+NM_000302.4:c.302+6_302+7insCTTTGCA	chr1	11949912	11949913	PLOD1	+	coding intron range, insertion	3016367
+NM_000302.4:c.976-2A>T	chr1	11960644	11960644	PLOD1	+	coding intron, substitution	1488060
+NM_000302.4:c.1097+333_1097+334del	chr1	11961092	11961093	PLOD1	+	coding intron range, deletion	1223016
+NM_000302.4:c.1107_1114dup	chr1	11963540	11963547	PLOD1	+	coding range, duplication	2581049
+NM_000302.4:c.1164C>T	chr1	11963598	11963598	PLOD1	+	coding, substitution	390574
+NM_000302.4:c.1170_1192del	chr1	11963602	11963624	PLOD1	+	coding range, deletion	1452011
+NM_000302.4:c.1262del	chr1	11964234	11964234	PLOD1	+	coding, deletion	3579334
+NM_000302.4:c.1471-315dup	chr1	11965151	11965151	PLOD1	+	coding intron, duplication	1260375
+NM_000302.4:c.1471-18del	chr1	11965461	11965461	PLOD1	+	coding intron, deletion	2748972
+NM_000302.4:c.1471-9_1471-8delinsGT	chr1	11965471	11965472	PLOD1	+	coding intron range, deletion-insertion	459807
+NM_000302.4:c.1564dup	chr1	11965571	11965571	PLOD1	+	coding, duplication	3639086
+NM_000302.4:c.1631_1632delinsGC	chr1	11966297	11966298	PLOD1	+	coding range, deletion-insertion	1776831
+NM_000302.4:c.1755+3_1755+6dup	chr1	11967094	11967097	PLOD1	+	coding intron range, duplication	4956530
+NM_000302.4:c.1756-1_1767dup	chr1	11970669	11970681	PLOD1	+	coding intron to coding, duplication	2957936
+NM_000302.4:c.1839_1902+64del	chr1	11970753	11970880	PLOD1	+	coding to coding intron, deletion	1467572
+NM_000302.4:c.*117A>G	chr1	11974925	11974925	PLOD1	+	3'UTR, substitution	292354
+NM_005857.5:c.-13G>A	chr1	40258259	40258259	ZMPSTE24	+	5'UTR, substitution	297258
+NM_005857.5:c.28_29insA	chr1	40258299	40258300	ZMPSTE24	+	coding range, insertion	2711294
+NM_005857.5:c.592_593del	chr1	40270091	40270092	ZMPSTE24	+	coding range, deletion	140530
+NM_005857.5:c.627+14_627+15insC	chr1	40270141	40270142	ZMPSTE24	+	coding intron range, insertion	2851729
+NM_005857.5:c.628-2A>T	chr1	40271892	40271892	ZMPSTE24	+	coding intron, substitution	3677629
+NM_005857.5:c.743C>T	chr1	40272009	40272009	ZMPSTE24	+	coding, substitution	4275
+NM_005857.5:c.818del	chr1	40281390	40281390	ZMPSTE24	+	coding, deletion	288995
+NM_005857.5:c.951_954+2del	chr1	40281518	40281523	ZMPSTE24	+	coding to coding intron, deletion	297263
+NM_005857.5:c.955-7del	chr1	40285910	40285910	ZMPSTE24	+	coding intron, deletion	1921207
+NM_005857.5:c.1059+2dup	chr1	40286031	40286031	ZMPSTE24	+	coding intron, duplication	3254941
+NM_005857.5:c.1059+21_1059+25del	chr1	40286048	40286052	ZMPSTE24	+	coding intron range, deletion	2970051
+NM_005857.5:c.1085dup	chr1	40290871	40290871	ZMPSTE24	+	coding, duplication	4271
+NM_005857.5:c.1204-5_1210del	chr1	40292434	40292445	ZMPSTE24	+	coding intron to coding, deletion	140514
+NM_005857.5:c.1259_1270dup	chr1	40292500	40292511	ZMPSTE24	+	coding range, duplication	3382730
+NM_005857.5:c.*723C>T	chr1	40293392	40293392	ZMPSTE24	+	3'UTR, substitution	140500
+NM_000310.4:c.*701G>A	chr1	40073360	40073360	PPT1	-	3'UTR, substitution	876873
+NM_000310.4:c.*529_*530insATCG	chr1	40073531	40073532	PPT1	-	3'UTR range, insertion	552533
+NM_000310.4:c.*526_*529del	chr1	40073532	40073535	PPT1	-	3'UTR range, deletion	56142
+NM_000310.4:c.*526_*529dup	chr1	40073532	40073535	PPT1	-	3'UTR range, duplication	297233
+NM_000310.4:c.653dup	chr1	40078633	40078633	PPT1	-	coding, duplication	370947
+NM_000310.4:c.628-2_642del	chr1	40078644	40078660	PPT1	-	coding intron to coding, deletion	2846029
+NM_000310.4:c.628-9_628-8delinsGC	chr1	40078666	40078667	PPT1	-	coding intron range, deletion-insertion	1158911
+NM_000310.4:c.628-15_628-12del	chr1	40078670	40078673	PPT1	-	coding intron range, deletion	3605920
+NM_000310.4:c.627+18del	chr1	40080379	40080379	PPT1	-	coding intron, deletion	3637398
+NM_000310.4:c.537-16_537-10dup	chr1	40080495	40080501	PPT1	-	coding intron range, duplication	732907
+NM_000310.4:c.537-16dup	chr1	40080495	40080495	PPT1	-	coding intron, duplication	749797
+NM_000310.4:c.433+79A>G	chr1	40091250	40091250	PPT1	-	coding intron, substitution	1180458
+NM_000310.4:c.430C>G	chr1	40091332	40091332	PPT1	-	coding, substitution	2054934
+NM_000310.4:c.398del	chr1	40091364	40091364	PPT1	-	coding, deletion	56192
+NM_000310.4:c.335_336del	chr1	40092071	40092072	PPT1	-	coding range, deletion	649994
+NM_000310.4:c.286_289dup	chr1	40092118	40092121	PPT1	-	coding range, duplication	2678040
+NM_000310.4:c.225_226insAC	chr1	40092406	40092407	PPT1	-	coding range, insertion	4818144
+NM_000310.4:c.125-281_125-280insTTTCACATGCT	chr1	40092787	40092788	PPT1	-	coding intron range, insertion	684006
+NM_000310.4:c.72_73delinsTT	chr1	40097166	40097167	PPT1	-	coding range, deletion-insertion	2132906
+NM_000310.4:c.-10C>T	chr1	40097248	40097248	PPT1	-	5'UTR, substitution	876918
+NM_001372044.2:c.8T>C	chr22	50674422	50674422	SHANK3	+	coding, substitution	2653407
+NM_001372044.2:c.87_102del	chr22	50674491	50674506	SHANK3	+	coding range, deletion	4852236
+NM_001372044.2:c.96del	chr22	50674503	50674503	SHANK3	+	coding, deletion	4883956
+NM_001372044.2:c.905dup	chr22	50679093	50679093	SHANK3	+	coding, duplication	3906616
+NM_001372044.2:c.1619_1629dup	chr22	50697610	50697620	SHANK3	+	coding range, duplication	2298744
+NM_001372044.2:c.2056_2059delinsCA	chr22	50704797	50704800	SHANK3	+	coding range, deletion-insertion	2571166
+NM_001372044.2:c.2263_2264delinsA	chr22	50706080	50706081	SHANK3	+	coding range, deletion-insertion	4948549
+NM_001372044.2:c.3159_3179delinsGGCAG	chr22	50720767	50720787	SHANK3	+	coding range, deletion-insertion	1701445
+NM_001372044.2:c.3173G>C	chr22	50720781	50720781	SHANK3	+	coding, substitution	624006
+NM_001372044.2:c.3268_3269insTC	chr22	50720876	50720877	SHANK3	+	coding range, insertion	4993930
+NM_001372044.2:c.3388del	chr22	50720996	50720996	SHANK3	+	coding, deletion	1684578
+NM_001372044.2:c.3582_3583del	chr22	50721190	50721191	SHANK3	+	coding range, deletion	4294010
+NM_001372044.2:c.3857_3858insG	chr22	50721465	50721466	SHANK3	+	coding range, insertion	975877
+NM_001372044.2:c.3978_4001dup	chr22	50721586	50721609	SHANK3	+	coding range, duplication	3373024
+NM_001372044.2:c.4048dup	chr22	50721655	50721655	SHANK3	+	coding, duplication	4537394
+NM_001372044.2:c.5131_5146dup	chr22	50731017	50731032	SHANK3	+	coding range, duplication	280221
+NM_001372044.2:c.5170_5171insGCTTA	chr22	50731061	50731062	SHANK3	+	coding range, insertion	3258085
+NM_001372044.2:c.5324_5334del	chr22	50731214	50731224	SHANK3	+	coding range, deletion	2629717
+NM_001372044.2:c.5340del	chr22	50731231	50731231	SHANK3	+	coding, deletion	4536716
+NM_001372044.2:c.5362dup	chr22	50731253	50731253	SHANK3	+	coding, duplication	985620
+NM_001372044.2:c.5417G>A	chr22	50731308	50731308	SHANK3	+	coding, substitution	1745925
+NM_001372044.2:c.*9C>T	chr22	50731321	50731321	SHANK3	+	3'UTR, substitution	1218079
+NM_001372044.2:c.*29T>G	chr22	50731341	50731341	SHANK3	+	3'UTR, substitution	3037989
+NM_001372044.2:c.*50del	chr22	50731357	50731357	SHANK3	+	3'UTR, deletion	3049722
+NM_001372044.2:c.*1757G>A	chr22	50733069	50733069	SHANK3	+	3'UTR, substitution	4460433
+NM_012234.7:c.*345G>A	chr3	72378041	72378041	RYBP	-	3'UTR, substitution	4501749
+NM_012234.7:c.446A>G	chr3	72378626	72378626	RYBP	-	coding, substitution	4851749
+NM_012234.7:c.433_435-3del	chr3	72378637	72379038	RYBP	-	coding to coding intron, deletion	4286644
+NM_012234.7:c.132C>G	chr3	72446522	72446522	RYBP	-	coding, substitution	3906932
+NM_012234.7:c.126C>T	chr3	72446528	72446528	RYBP	-	coding, substitution	3906931
+NM_000059.4:c.-50_-48del	chr13	32315656	32315658	BRCA2	+	5'UTR range, deletion	433741
+NM_000059.4:c.-41_-40+5del	chr13	32315666	32315672	BRCA2	+	5'UTR to 5'UTR intron, deletion	1418390
+NM_000059.4:c.-40+360G>A	chr13	32316027	32316027	BRCA2	+	5'UTR intron, substitution	209602
+NM_000059.4:c.-39-12_-39-10del	chr13	32316407	32316409	BRCA2	+	5'UTR intron range, deletion	37715
+NM_000059.4:c.-39-5del	chr13	32316414	32316414	BRCA2	+	5'UTR intron, deletion	125956
+NM_000059.4:c.-39-1_-39del	chr13	32316420	32316421	BRCA2	+	5'UTR intron to 5'UTR, deletion	421014
+NM_000059.4:c.-39-1delinsAA	chr13	32316421	32316421	BRCA2	+	5'UTR intron, deletion-insertion	2583851
+NM_000059.4:c.-36_-32dup	chr13	32316424	32316428	BRCA2	+	5'UTR range, duplication	2843870
+NM_000059.4:c.-37T>C	chr13	32316424	32316424	BRCA2	+	5'UTR, substitution	2027116
+NM_000059.4:c.-26_-25delinsAG	chr13	32316435	32316436	BRCA2	+	5'UTR range, deletion-insertion	421345
+NM_000059.4:c.-9del	chr13	32316452	32316452	BRCA2	+	5'UTR, deletion	1121222
+NM_000059.4:c.-5_11del	chr13	32316454	32316469	BRCA2	+	5'UTR to coding, deletion	430603
+NM_000059.4:c.68-8_68-7inv	chr13	32319069	32319070	BRCA2	+	coding intron range, inversion	423011
+NM_000059.4:c.1309_1909+1dup	chr13	32332786	32333387	BRCA2	+	coding to coding intron, duplication	1050537
+NM_000059.4:c.3807_3808inv	chr13	32338162	32338163	BRCA2	+	coding range, inversion	188253
+NM_000059.4:c.4914del	chr13	32339267	32339267	BRCA2	+	coding, deletion	3992757
+NM_000059.4:c.4965delinsGA	chr13	32339320	32339320	BRCA2	+	coding, deletion-insertion	254545
+NM_000059.4:c.5086_5087insA	chr13	32339441	32339442	BRCA2	+	coding range, insertion	51764
+NM_000059.4:c.5103_5106del	chr13	32339456	32339459	BRCA2	+	coding range, deletion	2438747
+NM_000059.4:c.5170dup	chr13	32339525	32339525	BRCA2	+	coding, duplication	254553
+NM_000059.4:c.5217_5218delinsC	chr13	32339572	32339573	BRCA2	+	coding range, deletion-insertion	1331800
+NM_000059.4:c.5423T>C	chr13	32339778	32339778	BRCA2	+	coding, substitution	37964
+NM_000059.4:c.5459_5460dup	chr13	32339814	32339815	BRCA2	+	coding range, duplication	266877
+NM_000059.4:c.6937+20del	chr13	32344671	32344671	BRCA2	+	coding intron, deletion	1145922
+NM_000059.4:c.7007+1173_7007+1175del	chr13	32348067	32348069	BRCA2	+	coding intron range, deletion	209726
+NM_000059.4:c.7007+2436dup	chr13	32349323	32349323	BRCA2	+	coding intron, duplication	209729
+NM_000059.4:c.7008-1387_7008-1386insA	chr13	32353474	32353475	BRCA2	+	coding intron range, insertion	264899
+NM_000059.4:c.7435+14_7435+17dup	chr13	32355302	32355305	BRCA2	+	coding intron range, duplication	1110016
+NM_000059.4:c.7598_7617+263del	chr13	32356589	32356871	BRCA2	+	coding to coding intron, deletion	254094
+NM_000059.4:c.7617+17A>C	chr13	32356626	32356626	BRCA2	+	coding intron, substitution	1631408
+NM_000059.4:c.7977-3_7977-2delinsGT	chr13	32363176	32363177	BRCA2	+	coding intron range, deletion-insertion	3657521
+NM_000059.4:c.8486_8487+7delinsCCTATG	chr13	32370556	32370564	BRCA2	+	coding to coding intron, deletion-insertion	1763552
+NM_000059.4:c.8488-1_8496delinsCT	chr13	32370955	32370964	BRCA2	+	coding intron to coding, deletion-insertion	479397
+NM_000059.4:c.8633-24_8634del	chr13	32376643	32376668	BRCA2	+	coding intron to coding, deletion	267703
+NM_000059.4:c.8755-1_8776dup	chr13	32379316	32379338	BRCA2	+	coding intron to coding, duplication	822709
+NM_000059.4:c.8954-1delinsAA	chr13	32379749	32379749	BRCA2	+	coding intron, deletion-insertion	126194
+NM_000059.4:c.9649_*902del	chr13	32398162	32399672	BRCA2	+	coding to 3'UTR, deletion	531420
+NM_000059.4:c.*271C>A	chr13	32399041	32399041	BRCA2	+	3'UTR, substitution	881309
+NM_000059.4:c.*838_*839del	chr13	32399600	32399601	BRCA2	+	3'UTR range, deletion	802958
+NM_000059.4:c.*839del	chr13	32399600	32399600	BRCA2	+	3'UTR, deletion	264887
+NM_033360.4:c.*4187del	chr12	25205729	25205729	KRAS	-	3'UTR, deletion	308061
+NM_004985.5:c.*1634A>G	chr12	25208161	25208161	KRAS	-	3'UTR, substitution	2642796
+NM_004985.5:c.*1615_*1617del	chr12	25208178	25208180	KRAS	-	3'UTR range, deletion	4886330
+NM_004985.5:c.519_520inv	chr12	25209842	25209843	KRAS	-	coding range, inversion	2113755
+NM_004985.5:c.502_505del	chr12	25209857	25209860	KRAS	-	coding range, deletion	3718849
+NM_033360.4:c.*4+1G>A	chr12	25215436	25215436	KRAS	-	3'UTR intron, substitution	984488
+NM_033360.4:c.451-6_452delinsCACTTGTTTTACACACA	chr12	25215559	25215566	KRAS	-	coding intron to coding, deletion-insertion	1677623
+NM_004985.5:c.450+300_450+322del	chr12	25225292	25225314	KRAS	-	coding intron range, deletion	1244733
+NM_004985.5:c.291-10del	chr12	25225783	25225783	KRAS	-	coding intron, deletion	167235
+NM_004985.5:c.291-10dup	chr12	25225783	25225783	KRAS	-	coding intron, duplication	1964996
+NM_004985.5:c.291-50A>G	chr12	25225823	25225823	KRAS	-	coding intron, substitution	873193
+NM_033360.4:c.216G>A	chr12	25227308	25227308	KRAS	-	coding, substitution	132970
+NM_004985.5:c.183_215dup	chr12	25227309	25227341	KRAS	-	coding range, duplication	3774511
+NM_004985.5:c.182_183delinsGT	chr12	25227341	25227342	KRAS	-	coding range, deletion-insertion	4279990
+NM_004985.5:c.112-10_112-9insGAAT	chr12	25227421	25227422	KRAS	-	coding intron range, insertion	3657050
+NM_004985.5:c.108delinsCC	chr12	25245277	25245277	KRAS	-	coding, deletion-insertion	1710987
+NM_004985.5:c.84del	chr12	25245301	25245301	KRAS	-	coding, deletion	1711034
+NM_033360.4:c.31_32insGGC	chr12	25245353	25245354	KRAS	-	coding range, insertion	424018
+NM_004985.5:c.9dup	chr12	25245376	25245376	KRAS	-	coding, duplication	1711036
+NM_033360.4:c.-11delG	chr12	25245395	25245395	KRAS	-	5'UTR, deletion	1711002
+NM_004985.5:c.-11-8_-11-7insC	chr12	25245402	25245403	KRAS	-	5'UTR intron range, insertion	1710999
+NM_004985.5:c.-11-12T>A	chr12	25245407	25245407	KRAS	-	5'UTR intron, substitution	1710988
+NM_004985.5:c.-11-51del	chr12	25245446	25245446	KRAS	-	5'UTR intron, deletion	1710996
+NM_004985.5:c.-48G>A	chr12	25250787	25250787	KRAS	-	5'UTR, substitution	138062
+NM_004985.5:c.-169_-149del	chr12	25250888	25250908	KRAS	-	5'UTR range, deletion	3046122
+NM_004985.5:c.-167_-153dup	chr12	25250892	25250906	KRAS	-	5'UTR range, duplication	1334244
+NM_007294.4:c.*1287dup	chr17	43044391	43044391	BRCA1	-	3'UTR, duplication	4935302
+NM_007294.4:c.*865_*873dup	chr17	43044805	43044813	BRCA1	-	3'UTR range, duplication	803399
+NM_007294.4:c.*867_*873del	chr17	43044805	43044811	BRCA1	-	3'UTR range, deletion	1337062
+NM_007294.4:c.5468-364_*630del	chr17	43045048	43046166	BRCA1	-	coding intron to 3'UTR, deletion	2692403
+NM_007294.4:c.*565del	chr17	43045113	43045113	BRCA1	-	3'UTR, deletion	1336756
+NM_007294.4:c.*517G>C	chr17	43045161	43045161	BRCA1	-	3'UTR, substitution	4935305
+NM_007294.4:c.*381_*389delinsAAGCACAGAGTGGCTTGGCCTCAAGAG	chr17	43045289	43045297	BRCA1	-	3'UTR range, deletion-insertion	1338574
+NM_007294.4:c.5579_*2del	chr17	43045676	43045691	BRCA1	-	coding to 3'UTR, deletion	1748398
+NM_007294.4:c.5194-10_5236dup	chr17	43057093	43057145	BRCA1	-	coding intron to coding, duplication	495094
+NM_007294.4:c.5153-16_5156delinsAATA	chr17	43063370	43063389	BRCA1	-	coding intron to coding, deletion-insertion	141142
+NM_007294.4:c.5103_5152+14dup	chr17	43063860	43063923	BRCA1	-	coding to coding intron, duplication	2709512
+NM_007294.4:c.4987-93_4987-92inv	chr17	43067787	43067788	BRCA1	-	coding intron range, inversion	923057
+NM_007294.4:c.4358-1729_4986+736dup	chr17	43070192	43078343	BRCA1	-	coding intron range, duplication	373850
+NM_007294.4:c.4986+12C>T	chr17	43070916	43070916	BRCA1	-	coding intron, substitution	1139713
+NM_007294.4:c.4986+2_4986+3del	chr17	43070925	43070926	BRCA1	-	coding intron range, deletion	431269
+NM_007294.4:c.4676-284_4676-283insATTACAAGCATTGTTACAGTGAAC	chr17	43071521	43071522	BRCA1	-	coding intron range, insertion	264795
+NM_007294.4:c.4675+17_4675+18delinsCT	chr17	43074313	43074314	BRCA1	-	coding intron range, deletion-insertion	531451
+NM_007294.4:c.4185+880del	chr17	43090064	43090064	BRCA1	-	coding intron, deletion	209437
+NM_007294.4:c.4185_4185+1del	chr17	43090943	43090944	BRCA1	-	coding to coding intron, deletion	2680218
+NM_007294.4:c.4097-11dup	chr17	43091043	43091043	BRCA1	-	coding intron, duplication	1600771
+NM_007294.4:c.3991_4096+10delinsAT	chr17	43091425	43091540	BRCA1	-	coding to coding intron, deletion-insertion	927378
+NM_007294.4:c.3032A>G	chr17	43092499	43092499	BRCA1	-	coding, substitution	835664
+NM_007294.4:c.2856_2857del	chr17	43092674	43092675	BRCA1	-	coding range, deletion	54700
+NM_007294.4:c.2823del	chr17	43092708	43092708	BRCA1	-	coding, deletion	266306
+NM_007294.4:c.2082_2803delinsTT	chr17	43092728	43093449	BRCA1	-	coding range, deletion-insertion	3778926
+NM_007294.4:c.2706_2707dup	chr17	43092824	43092825	BRCA1	-	coding range, duplication	37483
+NM_007294.4:c.2665dup	chr17	43092866	43092866	BRCA1	-	coding, duplication	54633
+NM_007294.4:c.2649_2650insGGCT	chr17	43092881	43092882	BRCA1	-	coding range, insertion	915315
+NM_007294.4:c.2130delinsAA	chr17	43093401	43093401	BRCA1	-	coding, deletion-insertion	409309
+NM_007294.4:c.442-814_2022del	chr17	43093509	43100694	BRCA1	-	coding intron to coding, deletion	3386218
+NM_007294.4:c.1066_1067inv	chr17	43094464	43094465	BRCA1	-	coding range, inversion	3386222
+NM_007294.4:c.442-1_531inv	chr17	43099791	43099881	BRCA1	-	coding intron to coding, inversion	3226155
+NM_007294.4:c.80+4delinsTTAC	chr17	43124013	43124013	BRCA1	-	coding intron, deletion-insertion	4867734
+NM_007294.4:c.-15T>C	chr17	43124111	43124111	BRCA1	-	5'UTR, substitution	2099706
+NM_007294.4:c.-19-4_-18del	chr17	43124114	43124119	BRCA1	-	5'UTR intron to 5'UTR, deletion	2117744
+NM_007294.4:c.-19-4_-19-3dup	chr17	43124117	43124118	BRCA1	-	5'UTR intron range, duplication	923331
+NM_007294.4:c.-19-55_-19-54insT	chr17	43124169	43124170	BRCA1	-	5'UTR intron range, insertion	125473
+NM_007294.4:c.-19-537G>A	chr17	43124652	43124652	BRCA1	-	5'UTR intron, substitution	223579
+NM_007294.4:c.-20+521_-20+525del	chr17	43124746	43124750	BRCA1	-	5'UTR intron range, deletion	254638
+NM_007294.4:c.-20+101_-20+102delinsGC	chr17	43125169	43125170	BRCA1	-	5'UTR intron range, deletion-insertion	371826
+NM_007294.4:c.-20+13del	chr17	43125258	43125258	BRCA1	-	5'UTR intron, deletion	4727811
+NM_007294.4:c.-20+2dup	chr17	43125269	43125269	BRCA1	-	5'UTR intron, duplication	1941432
+NM_000455.5:c.-1089_290+816dup	chr19	1205823	1208017	STK11	+	5'UTR to coding intron, duplication	3231731
+NM_000455.5:c.-229C>G	chr19	1206685	1206685	STK11	+	5'UTR, substitution	328219
+NM_000455.5:c.-50_-43del	chr19	1206864	1206871	STK11	+	5'UTR range, deletion	421099
+NM_000455.5:c.-20dup	chr19	1206894	1206894	STK11	+	5'UTR, duplication	3904204
+NM_000455.5:c.-11del	chr19	1206901	1206901	STK11	+	5'UTR, deletion	507780
+NM_000455.5:c.-2_290+1013del	chr19	1206912	1208216	STK11	+	5'UTR to coding intron, deletion	1050750
+NM_000455.5:c.332_333insG	chr19	1218458	1218459	STK11	+	coding range, insertion	1073934
+NM_000455.5:c.462dup	chr19	1219411	1219411	STK11	+	coding, duplication	1742016
+NM_000455.5:c.464+9_464+13inv	chr19	1219422	1219426	STK11	+	coding intron range, inversion	492531
+NM_000455.5:c.464+17delinsCGCACCCGT	chr19	1219430	1219430	STK11	+	coding intron, deletion-insertion	492569
+NM_000455.5:c.464+139_464+146del	chr19	1219547	1219554	STK11	+	coding intron range, deletion	1194441
+NM_000455.5:c.465-21_465del	chr19	1220348	1220369	STK11	+	coding intron to coding, deletion	1742191
+NM_000455.5:c.597+21dup	chr19	1220520	1220520	STK11	+	coding intron, duplication	328230
+NM_000455.5:c.597+16_597+17insTA	chr19	1220521	1220522	STK11	+	coding intron range, insertion	2720163
+NM_000455.5:c.597+17_597+19delinsCACGTGCTA	chr19	1220522	1220524	STK11	+	coding intron range, deletion-insertion	492542
+NM_000455.5:c.598-12_598-11dup	chr19	1220569	1220570	STK11	+	coding intron range, duplication	2066136
+NM_000455.5:c.598-7_607dup	chr19	1220569	1220585	STK11	+	coding intron to coding, duplication	3769312
+NM_000455.5:c.598-5C>T	chr19	1220576	1220576	STK11	+	coding intron, substitution	480703
+NM_000455.5:c.623_632dup	chr19	1220604	1220613	STK11	+	coding range, duplication	4551256
+NM_000455.5:c.669_670del	chr19	1220650	1220651	STK11	+	coding range, deletion	1404101
+NM_000455.5:c.671_920+333del	chr19	1220653	1222338	STK11	+	coding to coding intron, deletion	852377
+NM_000455.5:c.676A>G	chr19	1220659	1220659	STK11	+	coding, substitution	3240547
+NM_000455.5:c.733del	chr19	1220714	1220714	STK11	+	coding, deletion	3723217
+NM_000455.5:c.734_734+2dup	chr19	1220717	1220719	STK11	+	coding to coding intron, duplication	1758413
+NM_000455.5:c.734+11del	chr19	1220725	1220725	STK11	+	coding intron, deletion	1590519
+NM_000455.5:c.890_893delinsTCTGCCGGATCTG	chr19	1221976	1221979	STK11	+	coding range, deletion-insertion	3382040
+NM_000455.5:c.1094_1108+1230delinsCACATTAGG	chr19	1223158	1224402	STK11	+	coding to coding intron, deletion-insertion	3963264
+NM_000455.5:c.1261_1262inv	chr19	1226606	1226607	STK11	+	coding range, inversion	403774
+NM_000455.5:c.1292_*15del	chr19	1226630	1226655	STK11	+	coding to 3'UTR, deletion	959965
+NM_000455.5:c.1292_*15dup	chr19	1226630	1226655	STK11	+	coding to 3'UTR, duplication	485005
+NM_000455.5:c.*4del	chr19	1226651	1226651	STK11	+	3'UTR, deletion	486521
+NM_000455.5:c.*9_*10delinsTA	chr19	1226656	1226657	STK11	+	3'UTR range, deletion-insertion	924453
+NM_000455.5:c.*16+7_*16+36del	chr19	1226664	1226693	STK11	+	3'UTR intron range, deletion	420252
+NM_000455.5:c.*16+8_*16+17dup	chr19	1226666	1226675	STK11	+	3'UTR intron range, duplication	584985
+NM_000455.5:c.*16+20G>T	chr19	1226683	1226683	STK11	+	3'UTR intron, substitution	390602
+NM_000455.5:c.*16+27del	chr19	1226687	1226687	STK11	+	3'UTR intron, deletion	4539088
+NM_000455.5:c.*22dup	chr19	1227598	1227598	STK11	+	3'UTR, duplication	182893
+NM_000455.5:c.*29_*40del	chr19	1227600	1227611	STK11	+	3'UTR range, deletion	421373
+NM_000455.5:c.*228T>C	chr19	1227804	1227804	STK11	+	3'UTR, substitution	3236725
+NM_000256.3:c.*230del	chr11	47331513	47331513	MYBPC3	-	3'UTR, deletion	304937
+NM_000256.3:c.*127G>A	chr11	47331616	47331616	MYBPC3	-	3'UTR, substitution	304940
+NM_000256.3:c.*26+14G>A	chr11	47331831	47331831	MYBPC3	-	3'UTR intron, substitution	138320
+NM_000256.3:c.3824_*22del	chr11	47331849	47331872	MYBPC3	-	coding to 3'UTR, deletion	1735286
+NM_000256.3:c.*3_*15del	chr11	47331856	47331868	MYBPC3	-	3'UTR range, deletion	927887
+NM_000256.3:c.2572_2576dup	chr11	47337417	47337421	MYBPC3	-	coding range, duplication	654573
+NM_000256.3:c.2413+3_2413+5del	chr11	47337685	47337687	MYBPC3	-	coding intron range, deletion	407325
+NM_000256.3:c.2258dup	chr11	47338570	47338570	MYBPC3	-	coding, duplication	518947
+NM_000256.3:c.2250_2251insTAG	chr11	47338577	47338578	MYBPC3	-	coding range, insertion	1343363
+NM_000256.3:c.2240_2245delinsCCTTC	chr11	47338583	47338588	MYBPC3	-	coding range, deletion-insertion	849425
+NM_000256.3:c.2230_2233del	chr11	47338595	47338598	MYBPC3	-	coding range, deletion	2132282
+NM_000256.3:c.1947G>C	chr11	47339771	47339771	MYBPC3	-	coding, substitution	767555
+NM_000256.3:c.1842del	chr11	47341193	47341193	MYBPC3	-	coding, deletion	2003751
+NM_000256.3:c.1701delinsACACCTTTGAAT	chr11	47342080	47342080	MYBPC3	-	coding, deletion-insertion	2577824
+NM_000256.3:c.1624+19dup	chr11	47342559	47342559	MYBPC3	-	coding intron, duplication	2157648
+NM_000256.3:c.1624+14_1624+15insA	chr11	47342563	47342564	MYBPC3	-	coding intron range, insertion	42554
+NM_000256.3:c.1301_1624+8del	chr11	47342570	47343071	MYBPC3	-	coding to coding intron, deletion	4718462
+NM_000256.3:c.1458-1G>C	chr11	47342745	47342745	MYBPC3	-	coding intron, substitution	522220
+NM_000256.3:c.1457_1457+25delinsC	chr11	47342805	47342830	MYBPC3	-	coding to coding intron, deletion-insertion	2773742
+NM_000256.3:c.1457+2del	chr11	47342828	47342828	MYBPC3	-	coding intron, deletion	3895015
+NM_000256.3:c.1227-39_1263del	chr11	47343109	47343184	MYBPC3	-	coding intron to coding, deletion	1754401
+NM_000256.3:c.773-7_773dup	chr11	47347905	47347912	MYBPC3	-	coding intron to coding, duplication	2442882
+NM_000256.3:c.773-11_773-10dup	chr11	47347914	47347915	MYBPC3	-	coding intron range, duplication	919841
+NM_000256.3:c.506-13_585delinsATT	chr11	47349843	47349935	MYBPC3	-	coding intron to coding, deletion-insertion	2720244
+NM_000256.3:c.506-10_506-9delinsTT	chr11	47349931	47349932	MYBPC3	-	coding intron range, deletion-insertion	1247937
+NM_000256.3:c.323_324inv	chr11	47350584	47350585	MYBPC3	-	coding range, inversion	927355
+NM_000256.3:c.-10G>A	chr11	47352657	47352657	MYBPC3	-	5'UTR, substitution	228864
+NM_000256.3:c.-50dup	chr11	47352697	47352697	MYBPC3	-	5'UTR, duplication	1292621
+NM_015691.5:c.60G>A	chrX	10015638	10015638	WWC3	+	coding, substitution	3905283
+NM_015691.5:c.2018G>A	chrX	10122631	10122631	WWC3	+	coding, substitution	4202342
+NM_015691.5:c.3643G>A	chrX	10141490	10141490	WWC3	+	coding, substitution	2381930
+NM_152503.8:c.*23+1G>C	chr20	37102663	37102663	MROH8	-	3'UTR intron, substitution	4450048
+NM_152503.8:c.3089C>T	chr20	37102757	37102757	MROH8	-	coding, substitution	4450049
+NM_152503.8:c.1364A>G	chr20	37143718	37143718	MROH8	-	coding, substitution	4450064
+NM_152503.8:c.306A>G	chr20	37174098	37174098	MROH8	-	coding, substitution	4450076
+NM_152503.8:c.123_151dup	chr20	37179359	37179387	MROH8	-	coding range, duplication	403105
+NR_190993.1:n.1290-91A>G	chr14	100835645	100835645	MEG3	+	non-coding intron, substitution	4394246
+NR_046473.1:n.1296dup	chr14	100845907	100845907	MEG3	+	non-coding, duplication	3044287
+NR_046473.1:n.3109del	chr14	100847720	100847720	MEG3	+	non-coding, deletion	3035435
+NR_046473.1:n.4628A>G	chr14	100849244	100849244	MEG3	+	non-coding, substitution	3053740
+NR_046473.1:n.5994_6001del	chr14	100850604	100850611	MEG3	+	non-coding range, deletion	3035333
+NR_047574.1:n.182-226G>A	chr3	194588799	194588799	TMEM44-AS1	+	non-coding intron, substitution	4525395
+NR_047574.1:n.182-7A>G	chr3	194589018	194589018	TMEM44-AS1	+	non-coding intron, substitution	4525396
+NR_047574.1:n.274A>T	chr3	194589117	194589117	TMEM44-AS1	+	non-coding, substitution	4525397
+NR_047574.1:n.452-10G>A	chr3	194589845	194589845	TMEM44-AS1	+	non-coding intron, substitution	4525398
+NR_001566.3:n.234_235delCCinsTT	chr3	169764826	169764827	TERC	-	non-coding range, deletion-insertion	2443277
+NR_001566.3:n.206dup	chr3	169764852	169764852	TERC	-	non-coding, duplication	1466965
+NR_001566.3:n.203C>T	chr3	169764858	169764858	TERC	-	non-coding, substitution	4728527
+NR_001566.3:n.124delG	chr3	169764936	169764936	TERC	-	non-coding, deletion	1428637
+NR_001566.3:n.113_114delTT	chr3	169764946	169764947	TERC	-	non-coding range, deletion	2098214
+NR_001566.3:n.69_74dup	chr3	169764987	169764992	TERC	-	non-coding range, duplication	446376
+NM_000548.5:c.-51_-36delinsCGCGCTC	chr16	2048044	2048059	TSC2	+	5'UTR range, deletion-insertion	420318
+NM_000548.5:c.-50_-43dup	chr16	2048045	2048052	TSC2	+	5'UTR range, duplication	420608
+NM_000548.5:c.-33_-30+10del	chr16	2048058	2048071	TSC2	+	5'UTR to 5'UTR intron, deletion	2202570
+NM_000548.5:c.-30+25_-30+45del	chr16	2048068	2048088	TSC2	+	5'UTR intron range, deletion	670053
+NM_000548.5:c.-30+192G>C	chr16	2048257	2048257	TSC2	+	5'UTR intron, substitution	3896149
+NM_000548.5:c.-25G>T	chr16	2048591	2048591	TSC2	+	5'UTR, substitution	4685661
+NM_000548.5:c.1947-1_1947delinsAA	chr16	2071783	2071784	TSC2	+	coding intron to coding, deletion-insertion	3774500
+NM_000548.5:c.2021_2356-115delinsTAAGCACTTAGTCTCCT	chr16	2071858	2074085	TSC2	+	coding to coding intron, deletion-insertion	978587
+NM_000548.5:c.2356-5T>G	chr16	2074195	2074195	TSC2	+	coding intron, substitution	207729
+NM_000548.5:c.2356-4_2356-3delinsAG	chr16	2074196	2074197	TSC2	+	coding intron range, deletion-insertion	2049095
+NM_000548.5:c.2638_2639+2del	chr16	2075891	2075894	TSC2	+	coding to coding intron, deletion	49219
+NM_000548.5:c.2639+21dup	chr16	2075911	2075911	TSC2	+	coding intron, duplication	1555670
+NM_000548.5:c.2640-20_2640-19insT	chr16	2076048	2076049	TSC2	+	coding intron range, insertion	3019217
+NM_000548.5:c.2640-13del	chr16	2076051	2076051	TSC2	+	coding intron, deletion	1667271
+NM_000548.5:c.2721delinsAG	chr16	2076149	2076149	TSC2	+	coding, deletion-insertion	65292
+NM_000548.5:c.2743-1_2755dup	chr16	2076487	2076500	TSC2	+	coding intron to coding, duplication	2035841
+NM_000548.5:c.2772T>C	chr16	2076520	2076520	TSC2	+	coding, substitution	1944998
+NM_000548.5:c.2809_2816delinsGTC	chr16	2076557	2076564	TSC2	+	coding range, deletion-insertion	3061171
+NM_000548.5:c.2967-7_2967-3del	chr16	2079024	2079028	TSC2	+	coding intron range, deletion	1798226
+NM_000548.5:c.3003del	chr16	2079065	2079065	TSC2	+	coding, deletion	3382768
+NM_000548.5:c.3115dup	chr16	2079180	2079180	TSC2	+	coding, duplication	3648539
+NM_000548.5:c.3164_3170del	chr16	2079308	2079314	TSC2	+	coding range, deletion	1414762
+NM_000548.5:c.3229_3258dup	chr16	2079370	2079399	TSC2	+	coding range, duplication	1397591
+NM_000548.5:c.3413_3414insC	chr16	2080180	2080181	TSC2	+	coding range, insertion	65331
+NM_000548.5:c.3610+12_3610+13dup	chr16	2080387	2080388	TSC2	+	coding intron range, duplication	2064725
+NM_000548.5:c.3884-497_5045del	chr16	2083198	2087918	TSC2	+	coding intron to coding, deletion	406064
+NM_000548.5:c.4085_4086inv	chr16	2084307	2084308	TSC2	+	coding range, inversion	1475369
+NM_000548.5:c.5061_5069-47dup	chr16	2087924	2087991	TSC2	+	coding to coding intron, duplication	2683333
+NM_000548.5:c.5393_*57del	chr16	2088579	2088667	TSC2	+	coding to 3'UTR, deletion	575312
+NM_000548.5:c.*10C>T	chr16	2088620	2088620	TSC2	+	3'UTR, substitution	4071122
+NM_000548.5:c.*62_*63del	chr16	2088672	2088673	TSC2	+	3'UTR range, deletion	65166
+NM_000548.5:c.*154dup	chr16	2088758	2088758	TSC2	+	3'UTR, duplication	64862
+NM_000548.5:c.*278del	chr16	2088888	2088888	TSC2	+	3'UTR, deletion	1242684
+NM_000179.3:c.-17C>T	chr2	47783217	47783217	MSH6	+	5'UTR, substitution	491858
+NM_000179.3:c.-9_-2dup	chr2	47783224	47783231	MSH6	+	5'UTR range, duplication	514112
+NM_000179.3:c.-4_259del	chr2	47783230	47783492	MSH6	+	5'UTR to coding, deletion	1049175
+NM_000179.3:c.-2_261-3610del	chr2	47783232	47787317	MSH6	+	5'UTR to coding intron, deletion	1048851
+NM_000179.3:c.-1_6delinsACCT	chr2	47783233	47783239	MSH6	+	5'UTR to coding, deletion-insertion	1794929
+NM_000179.3:c.457+19_457+21delinsGTT	chr2	47791142	47791144	MSH6	+	coding intron range, deletion-insertion	926359
+NM_000179.3:c.1807_1808inv	chr2	47799790	47799791	MSH6	+	coding range, inversion	3643360
+NM_000179.3:c.2052A>G	chr2	47800035	47800035	MSH6	+	coding, substitution	479963
+NM_000179.3:c.2195del	chr2	47800178	47800178	MSH6	+	coding, deletion	2838719
+NM_000179.3:c.2229_2230delinsTT	chr2	47800212	47800213	MSH6	+	coding range, deletion-insertion	4277611
+NM_000179.3:c.2364dup	chr2	47800346	47800346	MSH6	+	coding, duplication	2127849
+NM_000179.3:c.2510_2511del	chr2	47800492	47800493	MSH6	+	coding range, deletion	1792392
+NM_000179.3:c.2641delinsAAA	chr2	47800624	47800624	MSH6	+	coding, deletion-insertion	3010808
+NM_000179.3:c.3259_3260insT	chr2	47803506	47803507	MSH6	+	coding range, insertion	89361
+NM_000179.3:c.3438+3A>C	chr2	47803688	47803688	MSH6	+	coding intron, substitution	3779946
+NM_000179.3:c.3438+14delinsTT	chr2	47803699	47803699	MSH6	+	coding intron, deletion-insertion	418331
+NM_000179.3:c.3556+1del	chr2	47805027	47805027	MSH6	+	coding intron, deletion	418872
+NM_000179.3:c.3556+11dup	chr2	47805033	47805033	MSH6	+	coding intron, duplication	927504
+NM_000179.3:c.3556+12_3556+51inv	chr2	47805039	47805078	MSH6	+	coding intron range, inversion	3647617
+NM_000179.3:c.3646_3646+3del	chr2	47805705	47805708	MSH6	+	coding to coding intron, deletion	89433
+NM_000179.3:c.3645_3646+3delinsCGTT	chr2	47805706	47805710	MSH6	+	coding to coding intron, deletion-insertion	2673582
+NM_000179.3:c.3646+16_3646+18del	chr2	47805721	47805723	MSH6	+	coding intron range, deletion	516306
+NM_000179.3:c.3798_3801dup	chr2	47806355	47806358	MSH6	+	coding range, duplication	2673737
+NM_000179.3:c.3802-14_3809del	chr2	47806436	47806457	MSH6	+	coding intron to coding, deletion	2673574
+NM_000179.3:c.3802-15_3802delinsAAGCTAATAGCA	chr2	47806437	47806452	MSH6	+	coding intron to coding, deletion-insertion	2583853
+NM_000179.3:c.3979_4001+1dup	chr2	47806628	47806651	MSH6	+	coding to coding intron, duplication	918899
+NM_000179.3:c.3986_4001+3inv	chr2	47806636	47806654	MSH6	+	coding to coding intron, inversion	4658192
+NM_000179.3:c.4001+5_4001+62dup	chr2	47806654	47806711	MSH6	+	coding intron range, duplication	2587331
+NM_000179.3:c.4001+7_4001+8insT	chr2	47806658	47806659	MSH6	+	coding intron range, insertion	525918
+NM_000179.3:c.4002-4_4020dup	chr2	47806774	47806796	MSH6	+	coding intron to coding, duplication	1444106
+NM_000179.3:c.4069_*40dup	chr2	47806845	47806899	MSH6	+	coding to 3'UTR, duplication	1581509
+NM_000179.3:c.4070_*16del	chr2	47806846	47806875	MSH6	+	coding to 3'UTR, deletion	1007184
+NM_000179.3:c.4083_*1insCTAT	chr2	47806860	47806861	MSH6	+	coding to 3'UTR, insertion	422862
+NM_000179.3:c.*3del	chr2	47806863	47806863	MSH6	+	3'UTR, deletion	3904354
+NM_000179.3:c.*3dup	chr2	47806863	47806863	MSH6	+	3'UTR, duplication	920052
+NM_000179.3:c.*9_*10insT	chr2	47806869	47806870	MSH6	+	3'UTR range, insertion	3904086
+NM_000179.3:c.*10A>C	chr2	47806870	47806870	MSH6	+	3'UTR, substitution	629850
+NM_000179.3:c.*16_*35dup	chr2	47806874	47806893	MSH6	+	3'UTR range, duplication	630458
+NM_000179.3:c.*24_*28del	chr2	47806880	47806884	MSH6	+	3'UTR range, deletion	89151
+NM_000477.7:c.-13C>T	chr4	73404315	73404315	ALB	+	5'UTR, substitution	904660
+NM_000477.7:c.656_659del	chr4	73410350	73410353	ALB	+	coding range, deletion	2442164
+NM_000477.7:c.843+25del	chr4	73412146	73412146	ALB	+	coding intron, deletion	4967406
+NM_000477.7:c.1058+19_1058+21del	chr4	73413650	73413652	ALB	+	coding intron range, deletion	1662799
+NM_000477.7:c.1059-5A>G	chr4	73415030	73415030	ALB	+	coding intron, substitution	4307537
+NM_000477.7:c.1073A>G	chr4	73415049	73415049	ALB	+	coding, substitution	349626
+NM_000477.7:c.1098dup	chr4	73415074	73415074	ALB	+	coding, duplication	636260
+NM_000477.7:c.1277_1289+1del	chr4	73416341	73416354	ALB	+	coding to coding intron, deletion	4288750
+NM_000477.7:c.1428+17dup	chr4	73417680	73417680	ALB	+	coding intron, duplication	3005547
+NM_000477.7:c.1771del	chr4	73419625	73419625	ALB	+	coding, deletion	18229
+NM_000477.7:c.1785+2_1786del	chr4	73419638	73420251	ALB	+	coding intron to coding, deletion	4288753
+NM_000477.7:c.1825_*23+1delinsAAAAT	chr4	73420293	73420322	ALB	+	coding to 3'UTR intron, deletion-insertion	18211
+NM_000477.7:c.*88G>T	chr4	73421156	73421156	ALB	+	3'UTR, substitution	349642
+NM_000477.7:c.*102_*108del	chr4	73421168	73421174	ALB	+	3'UTR range, deletion	1098307
+NR_027928.2:n.3441-17_3441del	chr22	50571043	50571060	CHKB-CPT1B	-	non-coding intron to non-coding, deletion	4286356
+NR_027928.2:n.2268_2269del	chr22	50576198	50576199	CHKB-CPT1B	-	non-coding range, deletion	4286357
+NM_003073.5:c.-17C>T	chr22	23787153	23787153	SMARCB1	+	5'UTR, substitution	340911
+NM_003073.5:c.-1_2del	chr22	23787169	23787171	SMARCB1	+	5'UTR to coding, deletion	2798151
+NM_003073.5:c.93+11_93+12delinsAT	chr22	23787273	23787274	SMARCB1	+	coding intron range, deletion-insertion	3652287
+NM_003073.5:c.159_160delinsTATCTGGAGGCG	chr22	23791821	23791822	SMARCB1	+	coding range, deletion-insertion	970131
+NM_003073.5:c.233-2_237del	chr22	23793555	23793561	SMARCB1	+	coding intron to coding, deletion	8029
+NM_003073.5:c.344_345dup	chr22	23793668	23793669	SMARCB1	+	coding range, duplication	4884456
+NM_003073.5:c.362+110dup	chr22	23793782	23793782	SMARCB1	+	coding intron, duplication	1292834
+NM_003073.5:c.396dup	chr22	23800977	23800977	SMARCB1	+	coding, duplication	5029921
+NM_003073.5:c.463del	chr22	23801043	23801043	SMARCB1	+	coding, deletion	2028679
+NM_003073.5:c.500+12_500+19del	chr22	23801089	23801096	SMARCB1	+	coding intron range, deletion	2092709
+NM_003073.5:c.501-1G>A	chr22	23803294	23803294	SMARCB1	+	coding intron, substitution	4759319
+NM_003073.5:c.564C>T	chr22	23803358	23803358	SMARCB1	+	coding, substitution	1587584
+NM_003073.5:c.629-361_795+2103dup	chr22	23816406	23819036	SMARCB1	+	coding intron range, duplication	8030
+NM_003073.5:c.629-126del	chr22	23816640	23816640	SMARCB1	+	coding intron, deletion	1271102
+NM_003073.5:c.856_858del	chr22	23825283	23825285	SMARCB1	+	coding range, deletion	410710
+NM_003073.5:c.903_986+35del	chr22	23825330	23825448	SMARCB1	+	coding to coding intron, deletion	3223091
+NM_003073.5:c.*75_*86del	chr22	23834252	23834263	SMARCB1	+	3'UTR range, deletion	3014219
+NM_003073.5:c.*100C>G	chr22	23834280	23834280	SMARCB1	+	3'UTR, substitution	903097
+NM_003073.5:c.*116dup	chr22	23834294	23834294	SMARCB1	+	3'UTR, duplication	340919
+NR_002196.3:n.1461A>G	chr11	1996191	1996191	H19	-	non-coding, substitution	3050333
+NR_002196.3:n.1326-43A>G	chr11	1996464	1996464	H19	-	non-coding intron, substitution	4370327
+NR_002196.3:n.554_574dup	chr11	1997269	1997289	H19	-	non-coding range, duplication	4985047
+NM_001015877.2:c.-47+8C>T	chrX	134373475	134373475	PHF6	+	5'UTR intron, substitution	383694
+NM_001015877.2:c.-29A>G	chrX	134377589	134377589	PHF6	+	5'UTR, substitution	4472070
+NM_001015877.2:c.181dup	chrX	134378045	134378045	PHF6	+	coding, duplication	4795937
+NM_001015877.2:c.241-5_255del	chrX	134393493	134393512	PHF6	+	coding intron to coding, deletion	2474433
+NM_001015877.2:c.374+22_374+26del	chrX	134393654	134393658	PHF6	+	coding intron range, deletion	2694340
+NM_001015877.2:c.375-4del	chrX	134393905	134393905	PHF6	+	coding intron, deletion	2837491
+NM_001015877.2:c.376delinsCC	chrX	134393910	134393910	PHF6	+	coding, deletion-insertion	2432598
+NM_001015877.2:c.527C>T	chrX	134413599	134413599	PHF6	+	coding, substitution	135032
+NM_001015877.2:c.585+14dup	chrX	134413664	134413664	PHF6	+	coding intron, duplication	3018515
+NM_001015877.2:c.586-18T>C	chrX	134413805	134413805	PHF6	+	coding intron, substitution	2166239
+NM_001015877.2:c.671del	chrX	134413908	134413908	PHF6	+	coding, deletion	5038031
+NM_001015877.2:c.931_932del	chrX	134417265	134417266	PHF6	+	coding range, deletion	1324890
+NM_001015877.2:c.1000_1005delinsT	chrX	134425232	134425237	PHF6	+	coding range, deletion-insertion	546065
+NM_001015877.2:c.1023_1026dup	chrX	134425253	134425256	PHF6	+	coding range, duplication	3377349
+NM_001015877.2:c.*1109C>G	chrX	134426769	134426769	PHF6	+	3'UTR, substitution	1676448
+NM_001374258.1:c.*6975_*6976del	chr7	140719518	140719519	BRAF	-	3'UTR range, deletion	4898169
+NM_001374258.1:c.*794del	chr7	140725700	140725700	BRAF	-	3'UTR, deletion	4898188
+NM_001374258.1:c.*794dup	chr7	140725700	140725700	BRAF	-	3'UTR, duplication	4898187
+NM_001374258.1:c.*697G>A	chr7	140725797	140725797	BRAF	-	3'UTR, substitution	4898190
+NM_004333.6:c.2128-2_2128del	chr7	140734770	140734772	BRAF	-	coding intron to coding, deletion	591980
+NM_004333.6:c.2128-16_2128-15insCT	chr7	140734785	140734786	BRAF	-	coding intron range, insertion	3691952
+NM_004333.6:c.1861-12_1861-9del	chr7	140749427	140749430	BRAF	-	coding intron range, deletion	3704710
+NM_004333.6:c.1779_1780delinsGA	chr7	140753355	140753356	BRAF	-	coding range, deletion-insertion	375948
+NM_004333.6:c.1742-1delinsTT	chr7	140753394	140753394	BRAF	-	coding intron, deletion-insertion	1711066
+NM_004333.6:c.1695-10472del	chr7	140764705	140764705	BRAF	-	coding intron, deletion	1711807
+NM_004333.6:c.1518-117dup	chr7	140777194	140777194	BRAF	-	coding intron, duplication	1203496
+NM_004333.6:c.1510_1517+1dup	chr7	140777990	140777998	BRAF	-	coding to coding intron, duplication	4530172
+NM_004333.6:c.1505_1507dup	chr7	140778001	140778003	BRAF	-	coding range, duplication	575127
+NM_004333.6:c.1416_1417insT	chr7	140781591	140781592	BRAF	-	coding range, insertion	1711079
+NM_004333.6:c.1405_1407del	chr7	140781601	140781603	BRAF	-	coding range, deletion	44802
+NM_004333.6:c.1371del	chr7	140781637	140781637	BRAF	-	coding, deletion	1711061
+NM_004333.6:c.1368dup	chr7	140781640	140781640	BRAF	-	coding, duplication	1711753
+NM_004333.6:c.1315-13_1315-12delinsCT	chr7	140781705	140781706	BRAF	-	coding intron range, deletion-insertion	1953511
+NM_004333.6:c.1315-305C>T	chr7	140781998	140781998	BRAF	-	coding intron, substitution	2658026
+NM_004333.6:c.1177+224_1177+225dup	chr7	140787301	140787302	BRAF	-	coding intron range, duplication	1185866
+NM_004333.6:c.1131C>G	chr7	140794317	140794317	BRAF	-	coding, substitution	4765465
+NM_004333.6:c.861-27_927dup	chr7	140800415	140800508	BRAF	-	coding intron to coding, duplication	3895780
+NM_004333.6:c.-18C>G	chr7	140924721	140924721	BRAF	-	5'UTR, substitution	40332
+NM_004333.6:c.-24dup	chr7	140924727	140924727	BRAF	-	5'UTR, duplication	561672
+NM_001678.5:c.241+2T>C	chr17	7653504	7653504	ATP1B2	+	coding intron, substitution	4427918
+NM_001678.5:c.488T>C	chr17	7654193	7654193	ATP1B2	+	coding, substitution	2568426
+NM_001678.5:c.*956G>T	chr17	7656851	7656851	ATP1B2	+	3'UTR, substitution	4427924
+NM_000314.8:c.-531_-486del	chr10	87863922	87863967	PTEN	+	5'UTR range, deletion	1679433
+NM_000314.8:c.-534_-533delinsTT	chr10	87863936	87863937	PTEN	+	5'UTR range, deletion-insertion	492719
+NM_000314.8:c.-507dup	chr10	87863957	87863957	PTEN	+	5'UTR, duplication	4908587
+NM_000314.8:c.-512G>T	chr10	87863958	87863958	PTEN	+	5'UTR, substitution	3052131
+NM_000314.8:c.-488_-477dup	chr10	87863974	87863985	PTEN	+	5'UTR range, duplication	4534234
+NM_000314.8:c.-458del	chr10	87864008	87864008	PTEN	+	5'UTR, deletion	4883899
+NM_000314.8:c.-367_-366insGG	chr10	87864103	87864104	PTEN	+	5'UTR range, insertion	2570771
+NM_000314.8:c.-1_22del	chr10	87864466	87864488	PTEN	+	5'UTR to coding, deletion	2674294
+NM_000314.8:c.80-12_88dup	chr10	87894012	87894032	PTEN	+	coding intron to coding, duplication	3231170
+NM_000314.8:c.156_164+4delinsCAT	chr10	87894101	87894113	PTEN	+	coding to coding intron, deletion-insertion	2113704
+NM_000314.8:c.254-19_326del	chr10	87932991	87933082	PTEN	+	coding intron to coding, deletion	2674292
+NM_000314.8:c.254-18G>T	chr10	87932995	87932995	PTEN	+	coding intron, substitution	2873711
+NM_000314.8:c.254-8dup	chr10	87933001	87933001	PTEN	+	coding intron, duplication	1600537
+NM_000314.8:c.254-2_254-1del	chr10	87933011	87933012	PTEN	+	coding intron range, deletion	1801627
+NM_000314.8:c.432_435delinsGAGG	chr10	87933191	87933194	PTEN	+	coding range, deletion-insertion	2687610
+NM_000314.8:c.435_436inv	chr10	87933194	87933195	PTEN	+	coding range, inversion	2687520
+NM_000314.8:c.461_492+7del	chr10	87933218	87933256	PTEN	+	coding to coding intron, deletion	2674300
+NM_000314.8:c.472delinsAT	chr10	87933231	87933231	PTEN	+	coding, deletion-insertion	3231157
+NM_000314.8:c.486del	chr10	87933245	87933245	PTEN	+	coding, deletion	1743694
+NM_000314.8:c.492+7del	chr10	87933257	87933257	PTEN	+	coding intron, deletion	2687540
+NM_000314.8:c.493-2_493-1delinsCC	chr10	87952116	87952117	PTEN	+	coding intron range, deletion-insertion	1697308
+NM_000314.8:c.499dup	chr10	87952123	87952123	PTEN	+	coding, duplication	2835309
+NM_000314.8:c.515G>C	chr10	87952140	87952140	PTEN	+	coding, substitution	825490
+NM_000314.8:c.545_546dup	chr10	87952170	87952171	PTEN	+	coding range, duplication	2691233
+NM_000314.8:c.546_547insT	chr10	87952171	87952172	PTEN	+	coding range, insertion	2674387
+NM_000314.8:c.583_586del	chr10	87952208	87952211	PTEN	+	coding range, deletion	2674348
+NM_000314.8:c.634+1985_802-819inv	chr10	87954244	87960075	PTEN	+	coding intron range, inversion	689436
+NM_000314.8:c.802-4_802-3dup	chr10	87960877	87960878	PTEN	+	coding intron range, duplication	92832
+NM_000314.8:c.802-9_802-8insC	chr10	87960885	87960886	PTEN	+	coding intron range, insertion	1002697
+NM_000314.8:c.802-4_804delinsA	chr10	87960890	87960896	PTEN	+	coding intron to coding, deletion-insertion	404158
+NM_000314.8:c.*10dup	chr10	87965474	87965474	PTEN	+	3'UTR, duplication	548800
+NM_000314.8:c.*75del	chr10	87965537	87965537	PTEN	+	3'UTR, deletion	237636
+NM_000314.8:c.*67_*68insG	chr10	87965539	87965540	PTEN	+	3'UTR range, insertion	3357545
+NM_000314.8:c.*1430G>T	chr10	87966902	87966902	PTEN	+	3'UTR, substitution	879719
+NM_000314.8:c.*1457_*1459del	chr10	87966903	87966905	PTEN	+	3'UTR range, deletion	301454
+NM_000314.8:c.*3449_*3463dup	chr10	87968915	87968929	PTEN	+	3'UTR range, duplication	802614
+NM_001164277.2:c.*418T>C	chr11	119024492	119024492	SLC37A4	-	3'UTR, substitution	302695
+NM_001164277.2:c.*66_*68del	chr11	119024842	119024844	SLC37A4	-	3'UTR range, deletion	1704520
+NM_001164277.2:c.*31C>T	chr11	119024879	119024879	SLC37A4	-	3'UTR, substitution	302702
+NM_001164277.2:c.*1A>G	chr11	119024909	119024909	SLC37A4	-	3'UTR, substitution	553281
+NM_001164277.2:c.1287_1290del	chr11	119024910	119024913	SLC37A4	-	coding range, deletion	646707
+NM_001164277.2:c.1289G>A	chr11	119024911	119024911	SLC37A4	-	coding, substitution	2086074
+NM_001164277.2:c.1279_1280delinsGC	chr11	119024920	119024921	SLC37A4	-	coding range, deletion-insertion	2198205
+NM_001164277.2:c.1225del	chr11	119024975	119024975	SLC37A4	-	coding, deletion	4081801
+NM_001164277.2:c.1201_1218dup	chr11	119024982	119024999	SLC37A4	-	coding range, duplication	2098496
+NM_001164277.2:c.1172_1173insT	chr11	119025027	119025028	SLC37A4	-	coding range, insertion	2772843
+NM_001164277.2:c.1035dup	chr11	119025279	119025279	SLC37A4	-	coding, duplication	2633101
+NM_001164277.2:c.985-1G>C	chr11	119025330	119025330	SLC37A4	-	coding intron, substitution	2678949
+NM_001164277.2:c.980_981delinsG	chr11	119025970	119025971	SLC37A4	-	coding range, deletion-insertion	4279891
+NM_001164277.2:c.912_913insGC	chr11	119026038	119026039	SLC37A4	-	coding range, insertion	555065
+NM_001164277.2:c.750_753del	chr11	119026968	119026971	SLC37A4	-	coding range, deletion	5007796
+NM_001164277.2:c.708_709dup	chr11	119027012	119027013	SLC37A4	-	coding range, duplication	552882
+NM_001164277.2:c.686del	chr11	119027035	119027035	SLC37A4	-	coding, deletion	2107823
+NM_001164277.2:c.612dup	chr11	119027641	119027641	SLC37A4	-	coding, duplication	493105
+NM_001164277.2:c.611C>G	chr11	119027642	119027642	SLC37A4	-	coding, substitution	551254
+NM_001164277.2:c.494delinsACA	chr11	119027760	119027760	SLC37A4	-	coding, deletion-insertion	3240514
+NM_001164277.2:c.382-1del	chr11	119027873	119027873	SLC37A4	-	coding intron, deletion	554356
+NM_001164277.2:c.269_270insTGGCTCCTGGT	chr11	119028305	119028306	SLC37A4	-	coding range, insertion	556140
+NM_001164277.2:c.188_189delinsT	chr11	119028386	119028387	SLC37A4	-	coding range, deletion-insertion	3240511
+NM_001164277.2:c.149-6C>G	chr11	119028432	119028432	SLC37A4	-	coding intron, substitution	556822
+NM_001164277.2:c.149-6del	chr11	119028432	119028432	SLC37A4	-	coding intron, deletion	1541350
+NM_001164277.2:c.149-35del	chr11	119028461	119028461	SLC37A4	-	coding intron, deletion	556026
+NM_001164277.2:c.148+7_148+8del	chr11	119029214	119029215	SLC37A4	-	coding intron range, deletion	2850228
+NM_001164277.2:c.148+1G>T	chr11	119029221	119029221	SLC37A4	-	coding intron, substitution	981113
+NM_001164277.2:c.71_74dup	chr11	119029296	119029299	SLC37A4	-	coding range, duplication	1364508
+NM_001164277.2:c.59dup	chr11	119029311	119029311	SLC37A4	-	coding, duplication	835295
+NM_001164277.2:c.35_36del	chr11	119029334	119029335	SLC37A4	-	coding range, deletion	4814672
+NM_001164277.2:c.2del	chr11	119029368	119029368	SLC37A4	-	coding, deletion	4061740
+NM_001164277.2:c.1A>G	chr11	119029369	119029369	SLC37A4	-	coding, substitution	189162
+NM_001164277.2:c.-2C>T	chr11	119029371	119029371	SLC37A4	-	5'UTR, substitution	552403
+NM_001164277.2:c.-195-3C>G	chr11	119029567	119029567	SLC37A4	-	5'UTR intron, substitution	4368347
+NM_001164277.2:c.-196+14C>T	chr11	119030218	119030218	SLC37A4	-	5'UTR intron, substitution	510972
+NM_001164277.2:c.-384G>A	chr11	119030420	119030420	SLC37A4	-	5'UTR, substitution	302717
+NM_001164277.2:c.-670C>T	chr11	119030706	119030706	SLC37A4	-	5'UTR, substitution	302720
+NM_001164277.2:c.-700+9C>T	chr11	119030840	119030840	SLC37A4	-	5'UTR intron, substitution	302721
+NM_000492.4:c.-16C>T	chr7	117480079	117480079	CFTR	+	5'UTR, substitution	618013
+NM_000492.4:c.-9_14del	chr7	117480082	117480104	CFTR	+	5'UTR to coding, deletion	53158
+NM_000492.4:c.954delinsTT	chr7	117540184	117540184	CFTR	+	coding, deletion-insertion	4818578
+NM_000492.4:c.1209+1988_1392+2067inv	chr7	117544096	117550890	CFTR	+	coding intron range, inversion	1705265
+NM_000492.4:c.1210-15_1210-13delinsTTT	chr7	117548626	117548628	CFTR	+	coding intron range, deletion-insertion	1750188
+NM_000492.4:c.1210-11_1210-10insG	chr7	117548630	117548631	CFTR	+	coding intron range, insertion	802357
+NM_000492.4:c.1210-11delinsGTG	chr7	117548630	117548630	CFTR	+	coding intron, deletion-insertion	818605
+NM_000492.4:c.1579_1584+11del	chr7	117559645	117559661	CFTR	+	coding to coding intron, deletion	1705868
+NM_000492.4:c.1584+53_1584+63dup	chr7	117559706	117559716	CFTR	+	coding intron range, duplication	439056
+NM_000492.4:c.1680-992dup	chr7	117589357	117589357	CFTR	+	coding intron, duplication	928506
+NM_000492.4:c.1680-906_1680-905del	chr7	117589444	117589445	CFTR	+	coding intron range, deletion	3063828
+NM_000492.4:c.1680-1G>A	chr7	117590352	117590352	CFTR	+	coding intron, substitution	48681
+NM_000492.4:c.1893_1897del	chr7	117592059	117592063	CFTR	+	coding range, deletion	1724371
+NM_000492.4:c.2061del	chr7	117592225	117592225	CFTR	+	coding, deletion	3896456
+NM_000492.4:c.2083dup	chr7	117592247	117592247	CFTR	+	coding, duplication	53437
+NM_000492.4:c.2095A>G	chr7	117592262	117592262	CFTR	+	coding, substitution	4227432
+NM_000492.4:c.2146_2147insTTTCCATTGTGC	chr7	117592313	117592314	CFTR	+	coding range, insertion	1407355
+NM_000492.4:c.2561_2562delinsTG	chr7	117595000	117595001	CFTR	+	coding range, deletion-insertion	500112
+NM_000492.4:c.2620-10_2621del	chr7	117602814	117602825	CFTR	+	coding intron to coding, deletion	4879403
+NM_000492.4:c.2639_2640dup	chr7	117602843	117602844	CFTR	+	coding range, duplication	818141
+NM_000492.4:c.2908+13del	chr7	117603794	117603794	CFTR	+	coding intron, deletion	2914224
+NM_000492.4:c.3281_3367+268delinsTGTTAA	chr7	117611722	117612076	CFTR	+	coding to coding intron, deletion-insertion	53703
+NM_000492.4:c.3964-1_3964delinsTT	chr7	117664687	117664688	CFTR	+	coding intron to coding, deletion-insertion	2158111
+NM_000492.4:c.4345_*487delinsTTG	chr7	117667010	117667595	CFTR	+	coding to 3'UTR, deletion-insertion	2579741
+NM_000492.4:c.4400_*34del	chr7	117667065	117667142	CFTR	+	coding to 3'UTR, deletion	618903
+NM_000492.4:c.*55_*85del	chr7	117667141	117667171	CFTR	+	3'UTR range, deletion	4532955
+NM_000492.4:c.*133del	chr7	117667233	117667233	CFTR	+	3'UTR, deletion	358737
+NM_000492.4:c.*133dup	chr7	117667233	117667233	CFTR	+	3'UTR, duplication	818103
+NM_000492.4:c.*482C>T	chr7	117667590	117667590	CFTR	+	3'UTR, substitution	911238
+NM_000077.5:c.464_*10del	chr9	21968219	21968236	CDKN2A	-	coding to 3'UTR, deletion	1742103
+NM_000077.5:c.*8A>G	chr9	21968221	21968221	CDKN2A	-	3'UTR, substitution	385300
+NM_000077.5:c.469_*6delinsCT	chr9	21968223	21968231	CDKN2A	-	coding to 3'UTR, deletion-insertion	4224789
+NM_000077.5:c.*2dup	chr9	21968227	21968227	CDKN2A	-	3'UTR, duplication	1332047
+NM_000077.5:c.458-75_458-68dup	chr9	21968310	21968317	CDKN2A	-	coding intron range, duplication	4294219
+NM_000077.5:c.168_198del	chr9	21971161	21971191	CDKN2A	-	coding range, deletion	3657748
+NM_000077.5:c.185_196delinsA	chr9	21971163	21971174	CDKN2A	-	coding range, deletion-insertion	1781307
+NM_000077.5:c.189del	chr9	21971170	21971170	CDKN2A	-	coding, deletion	644262
+NM_000077.5:c.179_181dup	chr9	21971178	21971180	CDKN2A	-	coding range, duplication	4807789
+NM_000077.5:c.172delinsATCAT	chr9	21971187	21971187	CDKN2A	-	coding, deletion-insertion	5034249
+NM_000077.5:c.151-15_153del	chr9	21971206	21971223	CDKN2A	-	coding intron to coding, deletion	5021214
+NM_000077.5:c.151-6_151delinsC	chr9	21971208	21971214	CDKN2A	-	coding intron to coding, deletion-insertion	2580261
+NM_000077.5:c.151-3C>A	chr9	21971211	21971211	CDKN2A	-	coding intron, substitution	819431
+NM_000077.5:c.151-10_151-9delinsCT	chr9	21971217	21971218	CDKN2A	-	coding intron range, deletion-insertion	3652900
+NM_000077.5:c.99_150+1161del	chr9	21973517	21974729	CDKN2A	-	coding to coding intron, deletion	4820087
+NM_000077.5:c.150+216_150+218del	chr9	21974460	21974462	CDKN2A	-	coding intron range, deletion	670297
+NM_000077.5:c.150+214del	chr9	21974464	21974464	CDKN2A	-	coding intron, deletion	402524
+NM_000077.5:c.150+6dup	chr9	21974672	21974672	CDKN2A	-	coding intron, duplication	1084389
+NM_000077.5:c.147C>G	chr9	21974681	21974681	CDKN2A	-	coding, substitution	483330
+NM_000077.5:c.131_132insAA	chr9	21974696	21974697	CDKN2A	-	coding range, insertion	182409
+NM_000077.5:c.126dup	chr9	21974702	21974702	CDKN2A	-	coding, duplication	1069074
+NM_000077.5:c.-17_7dup	chr9	21974821	21974844	CDKN2A	-	5'UTR to coding, duplication	2449773
+NM_000077.5:c.-25C>T	chr9	21974852	21974852	CDKN2A	-	5'UTR, substitution	127522
+NM_058195.4:c.194-3853_194-3852insGCG	chr9	21975060	21975061	CDKN2A	-	coding intron range, insertion	802474
+NM_001363763.2:c.-4+331G>A	chr9	21994490	21994490	CDKN2A	-	5'UTR intron, substitution	1697451

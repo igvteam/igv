@@ -292,6 +292,18 @@ public class TrackDbHub {
             }
         }
 
+        // Shade features by score.  "spectrum on" is the hub setting, "useScore 1" the older equivalent.  The
+        // range is scoreMin to scoreMax, otherwise viewLimits, otherwise the track default of 0 to 1000.
+        if ("on".equals(t.getProperty("spectrum")) || "1".equals(t.getProperty("useScore"))) {
+            config.useScore = true;
+            try {
+                if (t.hasProperty("scoreMin")) config.scoreMin = Float.parseFloat(t.getProperty("scoreMin"));
+                if (t.hasProperty("scoreMax")) config.scoreMax = Float.parseFloat(t.getProperty("scoreMax"));
+            } catch (NumberFormatException e) {
+                log.warn("Invalid score range for track " + t.name + ", using the default");
+            }
+        }
+
         config.infoURL = t.getProperty("url");
         config.searchIndex = t.getProperty("searchIndex");
         config.trixURL = t.getProperty("searchTrix");

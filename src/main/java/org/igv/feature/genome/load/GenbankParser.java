@@ -9,7 +9,6 @@ import org.igv.feature.Strand;
 import org.igv.logging.LogManager;
 import org.igv.logging.Logger;
 import org.igv.util.ParsingUtils;
-import org.igv.util.StringUtils;
 
 import java.io.*;
 import java.util.ArrayList;
@@ -86,8 +85,13 @@ public class GenbankParser {
         while (line != null && !line.startsWith("FEATURES"));
         headerRead = true;
 
-        readFeatures(reader);
-        if (readSequence) readOriginSequence(reader);
+        line = readFeatures(reader);
+
+        // Skip any other section (e.g. CONTIG) to the sequence, or to the end of a record that has none
+        while (line != null && !line.startsWith("ORIGIN") && !line.startsWith("//")) {
+            line = reader.readLine();
+        }
+        if (readSequence && line != null && line.startsWith("ORIGIN")) readOriginSequence(reader);
     }
 
 
@@ -278,12 +282,12 @@ public class GenbankParser {
      * @param reader
      * @throws IOException
      */
-    private void readFeatures(BufferedReader reader) throws IOException {
+    private String readFeatures(BufferedReader reader) throws IOException {
 
 
         String chr = getChr();
 
-        //Process features until "ORIGIN"
+        //Process features until the next section (e.g. "ORIGIN"), the end of the record, or the end of the file
         features = new ArrayList<Feature>();
         BasicFeature f = null;
         String currentLocQualifier = null;
@@ -295,7 +299,8 @@ public class GenbankParser {
             // TODO -- first line is source (required), has total length => use to size sequence
             // TODO -- keys start at column 6,   locations and qualifiers at column 22.
 
-            if (nextLine == null || nextLine.startsWith("ORIGIN")) {
+            // A line starting in column 0 (ORIGIN, CONTIG, "//") ends the feature table
+            if (nextLine == null || (nextLine.length() > 0 && !Character.isWhitespace(nextLine.charAt(0)))) {
                 break;
             }
 
@@ -308,6 +313,11 @@ public class GenbankParser {
             }
 
             if (nextLine.charAt(5) != ' ') {
+
+                if (f != null) {
+                    addLocQualifier(f, currentLocQualifier);
+                }
+
                 String featureType = nextLine.substring(5, 21).trim();
                 f = new BasicFeature();
                 f.setChr(chr);
@@ -319,68 +329,119 @@ public class GenbankParser {
                 }
 
 
-            } else {
+            } else if (f != null) {
                 String tmp = nextLine.substring(21).trim();
-                if (tmp.length() > 0)
-                    if (tmp.charAt(0) == '/') {
-                        if (currentLocQualifier.charAt(0) == '/') {
-                            String[] tokens = Globals.equalPattern.split(currentLocQualifier, 2);
-                            if (tokens.length > 1) {
-                                String keyName = tokens[0].length() > 1 ? tokens[0].substring(1) : "";
-                                String value = StringUtils.stripQuotes(tokens[1]);
-                                f.setAttribute(keyName, value);
-                                if (nameFields.contains(keyName)) {
-                                    f.setName(value);
-                                }
-                            } else {
-                                // TODO -- don't know how to interpret, log?
-                            }
-                        } else {
-                            // location string TODO -- many forms of this to support
-                            // Crude test for strand
-                            Strand strand = currentLocQualifier.contains("complement") ? Strand.NEGATIVE : Strand.POSITIVE;
-                            f.setStrand(strand);
+                if (tmp.length() > 0) {
 
+                    boolean openQuote = currentLocQualifier.startsWith("/") && hasOpenQuote(currentLocQualifier);
 
-                            // join and complement functions irrelevant
-                            String joinString = currentLocQualifier.replace("join", "");
-                            joinString = joinString.replace("order", "");
-                            joinString = joinString.replace("complement", "");
-                            joinString = joinString.replace("(", "");
-                            joinString = joinString.replace(")", "");
-
-                            if (joinString.contains("..")) {
-
-                                joinString = joinString.replace("<", "");
-                                joinString = joinString.replace(">", "");
-
-                                List<Exon> exons = createExons(joinString, strand);
-                                FeatureUtils.sortFeatureList(exons);
-                                Exon firstExon = exons.get(0);
-                                f.setStart(firstExon.getStart());
-                                Exon lastExon = exons.get(exons.size() - 1);
-                                f.setEnd(lastExon.getEnd());
-                                if (exons.size() > 1) {
-                                    for (Exon exon : exons) {
-                                        f.addExon(exon);
-                                    }
-                                }
-                            } else {
-                                // TODO Single locus for now,  other forms possible
-                                int start = Integer.parseInt(joinString) - 1;
-                                int end = start + 1;
-                                f.setStart(start);
-                                f.setEnd(end);
-                            }
-
-                        }
+                    // A line of a quoted value can start with '/', e.g. "... and" wrapped before "/or ..."
+                    if (tmp.charAt(0) == '/' && !openQuote) {
+                        addLocQualifier(f, currentLocQualifier);
                         currentLocQualifier = tmp;
                     } else {
-                        currentLocQualifier = (currentLocQualifier == null ? tmp : currentLocQualifier + tmp);
+                        // Lines of a quoted value are joined with a space.  Lines of a location, or of a value
+                        // that is not quoted, e.g. /transl_except=(pos:join(10..11,15..15),aa:TERM), are not.
+                        currentLocQualifier = currentLocQualifier + (openQuote ? " " : "") + tmp;
                     }
+                }
             }
         }
         while (true);
+
+        if (f != null) {
+            addLocQualifier(f, currentLocQualifier);
+        }
+
+        return nextLine;
+    }
+
+    /**
+     * Add a complete location or qualifier, which can span several lines in the file, to a feature.  A location or
+     * qualifier is complete when the next one, the next feature, or the end of the feature table is read.
+     *
+     * @param f
+     * @param locQualifier location string, or qualifier starting with "/"
+     */
+    private void addLocQualifier(BasicFeature f, String locQualifier) {
+
+        if (locQualifier.startsWith("/")) {
+            String[] tokens = Globals.equalPattern.split(locQualifier, 2);
+            if (tokens.length > 1) {
+                String keyName = tokens[0].length() > 1 ? tokens[0].substring(1) : "";
+                String value = tokens[1];
+                if (value.length() > 1 && value.startsWith("\"") && value.endsWith("\"")) {
+                    // A quote within a value is written as two quotes
+                    value = value.substring(1, value.length() - 1).replace("\"\"", "\"");
+                }
+                if (keyName.equals("translation")) {
+                    // A sequence, the line breaks are not word breaks
+                    value = Globals.whitespacePattern.matcher(value).replaceAll("");
+                }
+                f.setAttribute(keyName, value);
+                if (nameFields.contains(keyName)) {
+                    f.setName(value);
+                }
+            } else {
+                // TODO -- don't know how to interpret, log?
+            }
+        } else {
+            // location string TODO -- many forms of this to support
+
+            // A complemented span of another sequence, e.g. complement(J00194.1:100..202), says nothing of the
+            // strand here.  Other spans of another sequence are left out by createExons.
+            String local = locQualifier.replaceAll("complement\\([^(),]*:[^(),]*\\)", "");
+
+            // Crude test for strand
+            Strand strand = local.contains("complement") ? Strand.NEGATIVE : Strand.POSITIVE;
+            f.setStrand(strand);
+
+
+            // join and complement functions irrelevant
+            String joinString = local.replace("join", "");
+            joinString = joinString.replace("order", "");
+            joinString = joinString.replace("complement", "");
+            joinString = joinString.replace("(", "");
+            joinString = joinString.replace(")", "");
+            joinString = joinString.replace("<", "");
+            joinString = joinString.replace(">", "");
+
+            // A single position is a span of one base
+            List<Exon> exons = createExons(joinString, strand);
+            if (exons.isEmpty()) {
+                // No location in this sequence, or one that igv cannot interpret
+                features.remove(f);
+                return;
+            }
+            FeatureUtils.sortFeatureList(exons);
+            Exon firstExon = exons.get(0);
+            f.setStart(firstExon.getStart());
+            Exon lastExon = exons.get(exons.size() - 1);
+            f.setEnd(lastExon.getEnd());
+            if (exons.size() > 1) {
+                for (Exon exon : exons) {
+                    f.addExon(exon);
+                }
+            }
+        }
+    }
+
+    /**
+     * Return true if a qualifier has a quoted value that is not yet closed, i.e. it continues on the next line.
+     * A quote within a value is written as two quotes, so a complete value has an even number of them.
+     *
+     * @param qualifier qualifier starting with "/", as read so far
+     */
+    private static boolean hasOpenQuote(String qualifier) {
+        String value = qualifier.substring(qualifier.indexOf('=') + 1);
+        if (!value.startsWith("\"")) {
+            return false;
+        }
+        int count = 0;
+        for (int i = 0; i < value.length(); i++) {
+            if (value.charAt(i) == '"') count++;
+        }
+        return count % 2 == 1;
     }
 
 
@@ -395,16 +456,25 @@ public class GenbankParser {
         List<Exon> exons = new ArrayList(lociArray.length);
         boolean isNegative = joinString.contains("complement");
         for (String loci : lociArray) {
-            String[] tmp = loci.split("\\.\\.");
+            if (loci.contains(":")) {
+                continue;   // A span of another sequence, e.g. J00194.1:100..202
+            }
+            String[] tmp = loci.trim().split("\\.\\.");
+            int idx = tmp[0].indexOf('^');
+            if (tmp.length == 1 && idx > 0) {
+                // A site between two adjoining bases, e.g. 123^124.  Place it at the first of them.
+                tmp[0] = tmp[0].substring(0, idx);
+            }
             int exonStart = 0;    // - (isNegative ? 0 : 1);
+            int exonEnd;
             try {
                 exonStart = Integer.parseInt(tmp[0]) - 1;
+                exonEnd = exonStart + 1;
+                if (tmp.length > 1) {
+                    exonEnd = Integer.parseInt(tmp[1]);
+                }
             } catch (NumberFormatException e) {
-                e.printStackTrace();  //To change body of catch statement use File | Settings | File Templates.
-            }
-            int exonEnd = exonStart + 1;
-            if (tmp.length > 1) {
-                exonEnd = Integer.parseInt(tmp[1]);
+                continue;   // A form of location that igv does not interpret
             }
 
             Exon r = new Exon(accession, exonStart, exonEnd, strand);

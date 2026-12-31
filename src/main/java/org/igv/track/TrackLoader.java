@@ -296,6 +296,10 @@ public class TrackLoader {
                     }
                     if (tp != null) {
                         track.setProperties(tp);
+                        // An explicit name, e.g. from a batch command, takes priority over the track line name
+                        if (locator.getName() != null) {
+                            track.setName(locator.getName());
+                        }
                     }
                     if (locator.getColor() != null) {
                         track.setColor(locator.getColor());
