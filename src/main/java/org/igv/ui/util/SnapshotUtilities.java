@@ -106,6 +106,7 @@ public class SnapshotUtilities {
 
         // Write image data into document                                                                                                   
         SVGGraphics2D svgGenerator = new SVGGraphics2D(document);
+        svgGenerator.setSVGCanvasSize(new Dimension(width, height));
 
         final Color background = UIConstants.getTrackPanelBackground();
         svgGenerator.setBackground(background);
