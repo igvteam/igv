@@ -5,9 +5,7 @@ import org.igv.feature.genome.Genome;
 import org.igv.feature.genome.GenomeManager;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.Iterator;
-import java.util.List;
 
 /**
  *
@@ -66,14 +64,16 @@ class FeatureTrackUtils {
                 while (nextEnd > 0) {
                     int nextStart = binSize > 0 ? Math.max(0, nextEnd - binSize) : 0;
                     Iterator<Feature> iter = source.getFeatures(nextChr, nextStart, nextEnd);
-                    // Search backwards for first feature whose center is < position
-                    List<Feature> featureList = new ArrayList<>();
-                    if (iter != null && iter.hasNext()) featureList.add(iter.next());
-                    int idx = featureList.size();
-                    while(--idx >= 0) {
-                        if(center(featureList.get(idx)) < position) {
-                            return featureList.get(idx);
+                    // Find the last feature whose center is < position
+                    Feature prev = null;
+                    while (iter != null && iter.hasNext()) {
+                        Feature feat = iter.next();
+                        if (center(feat) < position) {
+                            prev = feat;
                         }
+                    }
+                    if (prev != null) {
+                        return prev;
                     }
                     nextEnd = nextStart;
                 }
