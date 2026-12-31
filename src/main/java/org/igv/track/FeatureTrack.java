@@ -927,8 +927,15 @@ public class FeatureTrack extends AbstractTrack implements IGVEventObserver {
             int searchBuferSize = (int) (frame.getScale() * 1000);
             if (packedFeatures == null) {
                 // Nothing is packed when the view is wider than the visibility window, search from the center
-                double position = forward ? center + buffer : center - buffer;
-                f = FeatureTrackUtils.nextFeature(source, chr, (int) center, (int) center, position, searchBuferSize, forward);
+                double position = forward ? center + 1 : center - 1;
+                if (!canScroll && chr.equals(frame.getChrName())) {
+                    // The frame can't be centered on a feature in the view, search from its edge
+                    position = forward ? Math.max(position, frame.getEnd()) : Math.min(position, frame.getOrigin());
+                }
+                if (getVisibilityWindow() > 0) {
+                    searchBuferSize = Math.min(searchBuferSize, getVisibilityWindow());
+                }
+                f = FeatureTrackUtils.nextFeature(source, chr, (int) position, (int) position, position, searchBuferSize, forward);
             } else {
                 f = FeatureTrackUtils.nextFeature(source, chr, packedFeatures.getStart(), packedFeatures.getEnd(), center, searchBuferSize, forward);
             }

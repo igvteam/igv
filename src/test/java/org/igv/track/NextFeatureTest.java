@@ -66,6 +66,30 @@ public class NextFeatureTest extends AbstractHeadlessTest {
     }
 
     @Test
+    public void testZoomedOutWholeChromosome() throws Exception {
+        track.setVisibilityWindow(10_000);
+        frame.jumpTo("chr2", 0, genome.getChromosome("chr2").getLength());
+
+        // The frame can't scroll, so features in the view are skipped
+        assertEquals("chr1", next(false).getChr());
+        assertNull(next(true));
+    }
+
+    @Test
+    public void testZoomedOutFeaturesCloserThanPixel() throws Exception {
+        List<BasicFeature> features = new ArrayList<>();
+        features.add(new BasicFeature("chr1", 50_000_000, 50_001_000));
+        features.add(new BasicFeature("chr1", 50_010_000, 50_011_000));
+        track = new FeatureTrack("test", "test", new FeatureCollectionSource<>(features, genome));
+        track.setVisibilityWindow(10_000);
+        frame.jumpTo("chr1", 40_000_500, 60_000_500);   // 20 kb per pixel, centered on the first feature
+
+        assertEquals(50_010_000, next(true).getStart());
+        frame.centerOnLocation(50_010_500);
+        assertEquals(50_000_000, next(false).getStart());
+    }
+
+    @Test
     public void testPreviousFeatureBeforeLoadedInterval() throws Exception {
         track.setVisibilityWindow(100_000);
         frame.jumpTo("chr2", 200_000, 250_000);
