@@ -282,6 +282,33 @@ public class GenomeManager {
         }
     }
 
+    /**
+     * Return the current genome to its newly loaded state without loading it again.  The genome definition,
+     * sequence, cytobands and hubs are kept.  The feature search database is cleared, and the genome's tracks,
+     * including hidden tracks, are loaded again, as the user might have removed or changed them.
+     */
+    public void resetCurrentGenome() {
+        boolean completed = false;
+        try {
+            loadingGenome = true;
+            UIUtilities.invokeAndWaitOnEventThread(() -> setGenomeControlsEnabled(false));
+            currentGenome.resetFeatureDB();
+            setCurrentGenome(currentGenome);
+            completed = true;
+        } finally {
+            loadingGenome = false;
+            // On success menus are re-enabled by the GenomeChangeEvent
+            final boolean genomeReset = completed;
+            UIUtilities.invokeAndWaitOnEventThread(() -> {
+                if (!genomeReset) {
+                    IGVMenuBar.getInstance().setAllMenusEnabled(true);
+                    IGVMenuBar.getInstance().resetSessionActions();
+                }
+                IGV.getInstance().getContentPane().getCommandBar().setGenomeComboBoxEnabled(true);
+            });
+        }
+    }
+
     public void setCurrentGenome(Genome newGenome) {
 
         this.currentGenome = newGenome;
