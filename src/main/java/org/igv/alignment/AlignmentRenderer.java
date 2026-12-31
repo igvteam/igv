@@ -49,6 +49,11 @@ public class AlignmentRenderer {
         return rowHeight > 10 ? 2 : (rowHeight >= 5 ? 1 : 0);
     }
 
+    // Pad clip bounds for arrows, outlines, indel labels, and wide single bases at deep zoom
+    private static int clipPadPx(double locScale) {
+        return Math.max(32, (int) Math.ceil(1.0 / locScale) + 5);
+    }
+
 
     private static final Color negStrandColor = new Color(150, 150, 230);
     private static final Color posStrandColor = new Color(230, 150, 150);
@@ -315,13 +320,38 @@ public class AlignmentRenderer {
 
             int lastPixelDrawn = -1;
 
+            // Narrow horizontal bounds to the dirty clip so partial repaints skip off-clip alignments
+            // Use the graphics clip, expanded insertion frames translate the graphics but not the context clip
+            final Rectangle clip = context.getGraphics().getClipBounds();
+            // Large insertion labels are centred on the insertion and can extend half their width past the alignment
+            final int labelH = Math.max(1, rowRect.height - rowMargin(this.track.getRowHeight()));
+            final int labelPad = context.getGraphics().getFontMetrics(FontManager.getFont(Font.BOLD, labelH - 2)).stringWidth("0,000,000") / 2 + 5;
+            final int clipPad = Math.max(clipPadPx(locScale), labelPad);
+            final double minX = clip == null ? rowRect.x : Math.max(rowRect.x, clip.getMinX() - clipPad);
+            final double maxX = clip == null ? rowRect.getMaxX() : Math.min(rowRect.getMaxX(), clip.getMaxX() + clipPad);
+
             for (Alignment alignment : trimmedAlignments) {
                 // Compute the start and end of the alignment in pixels
                 double pixelStart = ((alignment.getStart() - origin) / locScale);
                 double pixelEnd = ((alignment.getEnd() - origin) / locScale);
 
-                // If any part of the feature fits in the track rectangle draw it
-                if (pixelEnd < rowRect.x || pixelStart > rowRect.getMaxX()) {
+                // If any part of the feature fits in the visible clip draw it.  Pairs and linked alignments can
+                // draw beyond their start and end (a first mate ending after the second, soft clips of linked reads)
+                double cullPixelStart = pixelStart;
+                double cullPixelEnd = pixelEnd;
+                if (alignment instanceof PairedAlignment) {
+                    PairedAlignment pair = (PairedAlignment) alignment;
+                    cullPixelEnd = Math.max(cullPixelEnd, (pair.firstAlignment.getEnd() - origin) / locScale);
+                    if (pair.secondAlignment != null) {
+                        cullPixelStart = Math.min(cullPixelStart, (pair.secondAlignment.getStart() - origin) / locScale);
+                    }
+                } else if (alignment instanceof LinkedAlignment) {
+                    for (Alignment al : ((LinkedAlignment) alignment).alignments) {
+                        cullPixelStart = Math.min(cullPixelStart, (al.getStart() - origin) / locScale);
+                        cullPixelEnd = Math.max(cullPixelEnd, (al.getEnd() - origin) / locScale);
+                    }
+                }
+                if (cullPixelEnd < minX || cullPixelStart > maxX) {
                     continue;
                 }
 
@@ -352,11 +382,11 @@ public class AlignmentRenderer {
                     g.fillRect((int) pixelStart, y, w, h);
                     lastPixelDrawn = (int) pixelStart + w;
                 } else if (alignment instanceof PairedAlignment) {
-                    drawPairedAlignment((PairedAlignment) alignment, rowRect, context, renderOptions, margin, alignmentCounts);
+                    drawPairedAlignment((PairedAlignment) alignment, rowRect, context, renderOptions, margin, alignmentCounts, minX, maxX);
                 } else if (alignment instanceof LinkedAlignment) {
-                    drawLinkedAlignment((LinkedAlignment) alignment, rowRect, context, renderOptions, margin, alignmentCounts);
+                    drawLinkedAlignment((LinkedAlignment) alignment, rowRect, context, renderOptions, margin, alignmentCounts, minX, maxX);
                 } else {
-                    drawAlignment(alignment, rowRect, context, alignmentColor, renderOptions, margin, alignmentCounts, false);
+                    drawAlignment(alignment, rowRect, context, alignmentColor, renderOptions, margin, alignmentCounts, false, minX, maxX);
                 }
             }
 
@@ -382,7 +412,8 @@ public class AlignmentRenderer {
 
     private void drawLinkedAlignment(LinkedAlignment alignment, Rectangle rowRect, RenderContext context,
                                      RenderOptions renderOptions, int margin,
-                                     AlignmentCounts alignmentCounts) {
+                                     AlignmentCounts alignmentCounts,
+                                     double clipMinPx, double clipMaxPx) {
 
         double origin = context.getOrigin();
         double locScale = context.getScale();
@@ -413,7 +444,7 @@ public class AlignmentRenderer {
                     if (mixedStrand) alignmentColor = posStrandColor;
                     overlapped = i < barcodedAlignments.size() - 1 && al.getAlignmentEnd() > barcodedAlignments.get(i + 1).getAlignmentStart();
                 }
-                drawAlignment(al, rowRect, context, alignmentColor, renderOptions, margin, alignmentCounts, overlapped);
+                drawAlignment(al, rowRect, context, alignmentColor, renderOptions, margin, alignmentCounts, overlapped, clipMinPx, clipMaxPx);
             }
         }
     }
@@ -486,7 +517,9 @@ public class AlignmentRenderer {
             RenderContext context,
             RenderOptions renderOptions,
             int margin,
-            AlignmentCounts alignmentCounts) {
+            AlignmentCounts alignmentCounts,
+            double clipMinPx,
+            double clipMaxPx) {
 
         double locScale = context.getScale();
 
@@ -499,7 +532,7 @@ public class AlignmentRenderer {
         Graphics2D g = context.getGraphics2D("ALIGNMENT");
         g.setColor(alignmentColor1);
 
-        drawAlignment(pair.firstAlignment, rowRect, context, alignmentColor1, renderOptions, margin, alignmentCounts, overlapped);
+        drawAlignment(pair.firstAlignment, rowRect, context, alignmentColor1, renderOptions, margin, alignmentCounts, overlapped, clipMinPx, clipMaxPx);
 
         //If the paired alignment is in memory, we draw it.
         //However, we get the coordinates from the first alignment
@@ -509,7 +542,7 @@ public class AlignmentRenderer {
             }
             g.setColor(alignmentColor2);
 
-            drawAlignment(pair.secondAlignment, rowRect, context, alignmentColor2, renderOptions, margin, alignmentCounts, overlapped);
+            drawAlignment(pair.secondAlignment, rowRect, context, alignmentColor2, renderOptions, margin, alignmentCounts, overlapped, clipMinPx, clipMaxPx);
         } else {
             return;
         }
@@ -543,7 +576,9 @@ public class AlignmentRenderer {
             RenderOptions renderOptions,
             int margin,
             AlignmentCounts alignmentCounts,
-            boolean overlapped) {
+            boolean overlapped,
+            double clipMinPx,
+            double clipMaxPx) {
 
         AlignmentBlock[] blocks = alignment.getAlignmentBlocks();
 
@@ -674,9 +709,15 @@ public class AlignmentRenderer {
             outlineGraphics = context.getGraphic2DForColor(OUTLINE_COLOR);
         }
 
-        // Compute arrow width from total length of alignment on reference
+        // Compute arrow width from total length of alignment on reference (hoisted so block culling cannot alter it)
         double pixelLengthOnReference = alignment.getLengthOnReference() / locScale;
         int arrowPxWidth = pixelLengthOnReference == 0 ? 0 : (int) Math.min(Math.min(5, h / 2), pixelLengthOnReference / 6);
+        if (!overlapped) {
+            int pixelGap = (int) (AlignmentPacker.MIN_ALIGNMENT_SPACING / locScale);
+            if (pixelGap < arrowPxWidth) {
+                arrowPxWidth = Math.max(0, arrowPxWidth - pixelGap);
+            }
+        }
 
         int blockChromStart = blocks[0].getStart();
         boolean leftmost = true;
@@ -687,17 +728,22 @@ public class AlignmentRenderer {
             int blockPxStart = (int) Math.round((blockChromStart - bpStart) / locScale);
             int blockPxEnd = (int) Math.round((blockChromEnd - bpStart) / locScale);
 
-            // Check if block is in visible rectangle
-            if (blockPxEnd < 0) {
-                if (blockIx + 1 < blocks.length) {
+            boolean rightmost = blockIx + 1 == blocks.length;
+
+            // Check if block is in visible clip
+            if (blockPxEnd < clipMinPx) {
+                if (!rightmost) {
+                    // Keep merging across hidden small indels so a merged block extending into the clip isn't truncated
+                    if (hideSmallIndelsBP && (blocks[blockIx + 1].getStart() - blockChromEnd) < indelThresholdBP) {
+                        continue;
+                    }
                     blockChromStart = blocks[blockIx + 1].getStart(); // start position for the next block
                 }
+                leftmost = false;
                 continue;
-            } else if (blockPxStart > rowRect.x + rowRect.width) {
+            } else if (blockPxStart > clipMaxPx) {
                 break;
             }
-
-            boolean rightmost = blockIx + 1 == blocks.length;
 
             if (!rightmost) { // consider waiting to draw the block unless it is rightmost
                 if (hideSmallIndelsBP && (blocks[blockIx + 1].getStart() - blockChromEnd) < indelThresholdBP) {
@@ -710,13 +756,6 @@ public class AlignmentRenderer {
             if (h == 1) {
                 gAlignment.drawLine(blockPxStart, y, blockPxEnd, y);
             } else {
-                if (!overlapped) {
-                    int pixelGap = (int) (AlignmentPacker.MIN_ALIGNMENT_SPACING / locScale);
-                    if (pixelGap < arrowPxWidth) {
-                        arrowPxWidth = Math.max(0, arrowPxWidth - pixelGap);
-                    }
-                }
-
                 boolean drawArrow = h > 6 && (leftmost && blockPxStart > 0 || rightmost && blockPxEnd < rowRect.x + rowRect.width);
                 blockPxStart = Math.max(0, blockPxStart);
                 blockPxEnd = Math.min(rowRect.x + rowRect.width, blockPxEnd);
@@ -795,6 +834,14 @@ public class AlignmentRenderer {
 
             if (renderOptions.isShowMismatches() || showAllBases) {
 
+                // Bisulfite/NOMe-seq need whole-block context, so only clip-cull non-bisulfite base scans
+                final boolean nomeseqMode = (colorOption.equals(AlignmentTrack.ColorOption.NOMESEQ));
+                final boolean bisulfiteMode = AlignmentTrack.isBisulfiteColorType(colorOption);
+                final int effectiveClipStart = bisulfiteMode ? (int) Math.floor(bpStart)
+                        : Math.max((int) Math.floor(bpStart), (int) Math.floor(bpStart + clipMinPx * locScale) - 1);
+                final int effectiveClipEnd = bisulfiteMode ? (int) Math.ceil(bpEnd)
+                        : Math.min((int) Math.ceil(bpEnd), (int) Math.ceil(bpStart + clipMaxPx * locScale) + 1);
+
                 for (AlignmentBlock block : alignment.getAlignmentBlocks()) {
 
                     boolean haveBases = (block.hasBases() && block.getLength() > 0);
@@ -805,8 +852,8 @@ public class AlignmentRenderer {
                     String chr = context.getChr();
                     final int start = block.getStart();
                     final int end = block.getEnd();
-                    // Skip blocks outside the visible range before fetching reference sequence
-                    if (end <= bpStart || start >= bpEnd) {
+                    // Skip blocks outside the visible range (all modes) or the clip before fetching reference sequence
+                    if (end <= bpStart || start >= bpEnd || end < effectiveClipStart || start > effectiveClipEnd) {
                         continue;
                     }
 
@@ -826,8 +873,6 @@ public class AlignmentRenderer {
                     dX = (int) Math.max(1, (1.0 / locScale));
 
                     BisulfiteBaseInfo bisinfo = null;
-                    boolean nomeseqMode = (colorOption.equals(AlignmentTrack.ColorOption.NOMESEQ));
-                    boolean bisulfiteMode = AlignmentTrack.isBisulfiteColorType(colorOption);
                     if (nomeseqMode) {
                         bisinfo = new BisulfiteBaseInfoNOMeseq(reference, alignment, block, renderOptions.bisulfiteContext);
                     } else if (bisulfiteMode) {
@@ -835,8 +880,8 @@ public class AlignmentRenderer {
                     }
 
                     ByteSubarray blockBases = block.getBases();
-                    final int s = (int) Math.max(Math.floor(bpStart), start);
-                    final int e = (int) Math.min(Math.ceil(bpEnd), end);
+                    final int s = Math.max(start, effectiveClipStart);
+                    final int e = Math.min(end, effectiveClipEnd);
                     for (int loc = s; loc < e; loc++) {
 
                         int idx = loc - start;
