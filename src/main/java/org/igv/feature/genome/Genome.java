@@ -296,6 +296,7 @@ public class Genome {
         this.homeChromosome = this.longChromosomeNames.size() > 1 ? Globals.CHR_ALL : chromosomeNames.get(0);
         this.chromAliasSource = (new ChromAliasDefaults(id, chromosomeNames));
         this.trackHubs = new ArrayList<>();
+        this.featureDB = new FeatureDB();
     }
 
     private void addTracks(GenomeConfig config) {
