@@ -786,11 +786,10 @@ public class AlignmentRenderer {
                     String chr = context.getChr();
                     final int start = block.getStart();
                     final int end = block.getEnd();
-//                    if (end <= bpStart) { // block ends before the visible context
-//                        continue; // move to next block
-//                    } else if (start >= bpEnd) { // block starts after the visible context
-//                        break; // done examining blocks
-//                    }
+                    // Skip blocks outside the visible range before fetching reference sequence
+                    if (end <= bpStart || start >= bpEnd) {
+                        continue;
+                    }
 
                     boolean isSoftClip = block.isSoftClip();
 
