@@ -493,7 +493,7 @@ public class DataPanel extends JComponent implements Paintable, IGVEventObserver
             updateTooltipText(e.getX(), e.getY(), getTrack());
 
             if (IGV.getInstance().isRulerEnabled()) {
-                IGV.getInstance().repaint();
+                IGV.getInstance().repaintRuler(getX() + e.getX(), DataPanel.this, e.getY());
             }
 
         }

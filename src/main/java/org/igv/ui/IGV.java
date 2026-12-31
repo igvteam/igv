@@ -1951,6 +1951,26 @@ public class IGV implements IGVEventObserver {
         getMainPanel().repaintHeaderPanels();
     }
 
+    /**
+     * Repaint the vertical ruler strip across all track panels.
+     */
+    public void repaintRuler() {
+        for (TrackPanel tp : getTrackPanels()) {
+            tp.getDataPanelContainer().repaintRuler();
+        }
+    }
+
+    public void repaintRuler(int x) {
+        repaintRuler(x, null, -1);
+    }
+
+    public void repaintRuler(int x, DataPanel source, int y) {
+        for (TrackPanel tp : getTrackPanels()) {
+            DataPanelContainer dpc = tp.getDataPanelContainer();
+            dpc.repaintRuler(x, (source != null && dpc == source.getParent()) ? y : -1);
+        }
+    }
+
 
     private volatile boolean isLoading = false;
     private volatile boolean repaintPending = false;
