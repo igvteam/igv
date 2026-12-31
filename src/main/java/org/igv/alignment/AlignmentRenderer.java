@@ -321,7 +321,8 @@ public class AlignmentRenderer {
             int lastPixelDrawn = -1;
 
             // Narrow horizontal bounds to the dirty clip so partial repaints skip off-clip alignments
-            final Rectangle clip = context.getClipBounds();
+            // Use the graphics clip, expanded insertion frames translate the graphics but not the context clip
+            final Rectangle clip = context.getGraphics().getClipBounds();
             final int clipPad = clipPadPx(locScale);
             final double minX = clip == null ? rowRect.x : Math.max(rowRect.x, clip.getMinX() - clipPad);
             final double maxX = clip == null ? rowRect.getMaxX() : Math.min(rowRect.getMaxX(), clip.getMaxX() + clipPad);
@@ -331,8 +332,23 @@ public class AlignmentRenderer {
                 double pixelStart = ((alignment.getStart() - origin) / locScale);
                 double pixelEnd = ((alignment.getEnd() - origin) / locScale);
 
-                // If any part of the feature fits in the visible clip draw it
-                if (pixelEnd < minX || pixelStart > maxX) {
+                // If any part of the feature fits in the visible clip draw it.  Pairs and linked alignments can
+                // draw beyond their start and end (a first mate ending after the second, soft clips of linked reads)
+                double cullPixelStart = pixelStart;
+                double cullPixelEnd = pixelEnd;
+                if (alignment instanceof PairedAlignment) {
+                    PairedAlignment pair = (PairedAlignment) alignment;
+                    cullPixelEnd = Math.max(cullPixelEnd, (pair.firstAlignment.getEnd() - origin) / locScale);
+                    if (pair.secondAlignment != null) {
+                        cullPixelStart = Math.min(cullPixelStart, (pair.secondAlignment.getStart() - origin) / locScale);
+                    }
+                } else if (alignment instanceof LinkedAlignment) {
+                    for (Alignment al : ((LinkedAlignment) alignment).alignments) {
+                        cullPixelStart = Math.min(cullPixelStart, (al.getStart() - origin) / locScale);
+                        cullPixelEnd = Math.max(cullPixelEnd, (al.getEnd() - origin) / locScale);
+                    }
+                }
+                if (cullPixelEnd < minX || cullPixelStart > maxX) {
                     continue;
                 }
 
