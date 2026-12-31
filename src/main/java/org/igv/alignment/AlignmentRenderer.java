@@ -323,7 +323,10 @@ public class AlignmentRenderer {
             // Narrow horizontal bounds to the dirty clip so partial repaints skip off-clip alignments
             // Use the graphics clip, expanded insertion frames translate the graphics but not the context clip
             final Rectangle clip = context.getGraphics().getClipBounds();
-            final int clipPad = clipPadPx(locScale);
+            // Large insertion labels are centred on the insertion and can extend half their width past the alignment
+            final int labelH = Math.max(1, rowRect.height - rowMargin(this.track.getRowHeight()));
+            final int labelPad = context.getGraphics().getFontMetrics(FontManager.getFont(Font.BOLD, labelH - 2)).stringWidth("0,000,000") / 2 + 5;
+            final int clipPad = Math.max(clipPadPx(locScale), labelPad);
             final double minX = clip == null ? rowRect.x : Math.max(rowRect.x, clip.getMinX() - clipPad);
             final double maxX = clip == null ? rowRect.getMaxX() : Math.min(rowRect.getMaxX(), clip.getMaxX() + clipPad);
 
@@ -849,7 +852,8 @@ public class AlignmentRenderer {
                     String chr = context.getChr();
                     final int start = block.getStart();
                     final int end = block.getEnd();
-                    if (!bisulfiteMode && (end < effectiveClipStart || start > effectiveClipEnd)) {
+                    // Skip blocks outside the visible range (all modes) or the clip before fetching reference sequence
+                    if (end <= bpStart || start >= bpEnd || end < effectiveClipStart || start > effectiveClipEnd) {
                         continue;
                     }
 
