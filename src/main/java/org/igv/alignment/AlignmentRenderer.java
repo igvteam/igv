@@ -710,9 +710,6 @@ public class AlignmentRenderer {
             if (h == 1) {
                 gAlignment.drawLine(blockPxStart, y, blockPxEnd, y);
             } else {
-                Shape blockShape;
-
-
                 if (!overlapped) {
                     int pixelGap = (int) (AlignmentPacker.MIN_ALIGNMENT_SPACING / locScale);
                     if (pixelGap < arrowPxWidth) {
@@ -724,16 +721,31 @@ public class AlignmentRenderer {
                 blockPxStart = Math.max(0, blockPxStart);
                 blockPxEnd = Math.min(rowRect.x + rowRect.width, blockPxEnd);
 
-                // Draw block as a rectangle; use a pointed hexagon in terminal block to indicate strand.
-                int[] xPoly = {
-                        blockPxStart - (leftmost && alignment.isNegativeStrand() && drawArrow ? arrowPxWidth : 0),
-                        blockPxStart,
-                        blockPxEnd,
-                        blockPxEnd + (rightmost && !alignment.isNegativeStrand() && drawArrow ? arrowPxWidth : 0),
-                        blockPxEnd,
-                        blockPxStart},
-                        yPoly = {y + h / 2, y, y, y + h / 2, y + h, y + h};
-                blockShape = new Polygon(xPoly, yPoly, xPoly.length);
+                final int leftArrow = leftmost && alignment.isNegativeStrand() && drawArrow ? arrowPxWidth : 0;
+                final int rightArrow = rightmost && !alignment.isNegativeStrand() && drawArrow ? arrowPxWidth : 0;
+                final boolean arrowless = leftArrow == 0 && rightArrow == 0;
+                final boolean drawLeftClip = leftmost && leftClipped;
+                final boolean drawRightClip = rightmost && rightClipped;
+                // Outlines always use the polygon so all blocks of a read round alike on fractionally scaled displays
+                final boolean needShape = !arrowless || outlineGraphics != null;
+
+                // Only allocate the 6-vertex hexagon when a strand arrow, outline or clipped-end indicator needs it
+                int[] xPoly = null;
+                int[] yPoly = null;
+                Shape blockShape = null;
+                if (needShape || drawLeftClip || drawRightClip) {
+                    xPoly = new int[]{
+                            blockPxStart - leftArrow,
+                            blockPxStart,
+                            blockPxEnd,
+                            blockPxEnd + rightArrow,
+                            blockPxEnd,
+                            blockPxStart};
+                    yPoly = new int[]{y + h / 2, y, y, y + h / 2, y + h, y + h};
+                    if (needShape) {
+                        blockShape = new Polygon(xPoly, yPoly, xPoly.length);
+                    }
+                }
 
                 Graphics2D g = gAlignment;
                 if (!block.hasBases()) {
@@ -747,8 +759,14 @@ public class AlignmentRenderer {
                     final TexturePaint tp = getDuplicateTexture(tg.getColor());
                     // Add the texture paint to the graphics context.
                     tg.setPaint(tp);
-                    tg.fill(blockShape);
+                    if (arrowless) {
+                        tg.fillRect(blockPxStart, y, blockPxEnd - blockPxStart, h);
+                    } else {
+                        tg.fill(blockShape);
+                    }
                     tg.dispose();
+                } else if (arrowless) {
+                    g.fillRect(blockPxStart, y, blockPxEnd - blockPxStart, h);
                 } else {
                     g.fill(blockShape);
                 }
@@ -757,10 +775,11 @@ public class AlignmentRenderer {
                     outlineGraphics.draw(blockShape);
                 }
 
-                final SupplementaryAlignment.SupplementaryNeighbors supplementaryRenderingInfo = SupplementaryAlignment.getAdjacentSupplementaryReads(alignment);
-                final boolean drawLeftClip = leftmost && leftClipped;
-                final boolean drawRightClip = rightmost && rightClipped;
-                drawClippedEnds(clippedGraphics, xPoly, yPoly, drawLeftClip, drawRightClip, supplementaryRenderingInfo);
+                if (drawLeftClip || drawRightClip) {
+                    final SupplementaryAlignment.SupplementaryNeighbors supplementaryRenderingInfo =
+                            SupplementaryAlignment.getAdjacentSupplementaryReads(alignment);
+                    drawClippedEnds(clippedGraphics, xPoly, yPoly, drawLeftClip, drawRightClip, supplementaryRenderingInfo);
+                }
             }
             leftmost = false;
         }
