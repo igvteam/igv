@@ -434,7 +434,7 @@ public class AlignmentPacker {
             }
             case FIRST_OF_PAIR_STRAND -> {
                 Strand strand = al.getFirstOfPairStrand();
-                yield strand == Strand.NONE ? null : strand.toString();
+                yield strand == null || strand == Strand.NONE ? null : strand.toString();
             }
             case READ_ORDER -> {
                 if (al.isPaired() && al.isFirstOfPair()) {
