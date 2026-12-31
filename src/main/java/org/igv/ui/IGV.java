@@ -752,19 +752,25 @@ public class IGV implements IGVEventObserver {
      * Creates a new IGV session
      */
     public void newSession() {
-        // The Swing work is done on the event thread.  The genome reload between is long running and is not.
+        // The Swing work is done on the event thread.  Restoring the genome's tracks is long running and is not.
         UIUtilities.invokeAndWaitOnEventThread(() -> resetSession(null));
         Genome currentGenome = GenomeManager.getInstance().getCurrentGenome();
-        String id = currentGenome.getId();
-        try {
-            if (!GenomeManager.getInstance().loadGenomeById(id, true)) {
-                // The genome could not be located and nothing was loaded, so no load will re-enable the menus
-                UIUtilities.invokeOnEventThread(() -> menuBar.setAllMenusEnabled(true));
+        if (currentGenome.getGeneTrack() == null) {
+            GenomeManager.getInstance().resetCurrentGenome();
+        } else {
+            // .genome and genbank files.  The gene track and its searchable features are created when the file is
+            // read, so the genome is reloaded.
+            String id = currentGenome.getId();
+            try {
+                if (!GenomeManager.getInstance().loadGenomeById(id, true)) {
+                    // The genome could not be located and nothing was loaded, so no load will re-enable the menus
+                    UIUtilities.invokeOnEventThread(() -> menuBar.setAllMenusEnabled(true));
+                }
+            } catch (IOException e) {
+                log.info("Failed to load genome with id " + id);
+                GenomeManager.getInstance().setCurrentGenome(currentGenome);
+                GenomeManager.getInstance().restoreGenomeTracks(currentGenome);
             }
-        } catch (IOException e) {
-            log.info("Failed to load genome with id " + id);
-            GenomeManager.getInstance().setCurrentGenome(currentGenome);
-            GenomeManager.getInstance().restoreGenomeTracks(currentGenome);
         }
 
         UIUtilities.invokeAndWaitOnEventThread(() -> {
@@ -775,9 +781,9 @@ public class IGV implements IGVEventObserver {
     }
 
     /**
-     * Start a new session from a menu.  A new session reloads the genome, which is long running, so it is run off
-     * the event thread.  The menus are disabled first, here on the event thread, so that a second action cannot be
-     * started while the session is being reset.  The genome reload enables them again.
+     * Start a new session from a menu.  A new session reloads the genome's tracks, which is long running, so it is
+     * run off the event thread.  The menus are disabled first, here on the event thread, so that a second action
+     * cannot be started while the session is being reset.  The genome reset enables them again.
      */
     public void newSessionInBackground() {
         menuBar.setAllMenusEnabled(false);
@@ -788,7 +794,7 @@ public class IGV implements IGVEventObserver {
                 completed = true;
             } finally {
                 if (!completed) {
-                    // An unexpected failure; the genome reload did not get to enable the menus
+                    // An unexpected failure; the genome reset did not get to enable the menus
                     UIUtilities.invokeOnEventThread(() -> menuBar.setAllMenusEnabled(true));
                 }
             }
