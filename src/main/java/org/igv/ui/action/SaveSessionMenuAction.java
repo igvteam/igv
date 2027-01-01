@@ -8,6 +8,7 @@ import org.igv.ui.IGV;
 import org.igv.ui.UIConstants;
 import org.igv.ui.WaitCursorManager;
 import org.igv.ui.util.FileDialogUtils;
+import org.igv.ui.util.MessageUtils;
 
 import javax.swing.*;
 import java.awt.event.ActionEvent;
@@ -72,6 +73,12 @@ public class SaveSessionMenuAction extends MenuAction {
 
 
         if (sessionFile == null) {
+            igv.resetStatusMessage();
+            return;
+        }
+
+        if (DirectoryManager.getAutosaveDirectory().equals(sessionFile.getParentFile())) {
+            MessageUtils.showMessage("Sessions cannot be saved to the autosave folder, IGV can delete files in it.  Please choose another folder.");
             igv.resetStatusMessage();
             return;
         }
