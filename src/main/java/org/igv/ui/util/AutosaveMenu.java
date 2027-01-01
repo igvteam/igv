@@ -19,7 +19,7 @@ import java.util.Optional;
 public class AutosaveMenu extends JMenu {
 
     public AutosaveMenu() {
-        this("Autosaved Sessions");
+        this("Recovered Sessions");
     }
 
     private AutosaveMenu(String name) {

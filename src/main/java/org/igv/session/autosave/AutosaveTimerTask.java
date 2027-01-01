@@ -40,7 +40,7 @@ public class AutosaveTimerTask extends TimerTask {
         }
         catch (IOException err) {
             // If autosaving fails, notify the user and stop autosaving
-            final String message = "Failure while trying to autosave session. Timed autosave will be disabled until IGV is restarted.";
+            final String message = "Failure while trying to save a recovery copy of the session. Timed recovery copies will be disabled until IGV is restarted.";
             log.error(message, err);
             MessageUtils.showMessage(message + "\n" + err);
             igv.stopTimedAutosave();
