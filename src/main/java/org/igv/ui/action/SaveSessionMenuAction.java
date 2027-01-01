@@ -8,6 +8,7 @@ import org.igv.ui.IGV;
 import org.igv.ui.UIConstants;
 import org.igv.ui.WaitCursorManager;
 import org.igv.ui.util.FileDialogUtils;
+import org.igv.ui.util.MessageUtils;
 
 import javax.swing.*;
 import java.awt.event.ActionEvent;
@@ -55,6 +56,11 @@ public class SaveSessionMenuAction extends MenuAction {
         // Default to the directory of the current session, if any, otherwise the last directory used
         File initDir = initFile == currentSessionFilePath && parentDir.isDirectory() ? parentDir :
                 PreferencesManager.getPreferences().getLastTrackDirectory();
+        // The last directory used is the autosave directory if a session was opened from there.  Never default to it,
+        // the files in it are managed by IGV and can be deleted
+        if (DirectoryManager.getAutosaveDirectory().equals(initDir)) {
+            initDir = DirectoryManager.getUserDefaultDirectory();
+        }
 
         // IGV does not export XML sessions post release 3.0, suggest a json file name
         if (initFile.endsWith(".xml")) {
@@ -67,6 +73,12 @@ public class SaveSessionMenuAction extends MenuAction {
 
 
         if (sessionFile == null) {
+            igv.resetStatusMessage();
+            return;
+        }
+
+        if (DirectoryManager.getAutosaveDirectory().equals(sessionFile.getParentFile())) {
+            MessageUtils.showMessage("Sessions cannot be saved to the autosave folder, IGV can delete files in it.  Please choose another folder.");
             igv.resetStatusMessage();
             return;
         }

@@ -54,10 +54,14 @@ public class SessionAutosaveManager {
      */
     public static synchronized File[] getTimedSessionAutosaveFiles() {
         File[] autosaveFiles = DirectoryManager.getAutosaveDirectory().listFiles();
-        // Remove the exit session autosave file from the list
+        // Exclude the exit session autosave file, including the xml file written by 2.X, and files that are not sessions
         return Arrays.stream(autosaveFiles)
-                .filter(file -> !file.getName().equals("exit_session_autosave.json"))
+                .filter(file -> isTimedAutosaveName(file.getName()))
                 .toArray(File[]::new);
+    }
+
+    static boolean isTimedAutosaveName(String name) {
+        return (name.endsWith(".json") || name.endsWith(".xml")) && !name.startsWith("exit_session_autosave.");
     }
 
     /**
