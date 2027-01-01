@@ -55,6 +55,11 @@ public class SaveSessionMenuAction extends MenuAction {
         // Default to the directory of the current session, if any, otherwise the last directory used
         File initDir = initFile == currentSessionFilePath && parentDir.isDirectory() ? parentDir :
                 PreferencesManager.getPreferences().getLastTrackDirectory();
+        // The last directory used is the autosave directory if a session was opened from there.  Never default to it,
+        // the files in it are managed by IGV and can be deleted
+        if (DirectoryManager.getAutosaveDirectory().equals(initDir)) {
+            initDir = DirectoryManager.getUserDefaultDirectory();
+        }
 
         // IGV does not export XML sessions post release 3.0, suggest a json file name
         if (initFile.endsWith(".xml")) {
