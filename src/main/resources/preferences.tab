@@ -5,11 +5,11 @@ SHOW_REGION_BARS	Show region-of-interest boundaries	boolean	FALSE
 SAM.SHOW_INSERTION_MARKERS	Show insertion markers	boolean	TRUE
 ENABLE_GOOGLE_MENU	Enable Google access	boolean	FALSE	Enable loading from Google apis.
 
-## Session Autosave
-AUTOSAVE_ON_EXIT	Automatically save session on exit	boolean	TRUE
-AUTOLOAD_LAST_AUTOSAVE	Load last autosaved session on startup	boolean	FALSE
-AUTOSAVE_FREQUENCY	How often, in minutes, to autosave the current session	integer	10
-AUTOSAVES_TO_KEEP	How many timed autosave session files to keep (0 disables timed autosave)	integer	0
+## Session Recovery
+AUTOSAVE_ON_EXIT	Save a recovery copy of the session on exit	boolean	TRUE
+AUTOLOAD_LAST_AUTOSAVE	Reopen the most recent recovery copy on startup	boolean	FALSE
+AUTOSAVE_FREQUENCY	Minutes between recovery copies (does not update your session file)	integer	10
+AUTOSAVES_TO_KEEP	Number of timed recovery copies to keep (0 = off)	integer	0
 
 ##Jump To Next Feature Options (f/b Keys)
 NEXT_FIT_TO_WINDOW	Fit feature to window (with optional padding).	boolean	FALSE
