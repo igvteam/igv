@@ -131,4 +131,28 @@ public class JSONSessionReaderTest {
         assertEquals(9, flat.getJSONObject(0).getInt("order"));
         assertFalse(flat.getJSONObject(1).has("order"));
     }
+
+    /**
+     * An alignment file with no type must be the only entry for the file (#1997)
+     */
+    @Test
+    public void testAlignmentFileListedTwice() {
+        String noType = "{\"url\": \"https://foo.bar/a.bam\"}";
+        String alignment = "{\"url\": \"https://foo.bar/a.bam\", \"type\": \"alignment\"}";
+        String coverage = "{\"url\": \"https://foo.bar/a.bam\", \"type\": \"coverage\"}";
+        String other = "{\"url\": \"https://foo.bar/b.bam\"}";
+
+        checkAlignmentTracks(noType, other);
+        checkAlignmentTracks(coverage, alignment);
+
+        assertThrows(RuntimeException.class, () -> checkAlignmentTracks(noType, noType));
+        assertThrows(RuntimeException.class, () -> checkAlignmentTracks(noType, alignment));
+        assertThrows(RuntimeException.class, () -> checkAlignmentTracks(coverage, other, noType));
+        assertThrows(RuntimeException.class, () -> checkAlignmentTracks(
+                "{\"type\": \"panel\", \"tracks\": [" + noType + "]}", alignment));
+    }
+
+    private static void checkAlignmentTracks(String... tracks) {
+        new JSONSessionReader(null).checkAlignmentTracks(new JSONArray("[" + String.join(",", tracks) + "]"), new HashMap<>());
+    }
 }

@@ -841,7 +841,7 @@ public class IGV implements IGVEventObserver {
             return success;
 
         } catch (Exception e) {
-            String message = "Error loading session session: " + e.getMessage();
+            String message = "Error loading session: " + e.getMessage();
             MessageUtils.showMessage(message);
             getRecentSessionList().remove(sessionPath);
             log.error(e);

@@ -56,6 +56,12 @@ public class JSONSessionReader implements SessionReader {
 
         String jsonString = IOUtils.toString(inputStream, StandardCharsets.UTF_8);
         JSONObject jsonObject = new JSONObject(jsonString);
+
+        // Check for errors before the current session is cleared
+        if (jsonObject.has("tracks")) {
+            checkAlignmentTracks(jsonObject.getJSONArray("tracks"), new HashMap<>());
+        }
+
         if (jsonObject.has("genome")) {
 
             // Genome referenced by ID.  The genome's default annotation tracks are loaded, and merged below with
@@ -447,7 +453,17 @@ public class JSONSessionReader implements SessionReader {
                             }
                         }
 
-                        // 5) Last resort: if there is exactly one unclaimed track, use it
+                        // 5) No type specified.  For an alignment file, which loads as several tracks, use the alignments
+                        if (matchedTrack == null && jsonType == null) {
+                            for (Track t : tracks) {
+                                if (!claimedTracks.contains(t) && t.getType() == TrackType.alignment) {
+                                    matchedTrack = t;
+                                    break;
+                                }
+                            }
+                        }
+
+                        // 6) Last resort: if there is exactly one unclaimed track, use it
                         if (matchedTrack == null) {
                             List<Track> unclaimed = new ArrayList<>();
                             for (Track t : tracks) {
@@ -460,6 +476,28 @@ public class JSONSessionReader implements SessionReader {
 
                         if (matchedTrack != null) {
                             claimedTracks.add(matchedTrack);
+
+                            // An alignment file with no type specified is loaded as it is from the menu, with its
+                            // coverage and junction tracks.  Their visibility is already set from the experiment
+                            // type and preferences.
+                            if (jsonType == null && matchedTrack.getType() == TrackType.alignment) {
+                                for (Track t : tracks) {
+                                    if (t != matchedTrack) {
+                                        JSONObject json = new JSONObject();
+                                        if (jsonName != null) {
+                                            json.put("name", t.getName().replace(matchedTrack.getName(), jsonName));
+                                        }
+                                        if (descriptor.trackJson.has("order")) {
+                                            json.put("order", descriptor.order);
+                                        }
+                                        t.unmarshalJSON(json);
+                                        claimedTracks.add(t);
+                                        igv.addTrack(t, panelNames.get(descriptor.trackJson));
+                                        trackById.put(t.getId(), t);
+                                    }
+                                }
+                            }
+
                             matchedTrack.unmarshalJSON(descriptor.trackJson);
                             matchedTrack.setOrder(descriptor.order);
                             igv.addTrack(matchedTrack, panelNames.get(descriptor.trackJson));
@@ -595,6 +633,34 @@ public class JSONSessionReader implements SessionReader {
                 buf.append(msg);
             }
             MessageUtils.showMessage(buf.toString());
+        }
+    }
+
+    /**
+     * An alignment file with no type specified loads all of the file's tracks, so it must be the only entry for the
+     * file.
+     *
+     * @param tracksArray session tracks, possibly grouped in "panel" entries
+     * @param typeByPath  the track type, possibly null, of the alignment files found so far
+     * @throws RuntimeException if there is another entry for the file
+     */
+    void checkAlignmentTracks(JSONArray tracksArray, Map<String, String> typeByPath) {
+        for (int i = 0; i < tracksArray.length(); i++) {
+            JSONObject trackJson = tracksArray.getJSONObject(i);
+            String type = trackJson.optString("type", null);
+            if ("panel".equals(type) && trackJson.has("tracks")) {
+                checkAlignmentTracks(trackJson.getJSONArray("tracks"), typeByPath);
+            } else if (trackJson.has("url") || trackJson.has("path")) {
+                String path = resolvePath(getId(trackJson));
+                if (TrackLoader.isAlignmentTrack(createLocator(path, trackJson).getFormat())) {
+                    if (typeByPath.containsKey(path) && (type == null || typeByPath.get(path) == null)) {
+                        throw new RuntimeException("The alignment file " + path + " is listed more than once in the " +
+                                "session.  Either list it once, or give each entry a different \"type\" " +
+                                "(\"alignment\", \"coverage\", or \"junction\").");
+                    }
+                    typeByPath.put(path, type);
+                }
+            }
         }
     }
 
