@@ -1663,6 +1663,10 @@ public abstract class AbstractTrack implements Track {
 
         if (jsonObject.has("max")) {
             this.dataRange = DataRange.fromJson(jsonObject);
+            if (!jsonObject.has("autoscale")) {
+                // An explicit range is used unless autoscale is explicitly on
+                this.autoScale = false;
+            }
         }
 
 

@@ -392,6 +392,11 @@ public class MergedTracks extends DataTrack implements ScalableTrack {
     @Override
     public void unmarshalJSON(JSONObject jsonObject) {
         super.unmarshalJSON(jsonObject);
+        if (jsonObject.has("max") && !jsonObject.has("autoscale")) {
+            // The range and autoscale state in effect are those of the member tracks
+            setDataRange(this.dataRange);
+            setAutoScale(false);
+        }
         if (jsonObject.has("alpha")) {
             this.alpha = jsonObject.getDouble("alpha");
         }
