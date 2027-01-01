@@ -11,21 +11,12 @@ import java.io.File;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.*;
-import java.util.regex.Pattern;
 
 /**
  * Defines several static methods for saving and retrieving session autosave files
  */
 public class SessionAutosaveManager {
 
-    /**
-     * Matches the names IGV gives timed autosave files, including those written by earlier versions (no "_" before the
-     * date, colon-separated time, "Z" suffix, xml extension).  Other files, such as exit autosaves, are not rotated.
-     * The date is written with the digits of the default locale, which are not always 0-9.
-     */
-    private static final Pattern TIMED_AUTOSAVE_NAME = Pattern.compile(
-            "session_autosave_?\\d{4}-\\d{2}-\\d{2}T\\d{2}[:_]\\d{2}[:_]\\d{2}\\.\\d{3}Z?\\.(json|xml)",
-            Pattern.UNICODE_CHARACTER_CLASS);
 
     /**
      * Returns a file object for the file corresponding to the autosave-on-exit session file, or an empty optional if
@@ -63,14 +54,14 @@ public class SessionAutosaveManager {
      */
     public static synchronized File[] getTimedSessionAutosaveFiles() {
         File[] autosaveFiles = DirectoryManager.getAutosaveDirectory().listFiles();
-        // Include only files named by the timed autosave, files over the limit are deleted
+        // Exclude the exit session autosave file, including the xml file written by 2.X, and files that are not sessions
         return Arrays.stream(autosaveFiles)
                 .filter(file -> isTimedAutosaveName(file.getName()))
                 .toArray(File[]::new);
     }
 
     static boolean isTimedAutosaveName(String name) {
-        return TIMED_AUTOSAVE_NAME.matcher(name).matches();
+        return (name.endsWith(".json") || name.endsWith(".xml")) && !name.startsWith("exit_session_autosave.");
     }
 
     /**
