@@ -303,22 +303,21 @@ public class IGVFeatureRenderer extends FeatureRenderer {
         g2D.dispose();
     }
 
-    final private void drawConnectingLine(int startX, int startY, int endX, int endY, Strand strand, Graphics2D g) {
-
-        Graphics2D g2D = (Graphics2D) g.create();
+    void drawConnectingLine(int startX, int startY, int endX, int endY, Strand strand, Graphics2D g) {
         if (strand == null) {
-
-            BasicStroke befStroke = (BasicStroke) g.getStroke();
-            float lineThickness = befStroke.getLineWidth();
-
-            // Double the line thickness
-            lineThickness *= NO_STRAND_THICKNESS;
-            Stroke stroke = new BasicStroke(lineThickness);
-            g2D.setStroke(stroke);
+            Graphics2D g2D = (Graphics2D) g.create();
+            try {
+                BasicStroke befStroke = (BasicStroke) g.getStroke();
+                // Double the line thickness
+                float lineThickness = befStroke.getLineWidth() * NO_STRAND_THICKNESS;
+                g2D.setStroke(new BasicStroke(lineThickness));
+                g2D.drawLine(startX, startY, endX, endY);
+            } finally {
+                g2D.dispose();
+            }
+        } else {
+            g.drawLine(startX, startY, endX, endY);
         }
-        g2D.drawLine(startX, startY, endX, endY);
-        g2D.dispose();
-
     }
 
 
