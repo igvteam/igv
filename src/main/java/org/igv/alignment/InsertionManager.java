@@ -4,7 +4,6 @@ import org.igv.feature.genome.Genome;
 import org.igv.feature.genome.GenomeManager;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * Created by jrobinso on 12/22/16.
@@ -38,9 +37,16 @@ public class InsertionManager {
     public List<InsertionMarker> getInsertions(String chrName, double start, double end) {
 
         Map<Integer, InsertionMarker> insertionMap = insertionMaps.get(chrName);
-        if(insertionMap == null ) return null;
+        if (insertionMap == null) return null;
 
-        return insertionMap.values().stream().filter(im -> im.position + im.size >= start && im.position <= end).collect(Collectors.toList());
+        List<InsertionMarker> insertions = new ArrayList<>();
+        // SynchronizedCollection.forEach acquires the map mutex for the full traversal.
+        insertionMap.values().forEach(im -> {
+            if (im.position + im.size >= start && im.position <= end) {
+                insertions.add(im);
+            }
+        });
+        return insertions;
 
     }
 
@@ -50,23 +56,26 @@ public class InsertionManager {
 
     public synchronized void processAlignments(String chr, List<Alignment> alignments) {
 
-        Genome genome = GenomeManager.getInstance().getCurrentGenome();
-        chr = genome == null ? chr : genome.getCanonicalChrName(chr);
-
-        Map<Integer, InsertionMarker> insertionMap = insertionMaps.get(chr);
-        if(insertionMap == null) {
-            insertionMap =  Collections.synchronizedMap(new HashMap<>());
-            insertionMaps.put(chr, insertionMap);
-        }
+        Map<Integer, InsertionMarker> insertionMap = null;
 
         for (Alignment a : alignments) {
             AlignmentBlock[] blocks = a.getInsertions();
-            if (blocks != null) {
+            if (blocks != null && blocks.length > 0) {
+                if (insertionMap == null) {
+                    Genome genome = GenomeManager.getInstance().getCurrentGenome();
+                    String canonicalChr = genome == null ? chr : genome.getCanonicalChrName(chr);
+                    insertionMap = insertionMaps.get(canonicalChr);
+                    if (insertionMap == null) {
+                        insertionMap = Collections.synchronizedMap(new HashMap<>());
+                        insertionMaps.put(canonicalChr, insertionMap);
+                    }
+                }
                 for (AlignmentBlock block : blocks) {
-                    Integer key = block.getStart();
+                    int start = block.getStart();
+                    Integer key = start;
                     InsertionMarker insertionMarker = insertionMap.get(key);
                     if (insertionMarker == null) {
-                        insertionMarker = new InsertionMarker(block.getStart(), block.getLength());
+                        insertionMarker = new InsertionMarker(start, block.getLength());
                         insertionMap.put(key, insertionMarker);
                     } else {
                         insertionMarker.size = Math.max(insertionMarker.size, block.getLength());
