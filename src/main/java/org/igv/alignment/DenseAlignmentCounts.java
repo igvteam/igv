@@ -19,19 +19,19 @@ public class DenseAlignmentCounts extends BaseAlignmentCounts {
     private final int[][] qualities = new int[256][];
 
     // counts
-    int nPts;
-    int[] posTotal;
-    int[] negTotal;
-    int[] del;
-    int[] ins;
-    private int[] totalQ;
+    final int nPts;
+    final int[] posTotal;
+    final int[] negTotal;
+    final int[] del;
+    final int[] ins;
+    private final int[] totalQ;
     private int maxCount = 0;
 
     /**
      * We store the maximum number of counts over intervals
      * For autoscaling, doesn't have to be super precise
      */
-    protected static int MAX_COUNT_INTERVAL = 100;
+    protected static final int MAX_COUNT_INTERVAL = 100;
     protected int[] maxCounts;
 
     public DenseAlignmentCounts(int start, int end, AlignmentTrack.BisulfiteContext bisulfiteContext) {
