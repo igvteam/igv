@@ -118,7 +118,7 @@ dependencies {
             [group: 'org.apache.xmlgraphics', name: 'batik-codec', version: xmlGraphicsVersion],
             [group: 'org.netbeans.external', name: 'AbsoluteLayout', version: 'RELEASE110'],
             [group: 'com.formdev', name: 'flatlaf', version: '3.5.4', classifier: 'no-natives'],
-            [group: 'org.json', name: 'json', version: '20250517'],
+            [group: 'org.json', name: 'json', version: '20260719'],
             [group: 'igvteam', name: 'figwig-java', version: '0.1.1'],
 
             // Amazon deps
