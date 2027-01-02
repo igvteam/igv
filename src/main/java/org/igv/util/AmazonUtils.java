@@ -44,6 +44,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
 public class AmazonUtils {
@@ -54,20 +55,20 @@ public class AmazonUtils {
     private static List<String> bucketsFinalList = new ArrayList<>();
     private static CognitoIdentityClient cognitoIdentityClient;
     private static Region AWSREGION;
-    private static Boolean awsCredentialsPresent = null;
+    private static final AtomicReference<Boolean> awsCredentialsPresent = new AtomicReference<>();
     private static Credentials cognitoAWSCredentials = null;
     private static int TOKEN_EXPIRE_GRACE_TIME = 1000 * 60; // 1 minute
     private static Map<String, String> s3ToPresignedMap = new HashMap<>();
 
     private static Map<String, String> presignedToS3Map = new HashMap<>();
 
-    private static JSONObject CognitoConfig;
+    private static volatile JSONObject CognitoConfig;
     private static S3Presigner s3Presigner;
     private static String endpointURL = "UNKNOWN";
 
     public static void setCognitoConfig(JSONObject json) {
         CognitoConfig = json;
-        awsCredentialsPresent = CognitoConfig.getString("auth_provider").contains("Amazon");
+        awsCredentialsPresent.set(json.getString("auth_provider").contains("Amazon"));
         if (IGVMenuBar.getInstance() != null) {
             IGVMenuBar.getInstance().updateAWSMenu();
         }
@@ -85,32 +86,38 @@ public class AmazonUtils {
      * @return
      */
     public static boolean isAwsProviderPresent() {
+        Boolean present = awsCredentialsPresent.get();
+        if (present != null) {
+            return present;
+        }
+        boolean detected = detectAwsProvider();
+        return awsCredentialsPresent.compareAndSet(null, detected) ? detected : awsCredentialsPresent.get();
+    }
 
-        if (awsCredentialsPresent == null) {
-            if (GetCognitoConfig() != null) {
-                try {
-                    if (GetCognitoConfig().getString("auth_provider").contains("Amazon")) {
-                        log.info("AWS configuration found. AWS support enabled.");
-                        awsCredentialsPresent = true;
-                    } else {
-                        log.info("Cognito configuration found but Amazon auth_provider not defined.  Only Amazon provider is supported at this time.");
-                        awsCredentialsPresent = false;
-                    }
-                } catch (NullPointerException np) {
-                    awsCredentialsPresent = false;
+    private static boolean detectAwsProvider() {
+        JSONObject config = CognitoConfig;
+        if (config != null) {
+            try {
+                if (config.getString("auth_provider").contains("Amazon")) {
+                    log.info("AWS configuration found. AWS support enabled.");
+                    return true;
+                } else {
+                    log.info("Cognito configuration found but Amazon auth_provider not defined.  Only Amazon provider is supported at this time.");
+                    return false;
                 }
-            } else {
-                try {
-                    DefaultCredentialsProvider.create().resolveCredentials();
-                    log.info("AWS default credentials found. AWS support enabled.");
-                    awsCredentialsPresent = true;
-                } catch (Exception e) {
-                    // This is an expected condition if credentials can't be found => don't log
-                    awsCredentialsPresent = false;
-                }
+            } catch (NullPointerException np) {
+                return false;
+            }
+        } else {
+            try {
+                DefaultCredentialsProvider.create().resolveCredentials();
+                log.info("AWS default credentials found. AWS support enabled.");
+                return true;
+            } catch (Exception e) {
+                // This is an expected condition if credentials can't be found => don't log
+                return false;
             }
         }
-        return awsCredentialsPresent;
     }
 
     /**
