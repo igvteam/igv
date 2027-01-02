@@ -11,8 +11,11 @@ import org.igv.util.TestUtils;
 import org.junit.Test;
 
 import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import static junit.framework.Assert.assertEquals;
+import static junit.framework.Assert.assertTrue;
 
 /**
  * User: jacob
@@ -63,5 +66,50 @@ public class GFFCodecTest extends AbstractHeadlessTest {
         }
         assertEquals(2, featureCount);
 
+    }
+
+    @Test
+    public void testParseGFF3Attributes() {
+        GFFCodec.GFF3Helper helper = new GFFCodec.GFF3Helper();
+        helper.setUrlDecoding(false);
+
+        // Standard pairs, trimming, and trailing semicolons
+        Map<String, String> attrs = new LinkedHashMap<>();
+        helper.parseAttributes(" ID = g1 ; Name = gene%20A ; ", attrs);
+        assertEquals(Map.of("ID", "g1", "Name", "gene%20A"), attrs);
+
+        // URL decoding enabled
+        helper.setUrlDecoding(true);
+        attrs.clear();
+        helper.parseAttributes("ID=g1;Name=gene%20A;Note=a%3Bb", attrs);
+        assertEquals(Map.of("ID", "g1", "Name", "gene A", "Note", "a;b"), attrs);
+        helper.setUrlDecoding(false);
+
+        // Empty or whitespace-only input produces a single empty entry (matching Pattern.split)
+        attrs.clear();
+        helper.parseAttributes("   ", attrs);
+        assertEquals(Map.of("", ""), attrs);
+
+        // Only semicolons or only '=' tokens produce no entries
+        attrs.clear();
+        helper.parseAttributes(";;;", attrs);
+        assertTrue(attrs.isEmpty());
+
+        attrs.clear();
+        helper.parseAttributes("=;===", attrs);
+        assertTrue(attrs.isEmpty());
+
+        // Missing '=', trailing '=', multiple '=', leading '=', and interior empty tokens
+        attrs.clear();
+        helper.parseAttributes("bare;trail==;multi=v1=v2;doubleEq==v3;k= ;", attrs);
+        assertEquals(Map.of("bare", "", "trail", "", "multi", "v1", "doubleEq", "", "k", ""), attrs);
+
+        attrs.clear();
+        helper.parseAttributes("=valOnly;;a=1;;", attrs);
+        assertEquals(Map.of("", "", "a", "1"), attrs);
+
+        attrs.clear();
+        helper.parseAttributes("=valOnly;a=1", attrs);
+        assertEquals(Map.of("", "valOnly", "a", "1"), attrs);
     }
 }
