@@ -481,12 +481,10 @@ public class GFFCodec extends AsciiFeatureCodec<Feature> {
          */
         public void parseAttributes(String description, Map<String, String> kvalues) {
 
-            //List<String> kvPairs = StringUtils.breakQuotedString(description.trim(), ';');
-            String[] kvPairs = Globals.semicolonPattern.split(description.trim());
+            // Single-char String.split uses JDK's non-regex fast path, avoiding Pattern/Matcher overhead
+            String[] kvPairs = description.trim().split(";");
             for (String kv : kvPairs) {
-                //int nValues = ParsingUtils.split(kv, tmp, '=');
-                //List<String> tmp = StringUtils.breakQuotedString(kv, '=');
-                String[] tmp = Globals.equalPattern.split(kv);
+                String[] tmp = kv.split("=");
                 int nValues = tmp.length;
                 if (nValues > 0) {
                     String key = tmp[0].trim();
