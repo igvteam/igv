@@ -178,7 +178,7 @@ public class GFFCodec extends AsciiFeatureCodec<Feature> {
             return null;
         }
 
-        String[] tokens = Globals.tabPattern.split(line, -1);
+        String[] tokens = line.split("\t", -1);
         int nTokens = tokens.length;
 
         // GFF3 files have 9 tokens,
@@ -261,7 +261,7 @@ public class GFFCodec extends AsciiFeatureCodec<Feature> {
             }
         }
 
-        if (featuresToHide.contains(featureType)) {
+        if (!featuresToHide.isEmpty() && featuresToHide.contains(featureType)) {
             if (IGV.hasInstance()) genome.getFeatureDB().addFeature(f);
             return null;
         }
