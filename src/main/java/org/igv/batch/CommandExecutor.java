@@ -1252,7 +1252,8 @@ public class CommandExecutor {
         if (!filename.endsWith(".json")) {
             filename = filename + ".json";
         }
-        File targetFile = getFile(filename);
+        // A bare file name has no parent until it is made absolute
+        File targetFile = getFile(filename).getAbsoluteFile();
         if (targetFile.getParentFile().exists()) {
             currentSession.setPath(targetFile.getAbsolutePath());
             try {
