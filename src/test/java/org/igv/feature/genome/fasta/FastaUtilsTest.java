@@ -8,6 +8,8 @@ import org.igv.util.TestUtils;
 import org.junit.Test;
 
 import java.io.File;
+import java.nio.file.Files;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -147,6 +149,37 @@ public class FastaUtilsTest extends AbstractHeadlessTest {
         for (String chrom : expectedSizes.keySet()) {
             assertEquals((int) expectedSizes.get(chrom), seq.getSequenceSize(chrom));
         }
+    }
+
+    @Test
+    public void testCreateIndexLeadingComments() throws Exception {
+        // Comments of different lengths, with empty and whitespace only lines between them
+        String inPath = writeFasta(";a comment\n\n;a longer comment line\n  \n;x\n" +
+                ">chr1 first\nACGTACGTAC\nGGGTTTAAAC\nTT\n>chr2\nTTTTGGGG\n");
+        tstCreateIndex(inPath);
+
+        FastaIndexedSequence seq = new FastaIndexedSequence(inPath);
+        assertEquals(Arrays.asList("chr1", "chr2"), seq.getChromosomeNames());
+        assertEquals(22, seq.getChromosomeLength("chr1"));
+        assertEquals("ACGTACGTACGGGTTTAAACTT", new String(seq.getSequence("chr1", 0, 22)));
+        assertEquals("TTTTGGGG", new String(seq.getSequence("chr2", 0, 8)));
+    }
+
+    @Test(expected = DataLoadException.class)
+    public void testCreateIndexCommentBetweenContigs() throws Exception {
+        tstCreateIndex(writeFasta(">chr1\nACGTACGTAC\nGGGTTTAAAC\n;comment\n>chr2\nTTTT\n"));
+    }
+
+    @Test(expected = DataLoadException.class)
+    public void testCreateIndexCommentAtEnd() throws Exception {
+        tstCreateIndex(writeFasta(">chr1\nACGTACGTAC\nGGGTTTAAAC\n;comment\n"));
+    }
+
+    private static String writeFasta(String content) throws Exception {
+        File file = File.createTempFile("comments", ".fa", new File(TestUtils.TMP_OUTPUT_DIR));
+        file.deleteOnExit();
+        Files.writeString(file.toPath(), content);
+        return file.getPath();
     }
 
     @Test(expected = DataLoadException.class)

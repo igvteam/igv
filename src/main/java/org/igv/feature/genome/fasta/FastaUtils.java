@@ -97,6 +97,11 @@ public class FastaUtils {
                     basesPerLine = -1;
                     bytesPerLine = -1;
                     numInconsistentLines = -1;
+                } else if (curContig == null && (line.isBlank() || line.trim().startsWith(";"))) {
+                    //Skip blank lines and comments (';') before the first contig
+                } else if (line.trim().startsWith(";")) {
+                    //A comment within or after a sequence cannot be represented in an index
+                    throw new DataLoadException(String.format("Comment line (';') at line number %d, in contig %s\nComment lines are only allowed before the first contig", curLineNum, curContig), inputPath);
                 } else {
                     basesThisLine = line.length();
                     bytesThisLine = (int) (reader.getPosition() - lastPosition);
