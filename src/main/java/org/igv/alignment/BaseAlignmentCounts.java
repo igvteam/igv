@@ -83,7 +83,22 @@ abstract public class BaseAlignmentCounts implements AlignmentCounts {
     }
 
     @Override
-    public BisulfiteCounts getBisulfiteCounts() {
+    public synchronized BisulfiteCounts getBisulfiteCounts() {
+        return bisulfiteCounts;
+    }
+
+    // Lazily compute or refresh BisulfiteCounts when entering BISULFITE mode or switching context
+    public synchronized BisulfiteCounts getOrComputeBisulfiteCounts(AlignmentTrack.BisulfiteContext context,
+                                                                    Genome genome,
+                                                                    Iterable<Alignment> alignments) {
+        if (context == null || genome == null) {
+            return null;
+        }
+        if (bisulfiteCounts == null || bisulfiteCounts.bisulfiteContext != context) {
+            BisulfiteCounts computed = new BisulfiteCounts(context, genome);
+            alignments.forEach(computed::incrementCounts);
+            bisulfiteCounts = computed;
+        }
         return bisulfiteCounts;
     }
 
