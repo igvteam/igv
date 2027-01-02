@@ -486,6 +486,8 @@ public class SAMAlignment implements Alignment {
         return clipLength;
     }
 
+    private static final AlignmentBlockImpl[] EMPTY_BLOCKS = new AlignmentBlockImpl[0];
+
     /**
      * Create the alignment blocks from the read bases and alignment information in the CIGAR
      * string.  The CIGAR string encodes insertions, deletions, skipped regions, and padding.
@@ -501,10 +503,25 @@ public class SAMAlignment implements Alignment {
             alignmentBlocks = new AlignmentBlockImpl[1];
             alignmentBlocks[0] = new AlignmentBlockImpl(getStart(), readBases, readBaseQualities, 0, readBases.length, '*');
         } else {
+            // Fast path for the common single-block match CIGAR (e.g. 150M)
+            if (cigar.numCigarElements() == 1) {
+                CigarElement single = cigar.getCigarElement(0);
+                char op = (char) htsjdk.samtools.CigarOperator.enumToCharacter(single.getOperator());
+                if (op == MATCH || op == PERFECT_MATCH || op == MISMATCH) {
+                    alignmentBlocks = new AlignmentBlockImpl[]{
+                            AlignmentUtils.buildAlignmentBlock(op, readBases, readBaseQualities, start, 0, single.getLength())
+                    };
+                    insertions = EMPTY_BLOCKS;
+                    return;
+                }
+            }
+
             // Use htsjdk CigarElements directly instead of stringifying and re-parsing the CIGAR
             List<CigarElement> elements = mergeAdjacentElements(cigar.getCigarElements());
 
-            boolean showSoftClipped = PreferencesManager.getPreferences().getAsBoolean(Constants.SAM_SHOW_SOFT_CLIPPED);
+            // Only look up the soft-clip preference when the CIGAR actually contains soft-clipped bases
+            boolean showSoftClipped = hasSoftClip(elements)
+                    && PreferencesManager.getPreferences().getAsBoolean(Constants.SAM_SHOW_SOFT_CLIPPED);
 
             int nInsertions = 0;
             int nBlocks = 0;
@@ -545,8 +562,8 @@ public class SAMAlignment implements Alignment {
             }
 
 
-            alignmentBlocks = new AlignmentBlockImpl[nBlocks];
-            insertions = new AlignmentBlockImpl[nInsertions];
+            alignmentBlocks = nBlocks == 0 ? EMPTY_BLOCKS : new AlignmentBlockImpl[nBlocks];
+            insertions = nInsertions == 0 ? EMPTY_BLOCKS : new AlignmentBlockImpl[nInsertions];
             if (nGaps > 0) {
                 gapTypes = new char[nGaps];
             }
@@ -645,6 +662,15 @@ public class SAMAlignment implements Alignment {
                 }
             }
         }
+    }
+
+    private static boolean hasSoftClip(List<CigarElement> elements) {
+        for (CigarElement element : elements) {
+            if (element.getOperator() == htsjdk.samtools.CigarOperator.S) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // Merge consecutive identical operators (matching buildOperators), returning elements unchanged if none exist
