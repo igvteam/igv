@@ -4,6 +4,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.igv.alignment.AlignmentBlock;
 import org.igv.alignment.ByteSubarray;
 import org.igv.alignment.SAMAlignment;
+import org.igv.ultima.FlowUtil;
 import org.igv.ultima.render.FlowIndelRendering;
 
 public class FlowBlockAnnotator {
@@ -39,6 +40,14 @@ public class FlowBlockAnnotator {
 
     private int[] attrAsIntegers(SAMAlignment samAlignment, AlignmentBlock block, String name, int offset, StringBuilder sbName) {
 
+        if ( KEY_ATTR.equals(name) ) {
+            final byte[] tp = FlowUtil.getTp(samAlignment.getRecord());
+            if ( tp == null )
+                return new int[0];
+            sbName.append(name);
+            return slice(tp, block, offset);
+        }
+
         Object  value = null;
         for ( String name1 : name.split(",") ) {
             value = samAlignment.getRecord().getAttribute(name1);
@@ -61,6 +70,11 @@ public class FlowBlockAnnotator {
         } else {
             arr = (byte[])value;
         }
+
+        return slice(arr, block, offset);
+    }
+
+    private int[] slice(byte[] arr, AlignmentBlock block, int offset) {
 
         if ( offset >= 0 ) {
             int[]   integers = new int[1];
