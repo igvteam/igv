@@ -291,7 +291,8 @@ public class SearchCommand implements Runnable {
             return new SearchResult(maneTranscript);
         }
 
-        List<NamedFeature> matchingFeatures = genome.getFeatureDB().getFeaturesMatching(token);
+        // Copy so addAll/sort do not mutate FeatureDB's internal list
+        List<NamedFeature> matchingFeatures = new ArrayList<>(genome.getFeatureDB().getFeaturesMatching(token));
 
         if (matchingFeatures.isEmpty()) {
             // Try the webservice

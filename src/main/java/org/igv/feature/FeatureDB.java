@@ -69,15 +69,18 @@ public class FeatureDB {
 
         String key = name.toUpperCase();
 
-        // Use computeIfAbsent for safer and more efficient concurrent access
-        List<NamedFeature> currentList = featureMap.computeIfAbsent(key, k ->
-                new SortedList<>(new ArrayList<>(), FeatureComparator.get(true)));
-
-        // The list itself is not thread-safe, so synchronize on it during modification.
-        synchronized (currentList) {
-            if (currentList.size() < MAX_DUPLICATE_COUNT) {
-                currentList.add(feature);
+        // Store single-entry keys in List.of() and only wrap in SortedList on duplicates
+        synchronized (featureMap) {
+            List<NamedFeature> list = featureMap.putIfAbsent(key, List.of(feature));
+            if (list == null || list.size() >= MAX_DUPLICATE_COUNT) {
+                return;
             }
+            if (list.size() == 1) {
+                list = new SortedList<>(new ArrayList<>(list), FeatureComparator.get(true));
+                featureMap.put(key, list);
+            }
+            // At this point list is always a SortedList (promoted on the 2nd insert)
+            list.add(feature);
         }
     }
 
