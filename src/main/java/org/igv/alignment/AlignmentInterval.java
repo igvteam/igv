@@ -129,6 +129,15 @@ public class AlignmentInterval extends Locus {
         return counts;
     }
 
+    // Compute or refresh BisulfiteCounts on demand for the requested context without reloading alignments
+    public BisulfiteCounts getBisulfiteCounts(AlignmentTrack.BisulfiteContext context) {
+        if (counts instanceof BaseAlignmentCounts baseCounts) {
+            return baseCounts.getOrComputeBisulfiteCounts(context, genome,
+                    alignments != null ? alignments : Collections.emptyList());
+        }
+        return counts != null ? counts.getBisulfiteCounts() : null;
+    }
+
     /**
      * Return the count of the specified nucleotide
      *

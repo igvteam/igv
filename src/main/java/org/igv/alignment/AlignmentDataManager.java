@@ -330,8 +330,7 @@ public class AlignmentDataManager implements IGVEventObserver {
         }
 
         DownsampleOptions downsampleOptions = new DownsampleOptions();
-        final AlignmentTrack.BisulfiteContext bisulfiteContext =
-                renderOptions != null ? renderOptions.bisulfiteContext : null;
+        final AlignmentTrack.BisulfiteContext bisulfiteContext = bisulfiteContextFor(renderOptions);
         SpliceJunctionHelper spliceJunctionHelper = new SpliceJunctionHelper();
 
         AlignmentTileLoader.AlignmentTile t = getLoader().loadTile(seqName, start, end, spliceJunctionHelper,
@@ -410,6 +409,12 @@ public class AlignmentDataManager implements IGVEventObserver {
         } else {
             return null;
         }
+    }
+
+    // BisulfiteCounts are only used in BISULFITE color mode; RenderOptions.bisulfiteContext defaults to CG
+    static AlignmentTrack.BisulfiteContext bisulfiteContextFor(RenderOptions renderOptions) {
+        return renderOptions != null && renderOptions.getColorOption() == AlignmentTrack.ColorOption.BISULFITE ?
+                renderOptions.bisulfiteContext : null;
     }
 
     public void clear() {

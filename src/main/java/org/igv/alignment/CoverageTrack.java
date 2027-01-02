@@ -230,7 +230,7 @@ public class CoverageTrack extends AbstractTrack implements ScalableTrack {
                 interval = dataManager.getLoadedInterval(context.getReferenceFrame(), true);
             }
             if (interval != null) {
-                intervalRenderer.paint(context, rect, interval.getCounts());
+                intervalRenderer.paint(context, rect, interval);
                 return;
             }
         }
@@ -410,14 +410,16 @@ public class CoverageTrack extends AbstractTrack implements ScalableTrack {
 
         /**
          * @param context
-         * @param rect            - the track rectangle
-         * @param alignmentCounts
+         * @param rect     - the track rectangle
+         * @param interval
          */
-        private void paint(final RenderContext context, final Rectangle rect, final AlignmentCounts alignmentCounts) {
+        private void paint(final RenderContext context, final Rectangle rect, final AlignmentInterval interval) {
 
+            final AlignmentCounts alignmentCounts = interval.getCounts();
             Color color = getColor();
             Graphics2D graphics = context.getGraphic2DForColor(color);
-            final AlignmentTrack.ColorOption colorOption = alignmentTrack.getRenderOptions().getColorOption();
+            final RenderOptions renderOptions = alignmentTrack.getRenderOptions();
+            final AlignmentTrack.ColorOption colorOption = renderOptions.getColorOption();
             boolean bisulfiteMode = colorOption == AlignmentTrack.ColorOption.BISULFITE;
 
             final int intervalEnd = alignmentCounts.getEnd();
@@ -427,7 +429,9 @@ public class CoverageTrack extends AbstractTrack implements ScalableTrack {
             byte[] refBases = null;
             if ((intervalEnd - intervalStart) < TEN_MB && alignmentCounts.hasBaseCounts()) {
                 refBases = genome.getSequence(context.getChr(), intervalStart, intervalEnd);
-                bisulfiteCounts = alignmentCounts.getBisulfiteCounts();
+                if (bisulfiteMode) {
+                    bisulfiteCounts = interval.getBisulfiteCounts(renderOptions.bisulfiteContext);
+                }
             }
 
             DataRange range = getDataRange();
