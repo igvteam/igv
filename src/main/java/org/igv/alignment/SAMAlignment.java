@@ -71,6 +71,7 @@ public class SAMAlignment implements Alignment {
     private boolean tailsTrimmed = false;  // True if this is a trimmed copy, the cigar does not describe the original read
 
     private SAMReadGroupRecord readGroupRecord;
+    private boolean readGroupResolved;
 
     private int flags;
 
@@ -85,6 +86,7 @@ public class SAMAlignment implements Alignment {
     protected int start;  // <= Might differ from alignment start if soft clipping is considered
     protected int end;    // ditto
     protected Color ycColor = null;
+    private boolean ycColorResolved;
 
     ReadMate mate;
     public AlignmentBlockImpl[] alignmentBlocks;
@@ -145,24 +147,6 @@ public class SAMAlignment implements Alignment {
                     record.getMateUnmappedFlag()));
         }
 
-        SAMFileHeader header = record.getHeader();
-        if (header != null) {
-            String readGroup = (String) record.getAttribute("RG");
-            if (readGroup != null) {
-                this.readGroupRecord = header.getReadGroup(readGroup);
-
-            }
-        }
-
-        Object colorTag = record.getAttribute("YC");
-        if (colorTag != null) {
-            try {
-                ycColor = ColorUtilities.stringToColor(colorTag.toString(), null);
-            } catch (Exception e) {
-                log.error("Error interpreting color tag: " + colorTag, e);
-            }
-        }
-
         setPairOrientation();
         setPairStrands();
 
@@ -189,7 +173,19 @@ public class SAMAlignment implements Alignment {
         return mate;
     }
 
-    public Color getYcColor() {
+    // Lazily decode YC tag to avoid eager binary tag decoding on every read
+    public synchronized Color getYcColor() {
+        if (!ycColorResolved) {
+            Object colorTag = record.getAttribute("YC");
+            if (colorTag != null) {
+                try {
+                    ycColor = ColorUtilities.stringToColor(colorTag.toString(), null);
+                } catch (Exception e) {
+                    log.error("Error interpreting color tag: " + colorTag, e);
+                }
+            }
+            ycColorResolved = true;
+        }
         return ycColor;
     }
 
@@ -316,16 +312,34 @@ public class SAMAlignment implements Alignment {
         return readLengthString;
     }
 
+    // Lazily decode RG tag to avoid eager binary tag decoding when read group info is unused
+    private synchronized SAMReadGroupRecord getReadGroupRecord() {
+        if (!readGroupResolved) {
+            SAMFileHeader header = record.getHeader();
+            if (header != null && !header.getReadGroups().isEmpty()) {
+                String readGroup = (String) record.getAttribute(SAMTag.RG);
+                if (readGroup != null) {
+                    readGroupRecord = header.getReadGroup(readGroup);
+                }
+            }
+            readGroupResolved = true;
+        }
+        return readGroupRecord;
+    }
+
     public String getSample() {
-        return readGroupRecord == null ? null : readGroupRecord.getSample();
+        SAMReadGroupRecord rg = getReadGroupRecord();
+        return rg == null ? null : rg.getSample();
     }
 
     public String getReadGroup() {
-        return readGroupRecord == null ? null : readGroupRecord.getId();
+        SAMReadGroupRecord rg = getReadGroupRecord();
+        return rg == null ? null : rg.getId();
     }
 
     public String getLibrary() {
-        return readGroupRecord == null ? null : readGroupRecord.getLibrary();
+        SAMReadGroupRecord rg = getReadGroupRecord();
+        return rg == null ? null : rg.getLibrary();
     }
 
     public AlignmentBlock[] getAlignmentBlocks() {
