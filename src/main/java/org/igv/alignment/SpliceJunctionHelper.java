@@ -32,7 +32,14 @@ public class SpliceJunctionHelper {
     Table<Integer, Integer, SpliceJunctionFeature> negStartEndJunctionsMap = HashBasedTable.create();
 
 
+    private final int minReadFlankingWidth;
+
     public SpliceJunctionHelper() {
+        this(PreferencesManager.getPreferences(Constants.RNA).getAsInt(Constants.SAM_JUNCTION_MIN_FLANKING_WIDTH));
+    }
+
+    SpliceJunctionHelper(int minReadFlankingWidth) {
+        this.minReadFlankingWidth = minReadFlankingWidth;
     }
 
     public List<SpliceJunctionFeature> getFilteredJunctions(SpliceJunctionTrack.StrandOption strandOption, int minJunctionCoverage) {
@@ -82,57 +89,63 @@ public class SpliceJunctionHelper {
             return;
         }
 
-        // Determine strand.  First check for explicit attribute.
-        boolean isNegativeStrand;
+        // For each gap marked "skip" (cigar N), create or add evidence to a splice junction
+        List<Gap> gaps = alignment.getGaps();
+        if (gaps == null || gaps.isEmpty()) {
+            return;
+        }
+
+        Table<Integer, Integer, SpliceJunctionFeature> startEndJunctionsTableThisStrand = null;
+        Strand strand = null;
+
+        for (Gap gap : gaps) {
+            if (gap instanceof SpliceGap) {
+                SpliceGap spliceGap = (SpliceGap) gap;
+                // Only proceed if the flanking regions are both bigger than the minimum
+                if (minReadFlankingWidth == 0 ||
+                        (spliceGap.getFlankingLeft() >= minReadFlankingWidth &&
+                                spliceGap.getFlankingRight() >= minReadFlankingWidth)) {
+
+                    if (startEndJunctionsTableThisStrand == null) {
+                        boolean isNegativeStrand = isNegativeStrand(alignment);
+                        strand = isNegativeStrand ? Strand.NEGATIVE : Strand.POSITIVE;
+                        startEndJunctionsTableThisStrand =
+                                isNegativeStrand ? negStartEndJunctionsMap : posStartEndJunctionsMap;
+                    }
+
+                    int junctionStart = spliceGap.getStart();
+                    int junctionEnd = junctionStart + spliceGap.getnBases();
+                    int flankingStart = junctionStart - spliceGap.getFlankingLeft();
+                    int flankingEnd = junctionEnd + spliceGap.getFlankingRight();
+
+                    SpliceJunctionFeature junction = startEndJunctionsTableThisStrand.get(junctionStart, junctionEnd);
+
+                    if (junction == null) {
+                        junction = new SpliceJunctionFeature(alignment.getChr(), junctionStart, junctionEnd, strand);
+                        startEndJunctionsTableThisStrand.put(junctionStart, junctionEnd, junction);
+                        allSpliceJunctionFeatures.add(junction);
+                    }
+                    junction.addRead(flankingStart, flankingEnd);
+                }
+            }
+        }
+    }
+
+    // Determine strand, checking explicit TS/XS attributes before falling back to read orientation
+    private static boolean isNegativeStrand(Alignment alignment) {
         Object strandAttr = alignment.getAttribute("TS");
-        if(strandAttr == null) {
+        if (strandAttr == null) {
             strandAttr = alignment.getAttribute("XS");   // Older convention
         }
 
-        if (strandAttr != null) {
-            isNegativeStrand = strandAttr.toString().charAt(0) == '-';
+        if (strandAttr instanceof Character) {
+            return (Character) strandAttr == '-';
+        } else if (strandAttr != null) {
+            return strandAttr.toString().charAt(0) == '-';
+        } else if (alignment.isPaired()) {
+            return alignment.getFirstOfPairStrand() == Strand.NEGATIVE;
         } else {
-            if (alignment.isPaired()) {
-                isNegativeStrand = alignment.getFirstOfPairStrand() == Strand.NEGATIVE;
-            } else {
-                isNegativeStrand = alignment.isNegativeStrand(); // <= TODO -- this isn't correct for all libraries.
-            }
-        }
-        Table<Integer, Integer, SpliceJunctionFeature> startEndJunctionsTableThisStrand =
-                isNegativeStrand ? negStartEndJunctionsMap : posStartEndJunctionsMap;
-
-
-        // For each gap marked "skip" (cigar N), create or add evidence to a splice junction
-        List<Gap> gaps = alignment.getGaps();
-        int minReadFlankingWidth = PreferencesManager.getPreferences(Constants.RNA).getAsInt(Constants.SAM_JUNCTION_MIN_FLANKING_WIDTH);
-        if (gaps != null) {
-            for (Gap gap : gaps) {
-
-                if (gap instanceof SpliceGap) {
-
-                    SpliceGap spliceGap = (SpliceGap) gap;
-                    //only proceed if the flanking regions are both bigger than the minimum
-                    if (minReadFlankingWidth == 0 ||
-                            (spliceGap.getFlankingLeft() >= minReadFlankingWidth &&
-                                    spliceGap.getFlankingRight() >= minReadFlankingWidth)) {
-
-                        int junctionStart = spliceGap.getStart();
-                        int junctionEnd = junctionStart + spliceGap.getnBases();
-                        int flankingStart = junctionStart - spliceGap.getFlankingLeft();
-                        int flankingEnd = junctionEnd + spliceGap.getFlankingRight();
-
-                        SpliceJunctionFeature junction = startEndJunctionsTableThisStrand.get(junctionStart, junctionEnd);
-
-                        if (junction == null) {
-                            junction = new SpliceJunctionFeature(alignment.getChr(), junctionStart, junctionEnd,
-                                    isNegativeStrand ? Strand.NEGATIVE : Strand.POSITIVE);
-                            startEndJunctionsTableThisStrand.put(junctionStart, junctionEnd, junction);
-                            allSpliceJunctionFeatures.add(junction);
-                        }
-                        junction.addRead(flankingStart, flankingEnd);
-                    }
-                }
-            }
+            return alignment.isNegativeStrand(); // <= TODO -- this isn't correct for all libraries.
         }
     }
 
