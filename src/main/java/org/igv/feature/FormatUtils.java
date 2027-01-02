@@ -19,19 +19,17 @@ public class FormatUtils {
 
             String value = entry.getValue();
 
-            buffer.append("<b>" + entry.getKey() + "</b>");
+            buffer.append("<b>").append(entry.getKey()).append("</b>");
             buffer.append(":&nbsp;");
-            String ts;
             if (value.startsWith("https://")) {
-                ts = "<a href='" + value + "'>" + value + "</a>";
+                buffer.append("<a href='").append(value).append("'>").append(value).append("</a>");
             } else {
                 if (value.length() > MAX_VALUE_LENGTH) {
                     value = value.substring(0, MAX_VALUE_LENGTH) + "...";
                 }
-                ts = lineWrapString(value, MAX_CHARS_PER_LINE);
+                appendLineWrapped(buffer, value, MAX_CHARS_PER_LINE);
             }
 
-            buffer.append(ts);
             buffer.append("<br/>");
             count++;
 
@@ -43,17 +41,15 @@ public class FormatUtils {
         }
     }
 
-    private static String lineWrapString(String input, int maxCharsPerLine) {
+    // Append directly to buffer to avoid intermediate String concatenations per wrapped line
+    private static void appendLineWrapped(StringBuffer buffer, String input, int maxCharsPerLine) {
         int lines = input.length() / maxCharsPerLine + 1;
-        if (lines == 1) return input;
-
-        String result = input.substring(0, maxCharsPerLine);
+        buffer.append(input, 0, Math.min(maxCharsPerLine, input.length()));
         for (int lineNum = 1; lineNum < lines; lineNum++) {
             int start = lineNum * maxCharsPerLine;
             int end = Math.min(start + maxCharsPerLine, input.length());
-            result += "<br/>" + input.substring(start, end);
+            buffer.append("<br/>").append(input, start, end);
         }
-        return result;
     }
 
 }
