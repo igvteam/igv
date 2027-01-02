@@ -13,7 +13,6 @@ import org.igv.track.*;
 import org.igv.ui.FontManager;
 
 import java.awt.*;
-import java.awt.font.LineMetrics;
 import java.awt.geom.Rectangle2D;
 import java.util.*;
 import java.util.List;
@@ -111,6 +110,10 @@ public class IGVFeatureRenderer extends FeatureRenderer {
 
             boolean alternateExonColor = (track instanceof FeatureTrack && ((FeatureTrack) track).isAlternateExonColor());
             String labelField = track.getLabelField();
+            // Font height and vertical-space check are invariant across features in this track
+            boolean showFeatureNames = rowHeight >= 10 && track.isShowFeatureNames()
+                    && (int) Math.ceil(font.getLineMetrics("A", fontGraphics.getFontRenderContext()).getHeight())
+                            + blockHeight + 5 <= trackRectangle.height;
 
             for (IGVFeature feature : featureList) {
 
@@ -222,7 +225,7 @@ public class IGVFeatureRenderer extends FeatureRenderer {
 
 
                 // Draw name , if there is room
-                if (rowHeight >= 10 && track.isShowFeatureNames()) {
+                if (showFeatureNames) {
 
                     String name = labelField != null ? feature.getDisplayName(labelField) : feature.getName();
 
@@ -232,10 +235,6 @@ public class IGVFeatureRenderer extends FeatureRenderer {
                             name = name.substring(0, MAX_NAME_LENGTH - 3) + " ...";
                         }
 
-                        LineMetrics lineMetrics = font.getLineMetrics(name, g2D.getFontRenderContext());
-                        int fontHeight = (int) Math.ceil(lineMetrics.getHeight());
-
-
                         // Draw feature name.  Center it over the feature extent,
                         // or if the feature extends beyond the track bounds over
                         // the track rectangle.
@@ -243,15 +242,8 @@ public class IGVFeatureRenderer extends FeatureRenderer {
                         int nameEnd = Math.min(pixelEnd, (int) trackRectangle.getWidth());
                         int textBaselineY = trackRectangle.y + trackRectangle.height - 3;
 
-                        // Calculate the minimum amount of vertical track
-                        // space required be we  draw the
-                        // track name without drawing over the features
-                        int verticalSpaceRequiredForText = fontHeight + blockHeight + 5;
-
-                        if (verticalSpaceRequiredForText <= trackRectangle.height) {
-                            lastNamePixelEnd = drawFeatureName(name, track.getDisplayMode(), nameStart, nameEnd,
-                                    lastNamePixelEnd, fontGraphics, textBaselineY);
-                        }
+                        lastNamePixelEnd = drawFeatureName(name, track.getDisplayMode(), nameStart, nameEnd,
+                                lastNamePixelEnd, fontGraphics, textBaselineY);
                     }
                 }
 
