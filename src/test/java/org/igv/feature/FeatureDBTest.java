@@ -104,4 +104,36 @@ public class FeatureDBTest extends AbstractHeadlessTest {
             }
         }
     }
+
+    @Test
+    public void testPutOrderingAndDuplicateCap() {
+        FeatureDB db = new FeatureDB();
+        BasicFeature randomChr = new BasicFeature("chr1_gl000191_random", 0, 500, Strand.NONE);
+        BasicFeature shortFeat = new BasicFeature("chr1", 0, 100, Strand.NONE);
+        BasicFeature longFeat = new BasicFeature("chr1", 0, 300, Strand.NONE);
+        BasicFeature midFeat = new BasicFeature("chr1", 0, 200, Strand.NONE);
+
+        db.put("testGene", randomChr);
+        db.put("testGene", shortFeat);
+        db.put("testGene", longFeat);
+        db.put("testGene", midFeat);
+
+        List<NamedFeature> list = db.getFeaturesMap("TESTGENE").get("TESTGENE");
+        assertEquals(4, list.size());
+        assertSame(longFeat, list.get(0));
+        assertSame(midFeat, list.get(1));
+        assertSame(shortFeat, list.get(2));
+        assertSame(randomChr, list.get(3));
+        assertSame(longFeat, db.getFeature("testgene"));
+
+        db.put("uniqueGene", shortFeat);
+        List<NamedFeature> single = db.getFeaturesMatching("uniqueGene");
+        assertEquals(1, single.size());
+        assertSame(shortFeat, single.get(0));
+
+        for (int i = 0; i < 30; i++) {
+            db.put("dupGene", new BasicFeature("chr1", i, i + 10 + i, Strand.NONE));
+        }
+        assertEquals(20, db.getFeaturesMap("DUPGENE").get("DUPGENE").size());
+    }
 }
