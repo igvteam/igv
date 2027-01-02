@@ -185,7 +185,16 @@ public class IGVMenuBar extends JMenuBar {
     }
 
     public void updateAWSMenu() {
-        UIUtilities.invokeOnEventThread(() -> awsMenu.setVisible(AmazonUtils.isAwsProviderPresent()));
+        // Provider detection can block on a network probe, so evaluate it off the EDT
+        Runnable task = () -> {
+            final boolean present = AmazonUtils.isAwsProviderPresent();
+            UIUtilities.invokeOnEventThread(() -> awsMenu.setVisible(present));
+        };
+        if (SwingUtilities.isEventDispatchThread()) {
+            LongRunningTask.submit(task);
+        } else {
+            task.run();
+        }
     }
 
     /**
